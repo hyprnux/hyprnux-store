@@ -1,0 +1,12 @@
+{"t": 10.601, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 132.54, "fd": "out", "text": "resolving dependencies...\nlooking for conflicting packages...\n"}
+{"t": 133.317, "fd": "out", "text": "\nPackages (1) recorder-keytest-1-1\n\nTotal Installed Size:  0.00 MiB\n\n"}
+{"t": 133.4, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 133.721, "fd": "in", "text": "y\n"}
+{"t": 133.767, "fd": "in-close"}
+{"t": 133.862, "fd": "err", "text": "y\n"}
+{"t": 134.125, "fd": "out", "text": "checking keyring...\n"}
+{"t": 163.77, "fd": "out", "text": "downloading required keys...\n"}
+{"t": 163.847, "fd": "err", "text": ":: Import PGP key 77DDA9B36D61768A, \"Hyprnux Test <test@hyprnux.invalid>\"? [Y/n] error: required key missing from keyring\nerror: failed to commit transaction (unexpected error)\n"}
+{"t": 186.743, "fd": "out", "text": "Errors occurred, no packages were upgraded.\n"}
+{"t": 187.609, "exit": 1}

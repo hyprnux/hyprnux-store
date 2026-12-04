@@ -1,0 +1,10 @@
+{"t": 5.269, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 139.77, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 139.897, "fd": "err", "text": "warning: recorder-lib: ignoring package upgrade (1-1 => 2-1)\n"}
+{"t": 140.415, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 140.511, "fd": "out", "text": "\nPackages (1) recorder-app-1-1\n\nTotal Installed Size:  0.00 MiB\n\n"}
+{"t": 140.527, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 140.654, "fd": "in", "text": "n\n"}
+{"t": 140.673, "fd": "in-close"}
+{"t": 140.687, "fd": "err", "text": "n\n"}
+{"t": 151.179, "exit": 1}

@@ -1,0 +1,6 @@
+{"t": 21.08, "fd": "out", "text": "loading packages...\n"}
+{"t": 21.171, "fd": "err", "text": ":: Import PGP key 6D42BDD116E0068F? [Y/n] "}
+{"t": 21.394, "fd": "in", "text": "n\n"}
+{"t": 21.416, "fd": "in-close"}
+{"t": 21.44, "fd": "err", "text": "n\nerror: required key missing from keyring\nerror: '/run/hyprnux-store/00112233445566778899aabbccddeeff/cache/archlinux-keyring-20260909-1-any.pkg.tar.zst': unexpected error\n"}
+{"t": 22.134, "exit": 1}

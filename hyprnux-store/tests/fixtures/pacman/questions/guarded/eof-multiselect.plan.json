@@ -1,0 +1,16 @@
+{
+ "installs": [
+  {
+   "repo": "recorder",
+   "name": "recorder-grp-a",
+   "version": "1-1"
+  },
+  {
+   "repo": "recorder",
+   "name": "recorder-grp-b",
+   "version": "1-1"
+  }
+ ],
+ "removals": [],
+ "replacements": []
+}

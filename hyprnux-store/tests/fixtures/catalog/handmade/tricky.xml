@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HAND-MADE, not recorded: the tricky cases the real extract lacks or
+     shows only once. Every component id is under org.hyprnux.fixture or
+     starts with hyprnux-fixture, so none can be mistaken for a real app.
+     See ../PROVENANCE.md. -->
+<components version="1.0" origin="hyprnux-fixture-handmade">
+<!-- HAND-MADE case "legacy id": a single part, no domain. AppId refuses it,
+     so a reader counts it and skips it. -->
+<component type="desktop-application">
+  <id>hyprnux-fixture-legacy</id>
+  <name>Legacy Without Domain</name>
+  <summary>An id with no dot at all</summary>
+  <pkgname>hyprnux-fixture-legacy</pkgname>
+</component>
+<!-- HAND-MADE case "legacy id": a desktop-file id, renamed later; the new id
+     lists the old one in provides, beside one that is not a valid id. -->
+<component type="desktop-application">
+  <id>hyprnux-fixture-old.desktop</id>
+  <name>Old Desktop Id</name>
+  <summary>An id that is a desktop file name</summary>
+  <pkgname>hyprnux-fixture-old</pkgname>
+  <launchable type="desktop-id">hyprnux-fixture-old.desktop</launchable>
+</component>
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Renamed</id>
+  <name>Renamed</name>
+  <summary>The new id of an app that had a desktop-file id</summary>
+  <pkgname>hyprnux-fixture-renamed</pkgname>
+  <provides>
+    <id>hyprnux-fixture-old.desktop</id>
+    <id>no domain here</id>
+  </provides>
+</component>
+<!-- HAND-MADE case "description with markup": inline em and code, an
+     ordered and an unordered list, entities, wrapped lines, an element the
+     spec does not allow (b), and a paragraph translated in one language
+     only. -->
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Markup</id>
+  <name>Markup</name>
+  <summary>A description in every allowed shape</summary>
+  <description>
+    <p>Edits <em>plain</em> text &amp; shows it with <code>--flags</code>
+      across a wrapped line.</p>
+    <ol>
+      <li>First &lt;step&gt;</li>
+      <li>Second step, with <em>emphasis</em></li>
+    </ol>
+    <ul>
+      <li>One point</li>
+      <li>Another <b>bold</b> point</li>
+    </ul>
+    <p>Last paragraph.</p>
+  </description>
+  <description xml:lang="fr">
+    <p>Seul le premier paragraphe est traduit.</p>
+  </description>
+  <pkgname>hyprnux-fixture-markup</pkgname>
+</component>
+<!-- HAND-MADE case "missing locale": the name has no translation, the
+     summary has French but no untranslated value, the description has no
+     French and no German, the developer name is German only. -->
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.MissingLocale</id>
+  <name>Missing Locale</name>
+  <summary xml:lang="fr">Seulement en français</summary>
+  <summary xml:lang="fr-CA">Seulement en français canadien</summary>
+  <description>
+    <p>Untranslated only.</p>
+  </description>
+  <developer>
+    <name xml:lang="de">Nur auf Deutsch</name>
+  </developer>
+  <pkgname>hyprnux-fixture-missing-locale</pkgname>
+</component>
+<!-- HAND-MADE case "screenshot without a thumbnail": a source image alone,
+     a thumbnail alone, both, and a video. -->
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Screenshots</id>
+  <name>Screenshots</name>
+  <summary>Every screenshot shape</summary>
+  <pkgname>hyprnux-fixture-screenshots</pkgname>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Source image, no thumbnail</caption>
+      <image type="source" width="1600" height="1000">https://example.invalid/source-only.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Thumbnail, no source image</caption>
+      <image type="thumbnail" width="624" height="351">https://example.invalid/thumbnail-only.png</image>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1600" height="1000">https://example.invalid/both.png</image>
+      <image type="thumbnail" width="624" height="351">https://example.invalid/both-small.png</image>
+    </screenshot>
+    <screenshot>
+      <video codec="av1" container="webm" width="1920" height="1080">https://example.invalid/video.webm</video>
+    </screenshot>
+  </screenshots>
+</component>
+</components>

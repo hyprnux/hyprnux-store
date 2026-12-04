@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!-- HAND-MADE case "latin-1", not recorded: the document declares ISO-8859-1
+     and holds a Latin-1 byte; it is refused, UTF-8 being the only encoding
+     read.
+     See ../../PROVENANCE.md. -->
+<components version="1.0" origin="hyprnux-fixture-hostile">
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Latin</id>
+  <name>Café</name>
+</component>
+</components>

@@ -1,0 +1,50 @@
+{
+  "id": "5b0f1e2d3c4a59687a8b9cadbecfd0e1",
+  "nodes": [
+    {
+      "base": "foo",
+      "version": "1.0-1",
+      "pkgnames": ["foo", "foo-docs"],
+      "repo_deps": [{"repo": "extra", "name": "zlib", "version": "1:1.3.1-2"}],
+      "aur_deps": [1],
+      "sources": [
+        {
+          "file": "foo-1.0.tar.gz",
+          "url": "https://example.org/foo-1.0.tar.gz",
+          "sum": {"algo": "sha256", "hex": "8c3e1f0a5b7d2e4f6a8c0e2f4a6c8e0a2c4e6a8c0e2f4a6c8e0a2c4e6a8c0e2f"},
+          "bytes": 48213,
+          "pinned": true
+        }
+      ],
+      "git": [],
+      "network": true,
+      "ignore_arch": false,
+      "fetchers": ["cargo"]
+    },
+    {
+      "base": "libbar",
+      "version": "2.0-1",
+      "pkgnames": ["libbar"],
+      "repo_deps": [],
+      "aur_deps": [],
+      "sources": [],
+      "git": [
+        {
+          "name": "libbar",
+          "url": "https://example.org/libbar.git",
+          "ref": {"kind": "tag", "value": "v2.0"},
+          "commit": "3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a",
+          "tree": "4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b",
+          "bundle_bytes": 9120
+        }
+      ],
+      "network": false,
+      "ignore_arch": false,
+      "fetchers": []
+    }
+  ],
+  "fetched_bytes": 57333,
+  "download_bytes": 3100,
+  "base_tree": "current",
+  "resolvers": ["9.9.9.9"]
+}

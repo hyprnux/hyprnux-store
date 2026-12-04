@@ -1,0 +1,7 @@
+{"t": 0.121, "fd": "in-close"}
+{"t": 124.079, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 136.563, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 136.641, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 137.276, "fd": "out", "text": "\nPackages (1) tree-2.3.2-1\n\nTotal Installed Size:  0.09 MiB\n\n"}
+{"t": 137.353, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 147.764, "exit": 1}

@@ -1,0 +1,16 @@
+{"t": 28.434, "fd": "out", "text": "loading packages...\nresolving dependencies...\n"}
+{"t": 29.556, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 31.096, "fd": "out", "text": "\nPackages (1) archlinux-keyring-20260909-1\n\nTotal Installed Size:  1.73 MiB\nNet Upgrade Size:      0.00 MiB\n\n"}
+{"t": 31.121, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 31.27, "fd": "in", "text": "y\n"}
+{"t": 31.287, "fd": "in-close"}
+{"t": 31.302, "fd": "err", "text": "y\n"}
+{"t": 31.438, "fd": "out", "text": "checking keyring...\nchecking package integrity...\nloading package files...\nchecking for file conflicts...\nchecking available disk space...\n"}
+{"t": 31.812, "fd": "out", "text": ":: Processing package changes...\nupgrading archlinux-keyring...\n"}
+{"t": 87.154, "fd": "out", "text": "==> Appending keys from archlinux.gpg...\n"}
+{"t": 1351.747, "fd": "out", "text": "==> Updating trust database...\n"}
+{"t": 1352.832, "fd": "out", "text": "gpg: next trustdb check due at 2026-10-26\n"}
+{"t": 1393.134, "fd": "out", "text": ":: Running post-transaction hooks...\n(1/3) Reloading system manager configuration...\n"}
+{"t": 1521.205, "fd": "out", "text": "(2/3) Enqueuing marked services...\n"}
+{"t": 1527.752, "fd": "out", "text": "(3/3) Arming ConditionNeedsUpdate...\n"}
+{"t": 1530.399, "exit": 0}

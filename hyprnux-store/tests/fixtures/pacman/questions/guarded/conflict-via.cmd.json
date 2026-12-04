@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "/usr/bin/pacman",
+  "--noprogressbar",
+  "-Su",
+  "--needed",
+  "--",
+  "extra/cronie"
+ ],
+ "env": {
+  "LC_ALL": "C",
+  "PATH": "/usr/bin"
+ },
+ "form": "C",
+ "targets": [
+  "extra/cronie"
+ ],
+ "stdin_closed_at_spawn": false,
+ "conf": "stock"
+}

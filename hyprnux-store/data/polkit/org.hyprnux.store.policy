@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<!--
+  Hyprnux Store's polkit actions, one per entry point of its root helper
+  (docs/privileged-helper.md section 3), each bound to that program's exact
+  path: the store runs `pkexec /usr/lib/hyprnux-store/hyprnux-store-helper-<family>`
+  with no argument, and the request goes on stdin. Every action asks for an
+  administrator's password in an active session only: each time, except
+  `update`, which polkit keeps for the session for a few minutes (it takes
+  no package or repository from its caller), and `install-aur`, kept the
+  same way (it installs one package the person built and confirmed, after
+  root's own checks of its copy, section 9bis; the author's decision,
+  the residual risk recorded by security). The
+  messages are fixed: nothing from a request reaches the prompt. The commit
+  runner (hyprnux-store-commit) is not a pkexec target and has no action,
+  nor has the repair entry point (`maintain`), not shipped until its
+  `unlock` verb is written (docs/privileged-helper.md section 4).
+  Installed as /usr/share/polkit-1/actions/org.hyprnux.store.policy; the
+  test in src/elevation/tests.rs holds this file to that.
+-->
+<policyconfig>
+  <vendor>Hyprnux</vendor>
+  <vendor_url>https://hyprnux.org</vendor_url>
+
+  <action id="org.hyprnux.store.update">
+    <description>Update the computer from Hyprnux Store</description>
+    <description xml:lang="fr">Mettre à jour l’ordinateur depuis la Boutique Hyprnux</description>
+    <message>Hyprnux Store needs your password to update the computer</message>
+    <message xml:lang="fr">La Boutique Hyprnux a besoin de votre mot de passe pour mettre à jour l’ordinateur</message>
+    <icon_name>system-software-install</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/hyprnux-store/hyprnux-store-helper-update</annotate>
+  </action>
+
+  <action id="org.hyprnux.store.install">
+    <description>Install apps from Hyprnux Store</description>
+    <description xml:lang="fr">Installer des apps depuis la Boutique Hyprnux</description>
+    <message>Hyprnux Store needs your password to install apps</message>
+    <message xml:lang="fr">La Boutique Hyprnux a besoin de votre mot de passe pour installer des apps</message>
+    <icon_name>system-software-install</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/hyprnux-store/hyprnux-store-helper-install</annotate>
+  </action>
+
+  <action id="org.hyprnux.store.remove">
+    <description>Remove apps from Hyprnux Store</description>
+    <description xml:lang="fr">Désinstaller des apps depuis la Boutique Hyprnux</description>
+    <message>Hyprnux Store needs your password to remove apps</message>
+    <message xml:lang="fr">La Boutique Hyprnux a besoin de votre mot de passe pour désinstaller des apps</message>
+    <icon_name>system-software-install</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/hyprnux-store/hyprnux-store-helper-remove</annotate>
+  </action>
+
+  <action id="org.hyprnux.store.install-aur">
+    <description>Install software built on this computer with Hyprnux Store</description>
+    <description xml:lang="fr">Installer des logiciels construits sur cet ordinateur avec la Boutique Hyprnux</description>
+    <message>Hyprnux Store needs your password to install software built on this computer and not checked by Hyprnux</message>
+    <message xml:lang="fr">La Boutique Hyprnux a besoin de votre mot de passe pour installer un logiciel construit sur cet ordinateur et non vérifié par Hyprnux</message>
+    <icon_name>system-software-install</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/hyprnux-store/hyprnux-store-helper-install-aur</annotate>
+  </action>
+</policyconfig>

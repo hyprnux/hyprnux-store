@@ -1,0 +1,38 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "sim-old"
+    ],
+    "offered": {
+      "sim-new": "1.0-1",
+      "sim-old": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "failure:auth_failed"
+      }
+    ],
+    "remove": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "failure:auth_failed"
+      }
+    ],
+    "update": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "failure:auth_failed"
+      }
+    ]
+  }
+}

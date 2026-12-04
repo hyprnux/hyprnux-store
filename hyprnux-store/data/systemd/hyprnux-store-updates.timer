@@ -1,0 +1,20 @@
+# Hyprnux Store: the scheduled update check, in a Hyprnux session only (joined through
+# hyprnux-session.target.wants/; mask it to turn it off). Every day at noon, the settings'
+# default; another schedule is a drop-in that hyprnux-store --apply-schedule writes in
+# ~/.config/systemd/user/hyprnux-store-updates.timer.d/. The check itself reads updates.mode and
+# does nothing when it is "off". Persistent: a run missed while the computer was off happens at
+# the next session.
+[Unit]
+Description=Scheduled check for app updates
+PartOf=graphical-session.target
+# Not After=graphical-session.target: with the default dependencies this unit is ordered before
+# timers.target, which basic.target waits for, and that target starts after basic.target: an
+# ordering cycle, and systemd drops the job of timers.target.
+
+[Timer]
+OnCalendar=*-*-* 12:00:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=hyprnux-session.target

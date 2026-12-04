@@ -1,0 +1,29 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "sim-old"
+    ],
+    "offered": {
+      "sim-new": "1.0-1",
+      "sim-old": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "end": "plan_changed"
+      }
+    ],
+    "remove": [
+      {
+        "end": "plan_changed"
+      }
+    ],
+    "update": [
+      {
+        "end": "plan_changed"
+      }
+    ]
+  }
+}

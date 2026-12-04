@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/systemd-inhibit under the root helper's tests
+# (docs/privileged-helper.md sections 8 and 10), started by
+# fake-systemd-run. It takes no lock: it checks the inhibitor's exact argv,
+# then runs the commit runner built from the repository, whose path
+# fake-pkexec wrote to fake/runner, with an empty environment but the
+# sandbox, LC_ALL=C, PATH=/usr/bin and, when fake/watchdog-ms holds a
+# number, FAKE_COMMIT_WATCHDOG_MS, and when fake/runner-fail holds a word,
+# FAKE_COMMIT_FAIL (the runner makes only "after-start" and refuses any
+# other). Its umask is 077, so the runner's own umask is what its files
+# get. In fake/mode keyring-repair-locked it first makes pacman's lock,
+# <sandbox>/var/lib/pacman/db.lck, as another pacman would.
+#
+# It refuses (exit 64, nothing run) any other argv, and a runner that is
+# not an absolute path of a debug build (the sandbox compiled in), is a
+# link, sits in a system folder or has another name.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/systemd-inhibit) ;;
+*)
+    echo "fake-systemd-inhibit: not started as <sandbox>/usr/bin/systemd-inhibit: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/systemd-inhibit}
+fake=$base/fake
+
+refuse() {
+    echo "fake-systemd-inhibit: refused: $*" >&2
+    exit 64
+}
+
+(( $# == 6 )) || refuse "unexpected argv: $*"
+[[ $1 == --what=shutdown:sleep:handle-lid-switch && $2 == --mode=block &&
+    $3 == "--who=Hyprnux Store" && $4 == "--why=Installing updates" &&
+    $5 == /usr/lib/hyprnux-store/hyprnux-store-commit && $6 =~ ^[0-9a-f]{32}$ ]] ||
+    refuse "unexpected argv: $*"
+id=$6
+
+[[ -f $fake/runner ]] || refuse "no runner"
+runner=$(<"$fake/runner")
+[[ $runner == /* && ${runner##*/} == hyprnux-store-commit ]] || refuse "not the runner: $runner"
+case $runner in
+/usr/* | /bin/* | /sbin/* | /lib/* | /lib64/* | /etc/* | /opt/*) refuse "a system folder: $runner" ;;
+esac
+[[ -f $runner && ! -L $runner && -x $runner ]] || refuse "no built runner $runner"
+[[ $(realpath -e -- "$runner") == "$runner" ]] || refuse "the runner goes through a link"
+grep -aqF 'HelperRoot::sandbox: debug-only sandbox compiled in' -- "$runner" ||
+    refuse "the runner has no sandbox (a release build)"
+
+watchdog=()
+if [[ -f $fake/watchdog-ms ]]; then
+    ms=$(<"$fake/watchdog-ms")
+    [[ $ms =~ ^[1-9][0-9]{0,6}$ ]] || refuse "bad watchdog-ms"
+    watchdog=("FAKE_COMMIT_WATCHDOG_MS=$ms")
+fi
+
+fail=()
+if [[ -f $fake/runner-fail ]]; then
+    what=$(<"$fake/runner-fail")
+    [[ $what =~ ^[a-z-]{1,32}$ ]] || refuse "bad runner-fail"
+    fail=("FAKE_COMMIT_FAIL=$what")
+fi
+
+# keyring-repair-locked: another pacman took its lock while the person
+# was asked, so the runner finds <sandbox>/var/lib/pacman/db.lck there.
+if [[ -f $fake/mode && $(<"$fake/mode") == keyring-repair-locked ]]; then
+    : >"$base/var/lib/pacman/db.lck" || refuse "cannot make the lock"
+fi
+
+umask 077
+exec /usr/bin/env -i HYPRNUX_STORE_ROOT="$base" LC_ALL=C PATH=/usr/bin "${watchdog[@]}" "${fail[@]}" \
+    "$runner" "$id"

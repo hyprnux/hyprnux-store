@@ -1,0 +1,13 @@
+core/tzdata 2026e-1 312965
+core/glibc 2.44+r50+g1848099f063e-1 10879104
+extra/tree 2.3.2-1 44562
+core/openssl 3.6.5-1 5783344
+core/pam 1.7.3-1 621467
+core/coreutils 9.12-2 3075958
+core/db5.3 5.3.28-7 1320537
+core/perl 5.42.2-2 21482129
+core/groff 1.24.1-1 2513494
+core/libpipeline 1.5.8-1 41723
+core/pcre2 10.49-1 1781740
+core/less 1:710-1 172837
+core/man-db 2.13.1-2 1204534

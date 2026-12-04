@@ -1,0 +1,1 @@
+/usr/bin/pacman --dbpath /run/user/1000/hyprnux-store/pacman --logfile /dev/null -Sup --needed --print-format '%r/%n %v %s' -- recorder/recorder-group

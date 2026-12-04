@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HAND-MADE case "truncated", not recorded: the input ends inside the second
+     component: the first is kept, the cut one counted.
+     See ../../PROVENANCE.md. -->
+<components version="1.0" origin="hyprnux-fixture-hostile">
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Good</id>
+  <name>Good</name>
+  <summary>The component beside the hostile one</summary>
+  <pkgname>hyprnux-fixture-good</pkgname>
+</component>
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Truncated</id>
+  <name>Truncated</name>
+  <summary>The input ends in the mid

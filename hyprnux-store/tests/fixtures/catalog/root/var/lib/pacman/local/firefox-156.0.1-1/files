@@ -1,0 +1,13 @@
+%FILES%
+usr/
+usr/bin/
+usr/bin/firefox
+usr/lib/
+usr/lib/firefox/
+usr/lib/firefox/firefox
+usr/share/
+usr/share/applications/
+usr/share/applications/firefox.desktop
+usr/share/metainfo/
+usr/share/metainfo/org.mozilla.firefox.metainfo.xml
+

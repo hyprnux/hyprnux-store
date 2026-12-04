@@ -1,0 +1,2 @@
+error: required key missing from keyring
+error: failed to commit transaction (unexpected error)

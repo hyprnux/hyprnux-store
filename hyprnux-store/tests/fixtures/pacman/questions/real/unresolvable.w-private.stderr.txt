@@ -1,0 +1,2 @@
+warning: cannot resolve "linux", a dependency of "acpi_call"
+error: failed to prepare transaction (could not satisfy dependencies)

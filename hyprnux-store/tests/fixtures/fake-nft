@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/nft under the AUR build's tests
+# (docs/privileged-helper.md section 9.5). It touches no firewall: it takes
+# exactly the two argvs the build runs, `-f -` (the ruleset on stdin, an
+# empty descriptor 3) and `-j list table inet hyprnux_aurbuild`.
+#
+# `-f -` appends the ruleset to fake/nft.ruleset and exits with
+# fake/nft.load-exit (0 when absent). `-j list ...` prints fake/nft.listing,
+# the scenario's read-back; with none it exits 1. Anything else exits 64,
+# "unexpected argv". Each run appends its argv to fake/nft.log.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/nft) ;;
+*)
+    echo "fake-nft: not started as <sandbox>/usr/bin/nft: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/nft}
+fake=$base/fake
+[[ -d $fake ]] || { echo "fake-nft: no scenario folder" >&2; exit 64; }
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/nft.log"
+
+unexpected() {
+    echo "fake-nft: unexpected argv: $*" >&2
+    exit 64
+}
+
+if (( $# == 2 )) && [[ $1 == -f && $2 == - ]]; then
+    # The runner's second input is there and empty: nft never reads it.
+    [[ -e /dev/fd/3 ]] || { echo "fake-nft: no descriptor 3" >&2; exit 64; }
+    unused=$(head -c 1 /dev/fd/3 | wc -c)
+    (( unused == 0 )) || { echo "fake-nft: descriptor 3 is not empty" >&2; exit 64; }
+    cat >>"$fake/nft.ruleset"
+    if [[ -f $fake/nft.load-exit ]]; then
+        exit "$(<"$fake/nft.load-exit")"
+    fi
+    exit 0
+fi
+if (( $# == 5 )) && [[ $1 == -j && $2 == list && $3 == table && $4 == inet && $5 == hyprnux_aurbuild ]]; then
+    [[ -f $fake/nft.listing ]] || { echo "fake-nft: no listing in this scenario" >&2; exit 1; }
+    cat -- "$fake/nft.listing"
+    exit 0
+fi
+unexpected "$@"

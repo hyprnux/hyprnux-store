@@ -1,0 +1,5 @@
+{"t": 0.159, "fd": "in-close"}
+{"t": 5.026, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 133.091, "fd": "err", "text": ":: Replace man with core/man-db? [Y/n] "}
+{"t": 150.781, "fd": "out", "text": " there is nothing to do\n"}
+{"t": 151.682, "exit": 0}

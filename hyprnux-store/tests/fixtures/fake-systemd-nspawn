@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/systemd-nspawn under the AUR build's tests
+# (docs/privileged-helper.md section 9.3), started by fake-systemd-run's
+# `--scope` branch only. It starts no container and runs no stage program:
+# it takes exactly the shape of the build's nspawn argv and exits with
+# fake/stage.exit (0 when absent), as the stage program would.
+#
+# It refuses (exit 64, "unexpected argv") an argv that is not the fixed
+# options in their order; a `Contained` step (fetch, evaluate, build)
+# without `--private-users=pick` and chown, or a `Signed` one (init, prep)
+# with a user namespace or with the recipe, sources or AUR packages bound
+# (MUST e); a `Fetch` without the build's fetch namespace, or any other
+# step that names one (MUSTs b and h); a bind that is not one of the
+# build's own; and a last word that is not the stage program. Each run
+# appends its argv to fake/nspawn.log.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/systemd-nspawn) ;;
+*)
+    echo "fake-systemd-nspawn: not started as <sandbox>/usr/bin/systemd-nspawn: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/systemd-nspawn}
+fake=$base/fake
+[[ -d $fake ]] || { echo "fake-systemd-nspawn: no scenario folder" >&2; exit 64; }
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/nspawn.log"
+
+unexpected() {
+    echo "fake-systemd-nspawn: unexpected argv: $*" >&2
+    exit 64
+}
+
+args=("$@")
+at=0
+want() {
+    [[ ${args[$at]-} == "$1" ]] || unexpected "${args[@]}"
+    at=$((at + 1))
+}
+want_match() {
+    [[ ${args[$at]-} =~ $1 ]] || unexpected "${args[@]}"
+    at=$((at + 1))
+}
+
+want --quiet
+want --settings=no
+want --register=no
+want --keep-unit
+template=no
+optin=no
+if [[ ${args[$at]-} == --template=* ]]; then
+    want --template=/var/lib/hyprnux-store/aurbuild/base
+    template=yes
+fi
+want_match '^--directory=(.*)$'
+directory=${BASH_REMATCH[1]}
+want_match '^--machine=hyprnux-aurbuild-([0-9a-f]{32})-(init|(prep|fetch|evaluate|build)-[0-9]+)$'
+id=${BASH_REMATCH[1]}
+step=${BASH_REMATCH[2]}
+kind=${step%%-*}
+node=${step#*-}
+run=/run/hyprnux-store/$id
+# Init runs on the base; Build reuses its node's Prep tree.
+case $kind in
+init) tree=/var/lib/hyprnux-store/aurbuild/base ;;
+build) tree=/var/lib/hyprnux-store/aurbuild/trees/$id/prep-$node ;;
+*) tree=/var/lib/hyprnux-store/aurbuild/trees/$id/$step ;;
+esac
+[[ $directory == "$tree" ]] || unexpected "${args[@]}"
+case $kind in
+init | build) [[ $template == no ]] || unexpected "${args[@]}" ;;
+*) [[ $template == yes ]] || unexpected "${args[@]}" ;;
+esac
+want --hostname=aurbuild
+want --as-pid2
+want --console=pipe
+want --no-new-privileges=yes
+want --link-journal=no
+want --resolv-conf=off
+want --timezone=off
+want_match '^--drop-capability=CAP_[A-Z_,]+$'
+want '--system-call-filter=~@clock @cpu-emergency @debug @module @obsolete @raw-io @reboot @swap'
+case $kind in
+init | prep)
+    want --private-users=no
+    ;;
+*)
+    want --private-users=pick
+    want --private-users-ownership=chown
+    ;;
+esac
+case $kind in
+fetch) want "--network-namespace-path=$run/fetch.netns" ;;
+build)
+    if [[ ${args[$at]-} == --private-network ]]; then
+        want --private-network
+    else
+        want "--network-namespace-path=$run/optin-$node.netns"
+        optin=yes
+    fi
+    ;;
+*) want --private-network ;;
+esac
+want --tmpfs=/build:mode=0755,size=12G,nr_inodes=2000000
+want --tmpfs=/tmp:mode=1777,size=1G
+want --tmpfs=/var/tmp:mode=1777,size=1G
+want --bind-ro=/usr/lib/hyprnux-store/hyprnux-store-aurbuild-stage:/hyprnux/stage
+want "--bind-ro=$run/stage/$step.json:/hyprnux/plan.json"
+while (( at < ${#args[@]} - 1 )); do
+    bind=${args[$at]}
+    case $kind:$bind in
+    prep:"--bind-ro=$run/cache:/var/cache/pacman/pkg") ;;
+    fetch:"--bind-ro=$run/resolv.conf:/etc/resolv.conf") ;;
+    evaluate:"--bind-ro=/var/cache/hyprnux-store/build/$id/recipe/$node:/hyprnux/recipe") ;;
+    build:"--bind-ro=/var/cache/hyprnux-store/build/$id/recipe/$node:/hyprnux/recipe") ;;
+    build:"--bind-ro=/var/cache/hyprnux-store/build/$id/src/$node:/hyprnux/src") ;;
+    build:"--bind-ro=/var/cache/hyprnux-store/built/$id:/hyprnux/aurdeps") ;;
+    build:"--bind-ro=$run/resolv.conf:/etc/resolv.conf") [[ $optin == yes ]] || unexpected "${args[@]}" ;;
+    *) unexpected "${args[@]}" ;;
+    esac
+    at=$((at + 1))
+done
+want /hyprnux/stage
+(( at == ${#args[@]} )) || unexpected "${args[@]}"
+
+if [[ -f $fake/stage.exit ]]; then
+    exit "$(<"$fake/stage.exit")"
+fi
+exit 0

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.hyprnux.Store
+Exec=/usr/bin/hyprnux-store

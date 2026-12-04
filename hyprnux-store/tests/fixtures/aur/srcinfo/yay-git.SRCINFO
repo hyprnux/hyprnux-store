@@ -1,0 +1,19 @@
+pkgbase = yay-git
+	pkgdesc = Yet another yogurt. Pacman wrapper and AUR helper written in go.
+	pkgver = 12.4.2.r3.g1a2b3c4
+	pkgrel = 1
+	url = https://github.com/Jguer/yay
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	makedepends = git
+	makedepends = go>=1.21
+	depends = pacman>6.1
+	depends = git
+	optdepends = sudo: privilege elevation
+	provides = yay
+	conflicts = yay
+	source = yay::git+https://github.com/Jguer/yay.git
+	sha256sums = SKIP
+
+pkgname = yay-git

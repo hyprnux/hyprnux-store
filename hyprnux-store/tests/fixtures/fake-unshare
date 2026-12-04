@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/unshare under the AUR build's tests
+# (docs/privileged-helper.md section 9.5, step 1). It takes exactly the
+# namespace maker's argv, `--user --net -- /usr/bin/cat`, and runs it with
+# the real unshare: a user namespace and a network namespace the test's
+# own account owns, which needs no privilege. With fake/unshare.dry it
+# runs `cat` alone, in no new namespace.
+#
+# Anything else exits 64, "unexpected argv", and makes nothing. Each run
+# appends its argv to fake/unshare.log.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/unshare) ;;
+*)
+    echo "fake-unshare: not started as <sandbox>/usr/bin/unshare: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/unshare}
+fake=$base/fake
+[[ -d $fake ]] || { echo "fake-unshare: no scenario folder" >&2; exit 64; }
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/unshare.log"
+
+(( $# == 4 )) || { echo "fake-unshare: unexpected argv: $*" >&2; exit 64; }
+expected=(--user --net -- /usr/bin/cat)
+args=("$@")
+for i in "${!expected[@]}"; do
+    [[ ${args[$i]} == "${expected[$i]}" ]] || {
+        echo "fake-unshare: unexpected argv: $*" >&2
+        exit 64
+    }
+done
+
+if [[ -f $fake/unshare.dry ]]; then
+    exec /usr/bin/cat
+fi
+exec /usr/bin/unshare "$@"

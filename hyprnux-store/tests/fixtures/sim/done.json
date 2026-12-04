@@ -1,0 +1,101 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "sim-old"
+    ],
+    "offered": {
+      "sim-new": "1.0-1",
+      "sim-old": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "password": "hold"
+      },
+      {
+        "bytes": [
+          524288,
+          1048576
+        ]
+      },
+      {
+        "hold": "download"
+      },
+      {
+        "bytes": [
+          1048576,
+          1048576
+        ]
+      },
+      {
+        "line": "installing"
+      },
+      {
+        "cancellable": false
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "remove": [
+      {
+        "password": "hold"
+      },
+      {
+        "bytes": [
+          524288,
+          1048576
+        ]
+      },
+      {
+        "hold": "download"
+      },
+      {
+        "bytes": [
+          1048576,
+          1048576
+        ]
+      },
+      {
+        "line": "installing"
+      },
+      {
+        "cancellable": false
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "update": [
+      {
+        "password": "hold"
+      },
+      {
+        "bytes": [
+          524288,
+          1048576
+        ]
+      },
+      {
+        "hold": "download"
+      },
+      {
+        "bytes": [
+          1048576,
+          1048576
+        ]
+      },
+      {
+        "line": "installing"
+      },
+      {
+        "cancellable": false
+      },
+      {
+        "end": "done"
+      }
+    ]
+  }
+}

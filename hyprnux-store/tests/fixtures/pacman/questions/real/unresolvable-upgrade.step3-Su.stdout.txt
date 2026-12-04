@@ -1,0 +1,7 @@
+:: Starting full system upgrade...
+resolving dependencies...
+:: The following package cannot be upgraded due to unresolvable dependencies:
+      acpi_call
+
+:: Do you want to skip the above package for this upgrade? [y/N] 
+:: unable to satisfy dependency 'linux' required by acpi_call

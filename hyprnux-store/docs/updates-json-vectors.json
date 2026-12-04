@@ -1,0 +1,349 @@
+{
+  "description": "Cases for updates.json version 2, shared by the writer's tests and every reader's. Each case holds the file's exact text (content, a string, so a broken or non-ASCII file can be tested), whether a reader must accept it (valid) and, only when it must, the counts it reads (ready). A reader that refuses a case marked valid, or accepts one marked invalid, has drifted from the format. Only the content is tested: the checks on the file itself (a link, its owner, its mode, its size) are the reader's own.",
+  "cases": [
+    {
+      "name": "minimal valid file",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 0, \"state\": \"ok\", \"copyAsOf\": null, \"ready\": {\"apps\": 0, \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 0,
+        "system": 0
+      },
+      "note": "Only the required fields; the empty list and zero counts."
+    },
+    {
+      "name": "full valid file",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"failed\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 1, \"system\": 1}, \"repos\": [{\"repo\": \"core\", \"outcome\": \"not-modified\"}, {\"repo\": \"extra\", \"outcome\": \"failed\", \"stage\": \"fetch\", \"cause\": \"timeout\"}], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqxtool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000}, {\"source\": \"pacman\", \"name\": \"zqxapp\", \"from\": \"1:2.0-1\", \"to\": \"1:2.1-1\", \"repo\": \"extra\", \"seenAt\": 1759300000}], \"skipped\": 2, \"truncated\": false, \"cause\": \"order\", \"notifiedAt\": 1759400000, \"notificationId\": 12, \"notificationServer\": \"0123456789abcdef0123456789abcdef/:1.42\"}",
+      "ready": {
+        "apps": 1,
+        "system": 1
+      },
+      "note": "Every field, an entry per repository, the notification fields."
+    },
+    {
+      "name": "the example of the format: 5 apps and 309 other updates",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 5, \"system\": 309}, \"repos\": [{\"repo\": \"core\", \"outcome\": \"not-modified\"}], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqxtool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000}], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 5,
+        "system": 309
+      },
+      "note": "The counts are of the whole check, not of the entries this file lists."
+    },
+    {
+      "name": "every state is accepted: offline",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"offline\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 0, \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 0,
+        "system": 0
+      }
+    },
+    {
+      "name": "every state is accepted: portal",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"portal\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 2, \"system\": 4}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 2,
+        "system": 4
+      }
+    },
+    {
+      "name": "every state is accepted: metered",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"metered\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 2, \"system\": 4}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 2,
+        "system": 4
+      }
+    },
+    {
+      "name": "every state is accepted: busy",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"busy\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 2, \"system\": 4}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 2,
+        "system": 4
+      }
+    },
+    {
+      "name": "every state is accepted: failed",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"failed\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 2, \"system\": 4}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 2,
+        "system": 4
+      }
+    },
+    {
+      "name": "counts at the top of their range",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 4096, \"system\": 4096}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 4096,
+        "system": 4096
+      }
+    },
+    {
+      "name": "a truncated file keeps its counts",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 4000}, \"repos\": [], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqxtool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000}], \"skipped\": 0, \"truncated\": true}",
+      "ready": {
+        "apps": 3,
+        "system": 4000
+      },
+      "note": "The list was cut; ready is not."
+    },
+    {
+      "name": "unknown fields are accepted and ignored",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 1, \"system\": 2}, \"repos\": [{\"repo\": \"core\", \"outcome\": \"ok\", \"extra\": 1}], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqxtool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000, \"extra\": \"x\"}], \"skipped\": 0, \"truncated\": false, \"future\": {\"a\": 1}}",
+      "ready": {
+        "apps": 1,
+        "system": 2
+      },
+      "note": "A reader must not refuse a field it does not know."
+    },
+    {
+      "name": "zero counts with a list",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 0, \"system\": 0}, \"repos\": [], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqxtool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000}, {\"source\": \"pacman\", \"name\": \"zqxapp\", \"from\": \"1:2.0-1\", \"to\": \"1:2.1-1\", \"repo\": \"extra\", \"seenAt\": 1759300000}], \"skipped\": 0, \"truncated\": false}",
+      "ready": {
+        "apps": 0,
+        "system": 0
+      },
+      "note": "The counts are the file's own; a reader does not recount the list."
+    },
+    {
+      "name": "version 1 is refused",
+      "valid": false,
+      "content": "{\"version\": 1, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "version 1 is refused even with ready",
+      "valid": false,
+      "content": "{\"version\": 1, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "version 3 is refused",
+      "valid": false,
+      "content": "{\"version\": 3, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "version missing",
+      "valid": false,
+      "content": "{\"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "version as a string",
+      "valid": false,
+      "content": "{\"version\": \"2\", \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready missing",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready is null",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": null, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready is a number",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": 3, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.apps missing",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"system\": 1}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.system missing",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 1}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.apps negative",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": -1, \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.system negative",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 0, \"system\": -1}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.apps over the bound",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 4097, \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.system over the bound",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 0, \"system\": 4097}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.apps far over the bound",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 4294967296, \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.apps not an integer",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 1.5, \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.system not an integer",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 0, \"system\": 2.5}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.apps written with a fraction",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3.0, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}",
+      "note": "3.0 is not a whole number for the file's format."
+    },
+    {
+      "name": "ready.apps as a string",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": \"3\", \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "ready.system as a boolean",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 0, \"system\": true}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "unknown state",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"sleeping\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "state in capitals",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"OK\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "state missing",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "checkedAt missing",
+      "valid": false,
+      "content": "{\"version\": 2, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "checkedAt negative",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": -1, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "updates missing",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "an entry name with a space",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqx tool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000}], \"skipped\": 0, \"truncated\": false}",
+      "note": "One entry out of the rules makes the whole file absent."
+    },
+    {
+      "name": "an entry name that is empty",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [{\"source\": \"pacman\", \"name\": \"\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000}], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "an entry version with a control character",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqxtool\", \"from\": \"1.0-1\", \"to\": \"1\u202e1\", \"repo\": \"core\", \"seenAt\": 1759400000}], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "an entry from an unknown source",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [{\"source\": \"carrier-pigeon\", \"name\": \"zqxtool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1759400000}], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "a repository name with a slash",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [{\"repo\": \"co/re\", \"outcome\": \"ok\"}], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "a repository name that starts with a dash",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [{\"repo\": \"-core\", \"outcome\": \"ok\"}], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "a reserved repository name",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [{\"repo\": \"local\", \"outcome\": \"ok\"}], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "an outcome with a space",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [{\"repo\": \"core\", \"outcome\": \"not modified\"}], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "a cause with a space",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1759400000, \"state\": \"ok\", \"copyAsOf\": 1759390000, \"ready\": {\"apps\": 3, \"system\": 309}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false, \"cause\": \"two words\"}"
+    },
+    {
+      "name": "the file cut in the middle",
+      "valid": false,
+      "content": "{\"version\":2,\"checkedAt\":17594",
+      "note": "A file that ends early is not JSON."
+    },
+    {
+      "name": "an empty file",
+      "valid": false,
+      "content": ""
+    },
+    {
+      "name": "not JSON",
+      "valid": false,
+      "content": "version 2"
+    },
+    {
+      "name": "the top level is a list",
+      "valid": false,
+      "content": "[]"
+    },
+    {
+      "name": "the top level is null",
+      "valid": false,
+      "content": "null"
+    },
+    {
+      "name": "a non-ASCII letter in a package name",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1, \"state\": \"ok\", \"copyAsOf\": null, \"ready\": {\"apps\": 1, \"system\": 0}, \"repos\": [], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqx\u00e9tool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1}], \"skipped\": 0, \"truncated\": false}",
+      "note": "Names are printable ASCII only."
+    },
+    {
+      "name": "a non-ASCII letter in a repository name",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1, \"state\": \"ok\", \"copyAsOf\": null, \"ready\": {\"apps\": 1, \"system\": 0}, \"repos\": [{\"repo\": \"c\u00f6re\", \"outcome\": \"ok\"}], \"updates\": [], \"skipped\": 0, \"truncated\": false}"
+    },
+    {
+      "name": "a JSON escape of a non-ASCII letter in a package name",
+      "valid": false,
+      "content": "{\"version\": 2, \"checkedAt\": 1, \"state\": \"ok\", \"copyAsOf\": null, \"ready\": {\"apps\": 1, \"system\": 0}, \"repos\": [], \"updates\": [{\"source\": \"pacman\", \"name\": \"zqx\\u00e9tool\", \"from\": \"1.0-1\", \"to\": \"1.1-1\", \"repo\": \"core\", \"seenAt\": 1}], \"skipped\": 0, \"truncated\": false}",
+      "note": "The escape is read first, so the rule sees the letter."
+    },
+    {
+      "name": "non-ASCII in a field no rule reads",
+      "valid": true,
+      "content": "{\"version\": 2, \"checkedAt\": 1, \"state\": \"ok\", \"copyAsOf\": null, \"ready\": {\"apps\": 1, \"system\": 0}, \"repos\": [], \"updates\": [], \"skipped\": 0, \"truncated\": false, \"future\": \"\u00e9\u4e16\u754c\"}",
+      "ready": {
+        "apps": 1,
+        "system": 0
+      },
+      "note": "Unknown fields are ignored, whatever they hold."
+    }
+  ]
+}

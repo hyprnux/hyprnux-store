@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HAND-MADE case "bad lang", not recorded: xml:lang values Lang refuses; those
+     values are dropped, the component kept.
+     See ../../PROVENANCE.md. -->
+<components version="1.0" origin="hyprnux-fixture-hostile">
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.BadLang</id>
+  <name>Bad Lang</name>
+  <name xml:lang="fr">Mauvaise langue</name>
+  <name xml:lang="../../etc">Path</name>
+  <name xml:lang="x-test">Private use</name>
+  <summary>Bad language tags</summary>
+  <summary xml:lang="sr@latin">Glibc modifier</summary>
+  <summary xml:lang="">Empty tag</summary>
+</component>
+</components>

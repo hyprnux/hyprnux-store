@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/pacman in one test of the AUR checker's plan mode
+# (tests/helper_aur_install.rs): whatever its argv, it prints the
+# descriptors it was started with, one a line, but the one bash holds on
+# this script.
+set -u
+listing=$(/usr/bin/ls "/proc/$$/fd")
+for fd in $listing; do
+    [[ -e /proc/$$/fd/$fd ]] || continue
+    [[ $(/usr/bin/readlink "/proc/$$/fd/$fd") == "$0" ]] && continue
+    echo "$fd"
+done

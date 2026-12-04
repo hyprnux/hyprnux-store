@@ -1,0 +1,437 @@
+#!/usr/bin/env bash
+# Stand-in for pkexec under the root helper's tests
+# (docs/privileged-helper.md section 8). It never elevates and never
+# prompts: it runs the helper built from the repository, unprivileged,
+# against a sandbox root, and sets PKEXEC_UID as pkexec does.
+#
+#   fake-pkexec /usr/lib/hyprnux-store/hyprnux-store-helper-<family>
+#
+# Its inputs (a test's environment; the helper gets none of them):
+# - HYPRNUX_STORE_ROOT: the sandbox standing in for /, an absolute folder
+#   without links, inside a test-scratch folder, owned by the caller;
+# - FAKE_PKEXEC_HELPERS: the folder of the built helpers (cargo's
+#   target/<profile>), never one under /usr; each helper must be a debug
+#   build, which carries the sandbox (a release build is refused);
+# - FAKE_PKEXEC_MODE: ok (the default), dismiss (126) or denied and no-agent
+#   (127) without running anything, fail:<code>, or a scenario mode, which
+#   is written to <sandbox>/fake/mode for the program stand-ins (the
+#   keyring repair's: keyring-repair-ok, -tampered, -subkey,
+#   -populate-fails, -slow, -still-broken and -locked, which
+#   fake-pacman, fake-gpg, fake-pacman-key and fake-hyprnux-keyring-check
+#   read); or one of
+#   the launch modes of the app's tests, which then run the helper as `ok`:
+#   - password-gate: waits, as pkexec at its password prompt, until a line
+#     comes on the FIFO <sandbox>/fake/password.gate (a test makes it);
+#     SIGINT there ends it as it ends pkexec;
+#   - record-launch: first writes to <sandbox>/fake/launch what it was
+#     started with: its descriptors (fd=), its argv (arg=), its environment
+#     (env=) and its /proc stat line (stat=);
+#   - linger: runs no helper, and leaves a child holding stdout until a line
+#     comes on the FIFO <sandbox>/fake/linger.gate, then exits 0;
+#   - aur-refuse:<code>[:<reason>] (the AUR entry points only): runs no
+#     helper; speaks `aur.1` as the helper does up to a refusal: its
+#     `hello`, then reads the app's `hello` and `request` (a line each),
+#     then `refused` with that code and reason (each a lowercase word), and
+#     exits with the code's exit; for the app's tests of each
+#     `build_check` and `build_failed` reason;
+#   - aur-build-ok, aur-build-failed:<reason>, aur-build-check:<reason>
+#     and aur-build-stops:<how> (the build entry point only): runs no helper; speaks `aur.1` as the
+#     build does: its `hello`, then reads the app's `hello` and `request`
+#     (a line each, kept in <sandbox>/fake/aur.request) and the recipe bytes
+#     the request's sizes add up to (kept in <sandbox>/fake/aur.recipe);
+#     `accepted` with the plan's id and `cancellable`. aur-build-check then
+#     refuses `build_check` with that reason (exit 6). The others go on:
+#     the phases preparing and fetching (then, when the test made the FIFO
+#     <sandbox>/fake/aur-phases.gate, a wait for a line on it), evaluating
+#     for each of the request's nodes, then `build_plan` from
+#     aur/build/plan.json, and read the answer (kept in
+#     <sandbox>/fake/aur.answers): `cancel` exits 8 with nothing more, a
+#     `confirm` whose hash is not the sha256 of the plan's line refuses
+#     `hash` (exit 6), anything else refuses `protocol` (exit 3). After the
+#     confirm, aur-build-failed refuses `build_failed` with that reason
+#     after node 0's building (exit 12); aur-build-ok builds each node,
+#     finishes, sends `built` from aur/build/built.json and exits 0.
+#     aur-build-stops sends the plan, waits 1 s for an answer (kept as
+#     above, then exit 3), and stops as the helper does at its deadline
+#     (`timeout`: `refused` timeout, exit 8) or dies (`exit`: nothing more,
+#     exit 1);
+#   - aur-install-ok (the install-aur entry point only): runs no helper;
+#     speaks `aur.1` as install_aur does: its `hello`, then reads the app's
+#     `hello` and `request` (kept as above), `accepted` with the outcome's
+#     id, `cancellable`, its phases, then `outcome` from
+#     aur/install/outcome.json; reads the answer as aur-build-ok does, then
+#     the point of no return, `committing` and a `result` of done (exit 0);
+#   - flood: runs no helper; prints 16384 numbered lines of 64 bytes
+#     (1 MiB) on stdout, then as many on stderr, and only then reads stdin
+#     to its end, prints how many bytes it read and exits 0: an app that
+#     does not read while it writes a long line deadlocks with it;
+# - FAKE_PKEXEC_CLAIM_ROOT=1: acts as if run as uid 0, which only refuses;
+# - FAKE_PKEXEC_UMASK: a umask (four octal digits) the helper starts with.
+#
+# It writes the built commit runner's path (hyprnux-store-commit, beside the
+# helpers) to <sandbox>/fake/runner, for fake-systemd-inhibit, and, for the
+# AUR entry points, the built checker's (hyprnux-store-aurbuild-check) to
+# <sandbox>/fake/checker, for fake-systemd-run's `--pipe` unit.
+#
+# It refuses (exit 125, nothing run) SIGINT ignored when it starts ("SIGINT
+# is ignored in the test process": `exec` keeps an ignored signal ignored,
+# a script cannot trap one, and SIGINT at the password gate could never end
+# it; the store gives its children SIGINT back), an entry point the package
+# does not ship, uid 0, a missing or unusable sandbox or helper folder, and a program
+# stand-in (<sandbox>/usr/bin/pacman, pacman-conf, systemd-run,
+# systemd-inhibit, pacman-key and gpg, and
+# <sandbox>/usr/share/libalpm/scripts/hyprnux-keyring-check) that is
+# missing, a link, not an executable
+# file of its own, setuid or setgid, the real program, or a copy of it. It
+# never runs an installed helper or a real program in their place.
+set -u
+export LC_ALL=C
+# bash defers a SIGINT that arrives while it waits for a foreground command
+# (the startup `grep`, say) and drops it when that command exits normally:
+# the script would go on to the password gate and wait there for good. The
+# trap has SIGINT end it as soon as the command returns, killed by the
+# signal as pkexec is. It does not change an inherited ignore (refused
+# below), so it stays here, first. It also ends the background jobs the gate
+# waits on (`gate` below), so none is left behind holding the pipes.
+trap 'trap - INT; kill $(jobs -p) 2>/dev/null; kill -INT $$' INT
+
+refuse() {
+    echo "fake-pkexec: refused: $*" >&2
+    exit 125
+}
+
+# Duplicated in fake-pacman on purpose: each stand-in is copied alone.
+# The status is read whole, then parsed: `read` on the file itself seeks
+# back after each line, and a seek makes the kernel render it again, so
+# a field that changed length in between (State, SigQ) cuts a line.
+sig_ign=
+status=$(</proc/$$/status) || status=
+while read -r key value; do
+    [[ $key == SigIgn: ]] && sig_ign=$value
+done <<<"$status"
+[[ $sig_ign =~ ^[0-9a-f]{1,16}$ ]] || refuse "cannot read the ignored signals"
+if (( 16#$sig_ign & 1 << (2 - 1) )); then refuse "SIGINT is ignored in the test process"; fi
+
+(( $# == 1 )) || refuse "takes exactly one argument, the helper's path"
+case $1 in
+/usr/lib/hyprnux-store/hyprnux-store-helper-update | \
+    /usr/lib/hyprnux-store/hyprnux-store-helper-install | \
+    /usr/lib/hyprnux-store/hyprnux-store-helper-remove | \
+    /usr/lib/hyprnux-store/hyprnux-store-helper-build | \
+    /usr/lib/hyprnux-store/hyprnux-store-helper-install-aur) ;;
+*) refuse "not an entry point the package ships: $1" ;;
+esac
+name=${1##*/}
+
+uid=$(/usr/bin/id -u) || refuse "cannot read the uid"
+[[ $uid =~ ^[0-9]+$ ]] || refuse "cannot read the uid"
+if (( uid == 0 )) || [[ ${FAKE_PKEXEC_CLAIM_ROOT:-} == 1 ]]; then refuse "runs as uid 0"; fi
+
+root=${HYPRNUX_STORE_ROOT:-}
+[[ -n $root ]] || refuse "no sandbox (HYPRNUX_STORE_ROOT)"
+[[ $root == /* ]] || refuse "the sandbox is not absolute: $root"
+[[ -d $root && ! -L $root ]] || refuse "the sandbox is not a folder: $root"
+real_root=$(realpath -e -- "$root") || refuse "the sandbox cannot be resolved: $root"
+[[ $real_root == "$root" ]] || refuse "the sandbox goes through a link or is not normalized: $root"
+[[ $root == */test-scratch/* ]] || refuse "the sandbox is not in a test-scratch folder: $root"
+[[ $(stat -c %u -- "$root") == "$uid" ]] || refuse "the sandbox is not the caller's: $root"
+
+helpers=${FAKE_PKEXEC_HELPERS:-}
+[[ $helpers == /* && -d $helpers ]] || refuse "no helper folder (FAKE_PKEXEC_HELPERS)"
+real_helpers=$(realpath -e -- "$helpers") || refuse "the helper folder cannot be resolved"
+case $real_helpers/ in
+/usr/* | /bin/* | /sbin/* | /lib/* | /lib64/* | /etc/* | /opt/*)
+    refuse "the helper folder is a system folder: $real_helpers" ;;
+esac
+helper=$real_helpers/$name
+[[ -f $helper && ! -L $helper && -x $helper ]] || refuse "no built helper $helper"
+real_helper=$(realpath -e -- "$helper") || refuse "the helper cannot be resolved"
+[[ $real_helper == "$helper" ]] || refuse "the helper is a link: $helper"
+grep -aqF 'HelperRoot::sandbox: debug-only sandbox compiled in' -- "$helper" ||
+    refuse "the helper has no sandbox (a release build): $helper"
+runner=$real_helpers/hyprnux-store-commit
+[[ -f $runner && ! -L $runner && -x $runner ]] || refuse "no built runner $runner"
+aur=no
+case $name in
+hyprnux-store-helper-build | hyprnux-store-helper-install-aur) aur=yes ;;
+esac
+checker=
+if [[ $aur == yes ]]; then
+    checker=$real_helpers/hyprnux-store-aurbuild-check
+    [[ -f $checker && ! -L $checker && -x $checker ]] || refuse "no built checker $checker"
+fi
+
+# check_stand_in <program path> <required>
+check_stand_in() {
+    local real=$1 stand=$root$1 required=$2
+    if [[ ! -e $stand && ! -L $stand ]]; then
+        [[ $required == yes ]] && refuse "no stand-in for $real"
+        return 0
+    fi
+    [[ ! -L $stand ]] || refuse "the stand-in for $real is a link"
+    [[ -f $stand && -x $stand ]] || refuse "the stand-in for $real is not an executable file"
+    [[ ! -u $stand && ! -g $stand ]] || refuse "the stand-in for $real is setuid or setgid"
+    if [[ -e $real ]]; then
+        [[ ! $stand -ef $real ]] || refuse "the stand-in for $real is the real program"
+        if [[ $(stat -c %s -- "$stand") == "$(stat -Lc %s -- "$real")" ]]; then
+            local a b
+            a=$(sha256sum <"$stand") || refuse "cannot compare the stand-in for $real"
+            b=$(sha256sum <"$real") || refuse "cannot compare the stand-in for $real"
+            [[ $a != "$b" ]] || refuse "the stand-in for $real is a copy of the real program"
+        fi
+    fi
+}
+check_stand_in /usr/bin/pacman yes
+check_stand_in /usr/bin/pacman-conf yes
+check_stand_in /usr/bin/systemd-run yes
+check_stand_in /usr/bin/systemd-inhibit yes
+check_stand_in /usr/bin/pacman-key yes
+check_stand_in /usr/bin/gpg yes
+check_stand_in /usr/share/libalpm/scripts/hyprnux-keyring-check yes
+
+mode=${FAKE_PKEXEC_MODE:-ok}
+launch_mode=
+case $mode in
+password-gate | record-launch | linger | flood) launch_mode=$mode mode=ok ;;
+aur-refuse:*)
+    [[ $aur == yes ]] || refuse "$mode is for the AUR entry points"
+    [[ $mode =~ ^aur-refuse:([a-z_]+)(:([a-z_]+))?$ ]] || refuse "bad mode $mode"
+    aur_code=${BASH_REMATCH[1]} aur_reason=${BASH_REMATCH[3]}
+    launch_mode=aur-refuse mode=ok
+    ;;
+aur-build-ok | aur-build-failed:* | aur-build-check:* | aur-build-stops:*)
+    [[ $name == hyprnux-store-helper-build ]] || refuse "$mode is for the build entry point"
+    [[ $mode =~ ^aur-build-(ok|failed:([a-z_]+)|check:([a-z_]+)|stops:(timeout|exit))$ ]] ||
+        refuse "bad mode $mode"
+    aur_build=${BASH_REMATCH[1]%%:*}
+    aur_reason=${BASH_REMATCH[2]}${BASH_REMATCH[3]}${BASH_REMATCH[4]}
+    launch_mode=aur-build mode=ok
+    ;;
+aur-install-ok)
+    [[ $name == hyprnux-store-helper-install-aur ]] || refuse "$mode is for the install-aur entry point"
+    launch_mode=aur-install mode=ok
+    ;;
+esac
+case $mode in
+dismiss) exit 126 ;;
+denied | no-agent) exit 127 ;;
+fail:*)
+    code=${mode#fail:}
+    [[ $code =~ ^[1-9][0-9]{0,2}$ ]] && (( code <= 255 )) || refuse "bad mode $mode"
+    exit "$code"
+    ;;
+ok | cancel | plan-changed | replacement | protected | key-missing | keyring-fallback | \
+    commit-list-differs | commit-markers-missing | prompt-unexpected | replace-not-in-plan | \
+    question-conflict | question-providers | question-protected | \
+    local-db-changed | hook-failure | version-mismatch | locks-contradiction | slow | \
+    slow-keyring-download | keyring-repair-ok | keyring-repair-tampered | \
+    keyring-repair-subkey | keyring-repair-populate-fails | keyring-repair-slow | \
+    keyring-repair-still-broken | keyring-repair-locked) ;;
+*) refuse "unknown mode $mode" ;;
+esac
+mkdir -p -- "$root/fake" || refuse "cannot write the scenario"
+printf '%s\n' "$mode" >|"$root/fake/mode" || refuse "cannot write the scenario"
+printf '%s\n' "$runner" >|"$root/fake/runner" || refuse "cannot write the scenario"
+if [[ -n $checker ]]; then
+    printf '%s\n' "$checker" >|"$root/fake/checker" || refuse "cannot write the scenario"
+fi
+
+if [[ -n ${FAKE_PKEXEC_UMASK:-} ]]; then
+    [[ $FAKE_PKEXEC_UMASK =~ ^0[0-7]{3}$ ]] || refuse "bad umask $FAKE_PKEXEC_UMASK"
+    umask "$FAKE_PKEXEC_UMASK"
+fi
+
+# gate <name>: waits for one line on the FIFO <sandbox>/fake/<name>.
+# The read is a background job and the script waits for it with `wait`: a
+# SIGINT that comes just before a plain `read <fifo` is handled (the trap is
+# due) while the open that follows has not begun, so nothing wakes it and the
+# script waits for good (about 1 in 30 when the SIGINT follows the
+# "waiting" line at once). `wait` is ended by the trap whenever it comes.
+gate() {
+    local fifo=$root/fake/$1
+    [[ -p $fifo && ! -L $fifo ]] || refuse "no FIFO $fifo"
+    IFS= read -r _ <"$fifo" &
+    wait $! || refuse "the FIFO $fifo closed without a line"
+}
+# The AUR modes' fixtures, beside this script.
+fixtures=$(realpath -e -- "${0%/*}") || refuse "cannot find the fixtures"
+
+# aur_line <t> <fixture>: the fixture's JSON object as one message line
+# (its newlines taken off), `t` first, without the final newline.
+aur_line() {
+    local body
+    body=$(/usr/bin/tr -d '\n' <"$fixtures/aur/$2") || refuse "cannot read the fixture $2"
+    [[ $body == \{* ]] || refuse "the fixture $2 is not an object"
+    printf '{"t":"%s",%s' "$1" "${body#\{}"
+}
+
+# aur_start: the `hello`, then the app's `hello` and `request`, kept.
+aur_start() {
+    printf '{"t":"hello","protocol":"aur.1","helper":"fake-pkexec"}\n'
+    IFS= read -r aur_hello || exit 8
+    IFS= read -r aur_request || exit 8
+    printf '%s\n' "$aur_hello" "$aur_request" >|"$root/fake/aur.request" ||
+        refuse "cannot keep the request"
+}
+
+# aur_accept <line>: `accepted` with the id of the message line, then
+# `cancellable`.
+aur_accept() {
+    [[ $1 =~ \"id\":\ *\"([0-9a-f]+)\" ]] || refuse "no id in the fixture"
+    printf '{"t":"accepted","id":"%s"}\n{"t":"cancellable","value":true}\n' "${BASH_REMATCH[1]}"
+}
+
+# aur_phase <phase> [<node>]
+aur_phase() {
+    if (( $# == 2 )); then
+        printf '{"t":"phase","phase":"%s","node":%s}\n' "$1" "$2"
+    else
+        printf '{"t":"phase","phase":"%s"}\n' "$1"
+    fi
+}
+
+# aur_confirm <line>: sends the plan's line, then reads the app's answer:
+# only a `confirm` with the sha256 of that line goes on.
+aur_confirm() {
+    local answer hash
+    printf '%s\n' "$1"
+    IFS= read -r answer || exit 8
+    printf '%s\n' "$answer" >>"$root/fake/aur.answers" || refuse "cannot keep the answer"
+    case $answer in
+    '{"t":"cancel"}') exit 8 ;;
+    '{"t":"confirm","hash":"'*) ;;
+    *)
+        printf '{"t":"refused","code":"protocol","detail":{"reason":"unexpected_message"}}\n'
+        exit 3
+        ;;
+    esac
+    hash=$(printf '%s' "$1" | /usr/bin/sha256sum) || refuse "cannot hash the plan"
+    if [[ $answer != "{\"t\":\"confirm\",\"hash\":\"${hash%% *}\"}" ]]; then
+        printf '{"t":"refused","code":"hash","detail":{}}\n'
+        exit 6
+    fi
+}
+
+case $launch_mode in
+password-gate)
+    echo "fake-pkexec: waiting at the password gate" >&2
+    gate password.gate
+    ;;
+record-launch)
+    # An external command, so the record shows this shell's descriptors
+    # as it was started (and its script's own), not a redirection's.
+    /usr/bin/find "/proc/$$/fd" -mindepth 1 -maxdepth 1 -printf 'fd=%f %l\n' \
+        >|"$root/fake/launch.fds" || refuse "cannot record the launch"
+    {
+        cat -- "$root/fake/launch.fds"
+        printf 'arg=%s\n' "$0" "$@"
+        /usr/bin/tr '\0' '\n' <"/proc/$$/environ" | /usr/bin/sed 's/^/env=/'
+        printf 'stat=%s\n' "$(</proc/$$/stat)"
+    } >|"$root/fake/launch.part" || refuse "cannot record the launch"
+    mv -f -- "$root/fake/launch.part" "$root/fake/launch" || refuse "cannot record the launch"
+    ;;
+linger)
+    (gate linger.gate; echo "fake-pkexec: lingered") &
+    exit 0
+    ;;
+aur-refuse)
+    case $aur_code in
+    protocol) exit_code=3 ;;
+    request | scope) exit_code=2 ;;
+    policy | locks_unusable) exit_code=4 ;;
+    protected) exit_code=5 ;;
+    timeout) exit_code=8 ;;
+    unsafe_install) exit_code=10 ;;
+    build_failed) exit_code=12 ;;
+    locked | question | key | hash | changed | build_check | failed) exit_code=6 ;;
+    *) refuse "not an aur.1 refusal code: $aur_code" ;;
+    esac
+    printf '{"t":"hello","protocol":"aur.1","helper":"fake-pkexec"}\n'
+    IFS= read -r _ || exit 8
+    IFS= read -r _ || exit 8
+    if [[ -n $aur_reason ]]; then
+        printf '{"t":"refused","code":"%s","detail":{"reason":"%s"}}\n' "$aur_code" "$aur_reason"
+    else
+        printf '{"t":"refused","code":"%s","detail":{}}\n' "$aur_code"
+    fi
+    exit "$exit_code"
+    ;;
+aur-build)
+    aur_start
+    # The recipe: as many bytes as the request's files' sizes add up to.
+    total=0 rest=$aur_request
+    while [[ $rest =~ \"size\":([0-9]+) ]]; do
+        total=$((total + BASH_REMATCH[1]))
+        rest=${rest#*"${BASH_REMATCH[0]}"}
+    done
+    /usr/bin/head -c "$total" >|"$root/fake/aur.recipe" || exit 8
+    [[ $(stat -c %s -- "$root/fake/aur.recipe") == "$total" ]] || exit 8
+    nodes=0 rest=$aur_request
+    while [[ $rest == *'"base":'* ]]; do
+        nodes=$((nodes + 1))
+        rest=${rest#*'"base":'}
+    done
+    plan=$(aur_line build_plan build/plan.json) || exit 125
+    aur_accept "$plan"
+    if [[ $aur_build == check ]]; then
+        printf '{"t":"refused","code":"build_check","detail":{"reason":"%s"}}\n' "$aur_reason"
+        exit 6
+    fi
+    aur_phase preparing
+    aur_phase fetching
+    if [[ -e $root/fake/aur-phases.gate ]]; then gate aur-phases.gate; fi
+    for (( node = 0; node < nodes; node++ )); do aur_phase evaluating "$node"; done
+    if [[ $aur_build == stops ]]; then
+        printf '%s\n' "$plan"
+        if IFS= read -r -t 1 answer; then
+            printf '%s\n' "$answer" >>"$root/fake/aur.answers" || refuse "cannot keep the answer"
+            exit 3
+        fi
+        if [[ $aur_reason == timeout ]]; then
+            printf '{"t":"refused","code":"timeout","detail":{}}\n'
+            exit 8
+        fi
+        exit 1
+    fi
+    aur_confirm "$plan"
+    for (( node = 0; node < nodes; node++ )); do
+        aur_phase building "$node"
+        if [[ $aur_build == failed ]]; then
+            printf '{"t":"refused","code":"build_failed","detail":{"reason":"%s","node":%s}}\n' \
+                "$aur_reason" "$node"
+            exit 12
+        fi
+    done
+    aur_phase finishing
+    built=$(aur_line built build/built.json) || exit 125
+    printf '%s\n' "$built"
+    exit 0
+    ;;
+aur-install)
+    aur_start
+    outcome=$(aur_line outcome install/outcome.json) || exit 125
+    aur_accept "$outcome"
+    aur_phase preparing
+    aur_phase checking
+    aur_confirm "$outcome"
+    printf '{"t":"cancellable","value":false}\n'
+    aur_phase committing
+    printf '{"t":"result","status":"done","changed":["foo","libbar","zlib"],"pacnew":[],"hook_failures":[],"store_updated":false}\n'
+    exit 0
+    ;;
+flood)
+    numbers=$(/usr/bin/seq -f '%06g' 1 16384) || refuse "cannot number the flood"
+    printf -v pad '%52s' ''
+    pad=${pad// /x}
+    # Word splitting wanted: one line per number.
+    # shellcheck disable=SC2086
+    printf "out %s $pad\n" $numbers
+    # shellcheck disable=SC2086
+    printf "err %s $pad\n" $numbers >&2
+    read_bytes=$(/usr/bin/wc -c) || refuse "cannot read stdin"
+    printf 'fake-pkexec: read %s bytes\n' "$read_bytes"
+    exit 0
+    ;;
+esac
+
+exec /usr/bin/env -i PKEXEC_UID="$uid" HYPRNUX_STORE_ROOT="$root" "$helper"

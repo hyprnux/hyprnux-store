@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "repo_groups": {
+    "ARCH": ["core", "extra", "core-testing", "extra-testing"],
+    "HYPRNUX": ["hyprnux-core", "hyprnux-pro", "hyprnux-enterprise", "hyprnux-testing"]
+  },
+  "packages": {
+    "ARCH": [
+      "base", "filesystem", "glibc", "gcc-libs", "bash", "coreutils", "util-linux",
+      "shadow", "pam", "systemd", "systemd-libs", "systemd-sysvcompat", "pacman",
+      "pacman-mirrorlist", "archlinux-keyring", "sudo", "polkit", "linux",
+      "linux-firmware", "amd-ucode", "intel-ucode", "dracut", "refind", "efibootmgr",
+      "networkmanager", "greetd", "hyprland"
+    ],
+    "HYPRNUX": [
+      "hyprnux-edition-community", "hyprnux-edition-pro",
+      "hyprnux-edition-enterprise", "hyprnux-time-gating", "hyprnux-keyring",
+      "hyprnux-mirrorlist", "hyprnux-pambase", "hyprnux-login", "hyprnux-configs",
+      "hyprnux-hyprland", "hyprnux-shell", "hyprnux-settings", "hyprnux-store",
+      "hyprnux-firstboot"
+    ]
+  }
+}

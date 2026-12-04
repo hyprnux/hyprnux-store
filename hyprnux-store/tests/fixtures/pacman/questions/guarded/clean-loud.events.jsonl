@@ -1,0 +1,16 @@
+{"t": 173.59, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 199.562, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 200.369, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 200.809, "fd": "out", "text": "\nPackage (1)  New Version  Net Change\n\nextra/tree   2.3.2-1        0.09 MiB\n\nTotal Installed Size:  0.09 MiB\n\n"}
+{"t": 201.06, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 201.621, "fd": "in", "text": "y\n"}
+{"t": 201.751, "fd": "in-close"}
+{"t": 202.093, "fd": "err", "text": "y\n"}
+{"t": 202.272, "fd": "out", "text": "checking keyring...\n"}
+{"t": 243.791, "fd": "out", "text": "checking package integrity...\n"}
+{"t": 252.791, "fd": "out", "text": "loading package files...\n"}
+{"t": 253.312, "fd": "out", "text": "checking for file conflicts...\n"}
+{"t": 253.764, "fd": "out", "text": "checking available disk space...\n"}
+{"t": 255.1, "fd": "out", "text": ":: Processing package changes...\ninstalling tree...\n"}
+{"t": 304.867, "fd": "out", "text": ":: Running post-transaction hooks...\n(1/1) Arming ConditionNeedsUpdate...\n"}
+{"t": 356.862, "exit": 0}

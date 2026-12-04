@@ -1,0 +1,5 @@
+:: There are 3 members in group example-group:
+:: Repository extra
+   1) example-a  2) example-b  3) example-c
+
+Enter a selection (default=all): 

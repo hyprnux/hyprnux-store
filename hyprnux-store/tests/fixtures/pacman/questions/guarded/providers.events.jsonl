@@ -1,0 +1,11 @@
+{"t": 111.874, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 124.5, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 125.824, "fd": "out", "text": ":: There are 3 providers available for bemenu-renderer:\n:: Repository extra\n"}
+{"t": 125.884, "fd": "err", "text": "\nEnter a number (default=1): "}
+{"t": 126.024, "fd": "in", "text": "n\n"}
+{"t": 126.055, "fd": "in-close"}
+{"t": 126.073, "fd": "err", "text": "error: invalid number: n\n\nEnter a number (default=1): "}
+{"t": 126.117, "fd": "out", "text": "   1) bemenu-ncurses  2) bemenu-wayland  3) bemenu-x11\nlooking for conflicting packages...\n"}
+{"t": 126.438, "fd": "out", "text": "\nPackages (2) bemenu-ncurses-0.6.23-1  bemenu-0.6.23-1\n\nTotal Installed Size:  0.17 MiB\n\n"}
+{"t": 126.47, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 149.889, "exit": 1}

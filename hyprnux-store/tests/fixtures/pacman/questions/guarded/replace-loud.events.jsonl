@@ -1,0 +1,29 @@
+{"t": 4.746, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 131.841, "fd": "err", "text": ":: Replace man with core/man-db? [Y/n] "}
+{"t": 132.224, "fd": "in", "text": "y\n"}
+{"t": 132.583, "fd": "err", "text": "y\n"}
+{"t": 147.637, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 149.321, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 149.82, "fd": "out", "text": "\nPackage (7)       Old Version  New Version  Net Change\n\ncore/db5.3                     5.3.28-7       6.48 MiB\ncore/groff                     1.24.1-1       9.01 MiB\ncore/less                      1:710-1        0.33 MiB\ncore/libpipeline               1.5.8-1        0.09 MiB\nman               1.0-1                       0.00 MiB\ncore/man-db                    2.13.1-2       2.43 MiB\ncore/perl                      5.42.2-2      70.28 MiB\n\nTotal Installed Size:  88.62 MiB\nNet Upgrade Size:      88.62 MiB\n\n"}
+{"t": 149.851, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 150.078, "fd": "in", "text": "y\n"}
+{"t": 150.126, "fd": "in-close"}
+{"t": 150.291, "fd": "err", "text": "y\n"}
+{"t": 150.476, "fd": "out", "text": "checking keyring...\n"}
+{"t": 184.514, "fd": "out", "text": "checking package integrity...\n"}
+{"t": 243.713, "fd": "out", "text": "loading package files...\n"}
+{"t": 253.244, "fd": "out", "text": "checking for file conflicts...\n"}
+{"t": 289.349, "fd": "out", "text": "checking available disk space...\n"}
+{"t": 289.816, "fd": "out", "text": ":: Processing package changes...\nremoving man...\n"}
+{"t": 292.918, "fd": "out", "text": "installing db5.3...\n"}
+{"t": 299.69, "fd": "out", "text": "installing perl...\n"}
+{"t": 780.987, "fd": "out", "text": "installing groff...\n"}
+{"t": 838.381, "fd": "out", "text": "Optional dependencies for groff\n    netpbm: for use together with man -H command interaction in browsers\n    psutils: for use together with man -H command interaction in browsers\n    libxaw: for gxditview\n    perl-file-homedir: for use with glilypond\ninstalling libpipeline...\n"}
+{"t": 842.411, "fd": "out", "text": "installing less...\n"}
+{"t": 850.435, "fd": "out", "text": "installing man-db...\n"}
+{"t": 878.319, "fd": "out", "text": "Optional dependencies for man-db\n    gzip [installed]\n"}
+{"t": 1084.709, "fd": "out", "text": ":: Running post-transaction hooks...\n(1/4) Creating temporary files...\n"}
+{"t": 1175.933, "fd": "out", "text": "(2/4) Reloading system manager configuration...\n"}
+{"t": 1342.459, "fd": "out", "text": "(3/4) Arming ConditionNeedsUpdate...\n"}
+{"t": 1423.619, "fd": "out", "text": "(4/4) Checking for old perl modules...\n"}
+{"t": 1515.595, "exit": 0}

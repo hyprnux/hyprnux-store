@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/gpgv under the store's tests (src/process.rs), run
+# through the stand-in runner with the environment cleared. It checks no
+# real signature and reads no keyring: the "signature" at descriptor 3 is
+# good when it contains the sha256 of stdin in lower-case hex.
+#
+# - good: prints gpgv's status lines for one good signature, exits 0;
+# - bad: prints NEWSIG and BADSIG, exits 1;
+# - any other argv, or no readable descriptor 3, refuses (exit 64).
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/gpgv) ;;
+*)
+    echo "fake-gpgv: not started as <sandbox>/usr/bin/gpgv: $self" >&2
+    exit 64
+    ;;
+esac
+
+refuse() {
+    echo "fake-gpgv: refused: $*" >&2
+    exit 64
+}
+
+expected=(--homedir /var/empty --status-fd 1 --keyring /etc/pacman.d/gnupg/pubring.gpg
+    -- /dev/fd/3 -)
+[[ "$*" == "${expected[*]}" ]] || refuse "unexpected argv: $*"
+[[ -r /dev/fd/3 ]] || refuse "no signature at descriptor 3"
+
+digest=$(sha256sum -b -)
+digest=${digest%% *}
+[[ $digest =~ ^[0-9a-f]{64}$ ]] || refuse "no digest of stdin"
+
+# A signing subkey under a primary key, as Arch's packagers sign.
+primary=0123456789ABCDEF0123456789ABCDEF01234567
+subkey=89ABCDEF0123456789ABCDEF0123456789ABCDEF
+if grep -aqF -- "$digest" /dev/fd/3; then
+    printf '[GNUPG:] NEWSIG\n'
+    printf '[GNUPG:] KEY_CONSIDERED %s 0\n' "$primary"
+    printf '[GNUPG:] SIG_ID fakeSigId0000000000000000 2026-09-10 1757462400\n'
+    printf '[GNUPG:] GOODSIG %s Test Packager <packager@example.org>\n' "${subkey: -16}"
+    printf '[GNUPG:] VALIDSIG %s 2026-09-10 1757462400 0 4 0 22 10 00 %s\n' "$subkey" "$primary"
+    exit 0
+fi
+printf '[GNUPG:] NEWSIG\n'
+printf '[GNUPG:] KEY_CONSIDERED %s 0\n' "$primary"
+printf '[GNUPG:] BADSIG %s Test Packager <packager@example.org>\n' "${subkey: -16}"
+exit 1

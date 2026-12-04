@@ -1,0 +1,25 @@
+{
+  "provenance": "hand-made: one redirect to the www host, then a two-item feed",
+  "resolve": {
+    "archlinux.org": ["95.217.163.246"],
+    "www.archlinux.org": ["95.217.163.246", "2a01:4f9:c010:6b1f::1"]
+  },
+  "exchanges": [
+    {
+      "request": { "kind": "arch-news", "url": "https://archlinux.org/feeds/news/" },
+      "response": { "status": 301, "headers": { "location": "https://www.archlinux.org/feeds/news/" } }
+    },
+    {
+      "request": { "kind": "arch-news", "url": "https://www.archlinux.org/feeds/news/" },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/rss+xml; charset=utf-8",
+          "etag": "\"feed-2\"",
+          "last-modified": "Thu, 01 Oct 2026 08:00:00 GMT"
+        },
+        "body": "news.xml"
+      }
+    }
+  ]
+}

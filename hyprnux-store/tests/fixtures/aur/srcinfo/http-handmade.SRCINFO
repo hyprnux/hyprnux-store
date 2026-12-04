@@ -1,0 +1,11 @@
+pkgbase = oldtool
+	pkgdesc = An old tool served over plain http (hand-made fixture)
+	pkgver = 0.9.7
+	pkgrel = 3
+	url = http://oldtool.example.org
+	arch = x86_64
+	license = GPL-2.0-only
+	source = http://oldtool.example.org/dist/oldtool-0.9.7.tar.gz
+	sha256sums = 53d82c1486bad4aa5ce5fccb5cde5baeff7ae426e3a9bdefefd82556c7692f8e
+
+pkgname = oldtool

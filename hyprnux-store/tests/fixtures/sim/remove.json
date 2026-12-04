@@ -1,0 +1,38 @@
+{
+  "seed": "snapshot",
+  "per_intent": {
+    "install": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "remove": [
+      {
+        "password": "hold"
+      },
+      {
+        "hold": "removing"
+      },
+      {
+        "line": "removing"
+      },
+      {
+        "cancellable": false
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "update": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/systemd-run under the root helper's tests
+# (docs/privileged-helper.md sections 8 and 10). It starts no unit: it takes
+# exactly the commit unit's argv, then runs <sandbox>/usr/bin/systemd-inhibit
+# with the rest as its child, stdin /dev/null, stdout and stderr the two
+# output files the unit names (opened without truncating, as systemd's
+# "file:" does), and exits with its status, as `--wait` does.
+#
+# With `--scope`, it stands in for the AUR build's container instead: it
+# takes exactly that argv's scope part and execs <sandbox>/usr/bin/
+# systemd-nspawn with the rest.
+#
+# The AUR checker's `--pipe` unit is below. Anything else exits 64,
+# "unexpected argv", and runs nothing. Its own words
+# (on stderr) are not the run's: the helper must not relay them. Each run
+# appends its argv to fake/systemd-run.log. When fake/unit.gate (a FIFO) is
+# there, it waits for a line from it before it starts the runner.
+#
+# When fake/client-dies is there, it stands in for a client that can die
+# before its unit ends (as `systemd-run` killed by a SIGTERM the helper
+# ignores): the unit, its two output files opened first, then the gate,
+# then the runner, runs in the background with no descriptor of the
+# client's, and its exit status goes to fake/unit.status once it ends.
+# The client writes its pid to fake/systemd-run.pid and waits for the unit,
+# for the test to kill it meanwhile.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/systemd-run) ;;
+*)
+    echo "fake-systemd-run: not started as <sandbox>/usr/bin/systemd-run: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/systemd-run}
+fake=$base/fake
+[[ -d $fake ]] || { echo "fake-systemd-run: no scenario folder" >&2; exit 64; }
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/systemd-run.log"
+
+unexpected() {
+    echo "fake-systemd-run: unexpected argv: $*" >&2
+    exit 64
+}
+
+# The AUR checker's unit (docs/privileged-helper.md section 9.7):
+# `--pipe --wait --collect --quiet --service-type=exec
+# --unit=hyprnux-store-check-<id>-<k>`, then `-p <property>` pairs, then
+# /usr/lib/hyprnux-store/hyprnux-store-aurbuild-check and its mode. It runs
+# the checker fake-pkexec found beside the helpers (fake/checker, a debug
+# build: its own pacman is then this sandbox's stand-in) with stdin, stdout
+# and stderr passed through, as `--pipe` does, the environment cleared but
+# HYPRNUX_STORE_ROOT, and exits with its status. Its unit properties are
+# frozen by the helper's own tests, not here. When fake/check-<k>.stdout or
+# fake/check-<k>.status is there, run <k> prints that and exits with that
+# (default 0) in the checker's place: a lying or failing checker, which
+# also prints fake/check-<k>.stderr on stderr when it is there. When
+# fake/check-<k>.sleep is there too, it then becomes a sleep of that many
+# seconds instead of exiting: a checker past its bound.
+if [[ ${1:-} == --pipe ]]; then
+    (( $# >= 9 )) || unexpected "$@"
+    [[ $2 == --wait && $3 == --collect && $4 == --quiet && $5 == --service-type=exec ]] ||
+        unexpected "$@"
+    [[ $6 =~ ^--unit=hyprnux-store-check-([0-9a-f]{32})-([0-9]{1,2})$ ]] || unexpected "$@"
+    id=${BASH_REMATCH[1]}
+    k=${BASH_REMATCH[2]}
+    args=("$@")
+    last=$(($# - 1))
+    [[ ${args[$((last - 1))]} == /usr/lib/hyprnux-store/hyprnux-store-aurbuild-check ]] ||
+        unexpected "$@"
+    mode=${args[$last]}
+    [[ $mode == package || $mode == plan || $mode == srcinfo ]] || unexpected "$@"
+    binds=0
+    for ((i = 6; i < last - 1; i += 2)); do
+        [[ ${args[$i]} == -p && -n ${args[$((i + 1))]} ]] || unexpected "$@"
+        [[ ${args[$((i + 1))]} == BindReadOnlyPaths=* ]] && binds=$((binds + 1))
+    done
+    (( (last - 1 - 6) % 2 == 0 )) || unexpected "$@"
+    if [[ $mode == plan ]]; then
+        (( binds == 2 )) || unexpected "$@"
+        [[ " ${args[*]} " == *" BindReadOnlyPaths=/run/hyprnux-store/$id/db:/hyprnux/db "* &&
+            " ${args[*]} " == *" BindReadOnlyPaths=/var/cache/hyprnux-store/built/$id:/hyprnux/built "* ]] ||
+            unexpected "$@"
+    else
+        (( binds == 0 )) || unexpected "$@"
+    fi
+    if [[ -f $fake/check-$k.stdout || -f $fake/check-$k.status ]]; then
+        [[ -f $fake/check-$k.stdout ]] && cat -- "$fake/check-$k.stdout"
+        [[ -f $fake/check-$k.stderr ]] && cat -- "$fake/check-$k.stderr" >&2
+        [[ -f $fake/check-$k.sleep ]] && exec sleep "$(<"$fake/check-$k.sleep")"
+        status=0
+        [[ -f $fake/check-$k.status ]] && status=$(<"$fake/check-$k.status")
+        exit "$status"
+    fi
+    checker=$(<"$fake/checker") || { echo "fake-systemd-run: no checker" >&2; exit 64; }
+    [[ $checker == /* && -f $checker && ! -L $checker && -x $checker ]] ||
+        { echo "fake-systemd-run: not a checker: $checker" >&2; exit 64; }
+    grep -aqF 'aurcheck::plan::stand_in: debug-only stand-in compiled in' -- "$checker" ||
+        { echo "fake-systemd-run: the checker is a release build: $checker" >&2; exit 64; }
+    exec /usr/bin/env -i LC_ALL=C HYPRNUX_STORE_ROOT="$base" "$checker" "$mode"
+fi
+
+# The AUR build's container (section 9.3): `--scope` with the step's
+# unit and limits, then <sandbox>/usr/bin/systemd-nspawn (its own
+# stand-in) with the rest, in the foreground, as a scope does.
+if [[ ${1-} == --scope ]]; then
+    (( $# > 21 )) || unexpected "$@"
+    scope=("${@:1:21}")
+    [[ ${scope[3]} =~ ^--unit=hyprnux-store-build-[0-9a-f]{32}-(init|(prep|fetch|evaluate|build)-[0-9]+)$ ]] ||
+        unexpected "$@"
+    expected=(
+        --scope --quiet --collect "${scope[3]}"
+        -p "MemoryMax=${scope[5]#MemoryMax=}" -p MemorySwapMax=4G -p TasksMax=512
+        -p "CPUQuota=${scope[11]#CPUQuota=}" -p CPUWeight=20 -p IOWeight=20
+        -p "RuntimeMaxSec=${scope[17]#RuntimeMaxSec=}" -p TimeoutStopSec=15s
+        /usr/bin/systemd-nspawn
+    )
+    [[ ${scope[5]} =~ ^MemoryMax=[0-9]+$ && ${scope[11]} =~ ^CPUQuota=[0-9]+%$ &&
+        ${scope[17]} =~ ^RuntimeMaxSec=(120|300|600|7200)$ ]] || unexpected "$@"
+    for i in "${!expected[@]}"; do
+        [[ ${scope[$i]} == "${expected[$i]}" ]] || unexpected "$@"
+    done
+    exec "$base/usr/bin/systemd-nspawn" "${@:22}"
+fi
+
+(( $# == 16 )) || unexpected "$@"
+id=${16}
+[[ $id =~ ^[0-9a-f]{32}$ ]] || unexpected "$@"
+run=/run/hyprnux-store/$id
+expected=(
+    --wait --collect "--unit=hyprnux-store-commit-$id"
+    -p "StandardOutput=file:$run/commit.stdout"
+    -p "StandardError=file:$run/commit.stderr"
+    -p Environment=LC_ALL=C
+    /usr/bin/systemd-inhibit --what=shutdown:sleep:handle-lid-switch --mode=block
+    "--who=Hyprnux Store" "--why=Installing updates"
+    /usr/lib/hyprnux-store/hyprnux-store-commit "$id"
+)
+args=("$@")
+for i in "${!expected[@]}"; do
+    [[ ${args[$i]} == "${expected[$i]}" ]] || unexpected "$@"
+done
+out=$base$run/commit.stdout
+err=$base$run/commit.stderr
+[[ -f $out && ! -L $out && -f $err && ! -L $err ]] || {
+    echo "fake-systemd-run: the output files are not there" >&2
+    exit 64
+}
+
+echo "Running as unit: hyprnux-store-commit-$id.service; invocation ID: 0" >&2
+if [[ -f $fake/client-dies ]]; then
+    {
+        {
+            if [[ -p $fake/unit.gate ]]; then
+                IFS= read -r opened <"$fake/unit.gate"
+            fi
+            "$base/usr/bin/systemd-inhibit" "${args[@]:10}"
+        } </dev/null 1<>"$out" 2<>"$err"
+        status=$?
+        echo "$status" >"$fake/unit.status.tmp"
+        mv -- "$fake/unit.status.tmp" "$fake/unit.status"
+        exit "$status"
+    } </dev/null >/dev/null 2>&1 &
+    unit=$!
+    echo "$$" >"$fake/systemd-run.pid.tmp"
+    mv -- "$fake/systemd-run.pid.tmp" "$fake/systemd-run.pid"
+    wait "$unit"
+    exit
+fi
+if [[ -p $fake/unit.gate ]]; then
+    IFS= read -r opened <"$fake/unit.gate"
+fi
+"$base/usr/bin/systemd-inhibit" "${args[@]:10}" </dev/null 1<>"$out" 2<>"$err"
+status=$?
+echo "Finished with result: exit-code, main processes terminated with: code=exited, status=$status" >&2
+exit "$status"

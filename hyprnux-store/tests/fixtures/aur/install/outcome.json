@@ -1,0 +1,24 @@
+{
+  "id": "6c1f2e3d4b5a69788b9cadbecfd0e1f2",
+  "verb": "install_aur",
+  "files": ["foo-1.0-1-x86_64.pkg.tar.zst", "libbar-2.0-1-x86_64.pkg.tar.zst"],
+  "plan": [
+    {"source": "repo", "repo": "extra", "name": "zlib", "version": "1:1.3.1-2",
+     "action": "install", "third_party": null},
+    {"source": "built", "name": "libbar", "version": "2.0-1", "action": "install",
+     "file": "libbar-2.0-1-x86_64.pkg.tar.zst",
+     "summary": {"install_script": "4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c",
+                 "setid_entries": 0, "outside_usr": 0, "systemd_units": 0, "pacman_hooks": 0,
+                 "entries": 20}},
+    {"source": "built", "name": "foo", "version": "1.0-1", "action": "install",
+     "file": "foo-1.0-1-x86_64.pkg.tar.zst",
+     "summary": {"install_script": null, "setid_entries": 0, "outside_usr": 0,
+                 "systemd_units": 1, "pacman_hooks": 0, "entries": 42}}
+  ],
+  "replacements": [],
+  "removals": [],
+  "download_bytes": 3100,
+  "commit_argv": [["pacman", "-U", "--noconfirm", "--",
+                   "/run/hyprnux-store/aur/6c1f2e3d4b5a69788b9cadbecfd0e1f2/foo-1.0-1-x86_64.pkg.tar.zst",
+                   "/run/hyprnux-store/aur/6c1f2e3d4b5a69788b9cadbecfd0e1f2/libbar-2.0-1-x86_64.pkg.tar.zst"]]
+}

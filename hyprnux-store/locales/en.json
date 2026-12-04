@@ -1,0 +1,1373 @@
+{
+  "store": {
+    "app": {
+      "title": "Store",
+      "about": "About",
+      "info": "Information",
+      "similar": "Similar apps",
+      "source": "Source: {{source}}",
+      "source_pacman": "System apps (pacman)",
+      "other_source": "Another source",
+      "signature": "Signature checked when installing",
+      "details_missing": "This app’s details are missing",
+      "info_label": {
+        "publisher": "Publisher",
+        "version": "Version",
+        "license": "Declared license",
+        "source": "Source",
+        "category": "Category",
+        "updated": "Last updated",
+        "size": "Size"
+      },
+      "screenshots": "Preview",
+      "screenshots_count": "{{count}} pictures",
+      "screenshots_allow": "Show pictures",
+      "highlights": "Highlights",
+      "ribbon": {
+        "license": "License",
+        "free": "Free software",
+        "non_free": "Restricted",
+        "other": "Other",
+        "unspecified": "Not stated",
+        "size_note": "Once installed"
+      },
+      "date": {
+        "month_year": "{{month}} {{year}}",
+        "january": "January",
+        "february": "February",
+        "march": "March",
+        "april": "April",
+        "may": "May",
+        "june": "June",
+        "july": "July",
+        "august": "August",
+        "september": "September",
+        "october": "October",
+        "november": "November",
+        "december": "December"
+      },
+      "advanced": {
+        "signature": "Signed by a key this system trusts (SigLevel Required TrustedOnly)",
+        "suggestion": "Maybe the same app as {{id}} (same name and website), not merged",
+        "info_label": {
+          "package": "Package",
+          "id": "ID"
+        },
+        "aur": {
+          "base": "Package base",
+          "votes": "Votes",
+          "popularity": "Popularity",
+          "maintainer": "Maintainer",
+          "orphan": "None (orphaned)",
+          "out_of_date": "Flagged out of date",
+          "submitted": "First submitted",
+          "upstream": "Project site"
+        },
+        "version": {
+          "official": "Arch Linux ({{repo}})"
+        }
+      },
+      "unavailable": "This app isn’t available here",
+      "source_community": "Community",
+      "source_from_remote": "{{source}} from {{remote}}",
+      "version": {
+        "label": "Version",
+        "official": "Official version",
+        "community": "Community version",
+        "flathub": "Flathub version",
+        "about": {
+          "line": "{{name}}: {{about}}",
+          "official": "updated with the system",
+          "community": "not checked by Hyprnux",
+          "flathub": "kept apart, not checked by Hyprnux",
+          "flatpak": "kept apart"
+        }
+      },
+      "switch": "Change version"
+    },
+    "nav": {
+      "discover": "Discover",
+      "categories": "Categories",
+      "installed": "Installed",
+      "system": "System components",
+      "updates": "Updates",
+      "sources": "Sources"
+    },
+    "updates": {
+      "all": "Update everything",
+      "system": "Update the system",
+      "apps": "Update the apps",
+      "count": {
+        "apps_one": "{{count}} app",
+        "apps_other": "{{count}} apps",
+        "system_one": "{{count}} system component",
+        "system_other": "{{count}} system components",
+        "both": "{{apps}} and {{system}}"
+      },
+      "advanced": {
+        "whole": "pacman updates the whole system at once (pacman -Syu): Arch does not support a partial update, so apps are not updated apart.",
+        "community": "Apps that come from none of the configured sources (pacman -Qm), compared with the kept AUR archive (pacman’s vercmp). “Update everything” takes only the ones the Store installed. “Update the community apps” also takes the others when their AUR pkgbase is the installed %BASE% and the recipe already existed when they were installed (FirstSubmitted); each goes through the full review.",
+        "dev_title": "Development versions",
+        "dev_line": "development version, cannot be checked"
+      },
+      "group": {
+        "apps": "Apps",
+        "system": "System",
+        "community": "Community apps",
+        "flatpak": "Flatpak apps"
+      },
+      "empty": "Your computer is up to date",
+      "unknown": "Updates can’t be read right now",
+      "system_show_one": "See the component ({{count}})",
+      "system_show_other": "See the components ({{count}})",
+      "system_hide": "Hide the components",
+      "with_system": "Updates with the system",
+      "community": {
+        "all": "Update the community apps",
+        "one": "Update",
+        "system_first": "Update the system first",
+        "elsewhere": "Installed outside the Store, the author may have changed",
+        "skipped": "Left out: {{why}}.",
+        "why": {
+          "other_recipe": "original recipe not found",
+          "recreated": "recipe recreated: maybe another app",
+          "unknown": "install date unknown",
+          "sync_repo": "name already used by the system"
+        },
+        "pointer_one": "One community app to update below.",
+        "pointer_other": "{{count}} community apps to update below."
+      },
+      "left_out": {
+        "only_one": "Not included: the app installed outside the Store.",
+        "only_other": "Not included: {{count}} apps installed outside the Store.",
+        "community_one": "Without the community app.",
+        "community_other": "Without the {{count}} community apps."
+      },
+      "queue": {
+        "note": "The system, then the community apps, not checked.",
+        "note_community": "Community apps, not checked by Hyprnux.",
+        "note_community_elsewhere": "Community apps, even from outside the Store, not checked.",
+        "system": "Updating the system…",
+        "reading": "Reading the list…",
+        "app": "Updating {{name}} ({{n}} of {{total}})…",
+        "stop": "Stop",
+        "end": {
+          "finished": "Update finished.",
+          "system_not_confirmed": "Update stopped: nothing was changed.",
+          "system_not_opened": "The system update could not be prepared: nothing was changed.",
+          "system_first": "Update the system first: nothing was changed.",
+          "system_failed": "The system update didn’t finish. See the system’s activity.",
+          "list_unknown": "The system is up to date, but not the community apps.",
+          "system_still_behind": "The system still has updates: the community apps were not updated.",
+          "app_not_opened": "{{name}} could not be prepared: the update stopped.",
+          "app_not_confirmed": "Update stopped at {{name}}, which was not changed.",
+          "app_failed": "{{name}} did not update. See the app’s activity.",
+          "system_moved": "The system has new updates: install them before {{name}}.",
+          "stop_pressed": "Update stopped.",
+          "interrupted": "The update stopped: the list of updates is no longer available.",
+          "password_kept": "Your password couldn’t be asked again for {{name}}: the update stopped.",
+          "kept": "Your password may still be kept for a few minutes.",
+          "excluded_one": "Left out, to update on its own line: {{list}}.",
+          "excluded_other": "Left out, to update on their own line: {{list}}.",
+          "updated": "Updated: {{list}}.",
+          "not_updated": "Not updated: {{list}}.",
+          "the_system": "the system"
+        }
+      },
+      "flatpak_all": "Update the Flatpak apps",
+      "flatpak": {
+        "ready": "Update available",
+        "unread": "Flatpak updates can’t be checked right now. Other updates are still offered.",
+        "unread_everyone": "Apps for everyone: updates can’t be checked now. Others are still offered.",
+        "mine": "for you",
+        "everyone": "for everyone"
+      }
+    },
+    "toolbar": {
+      "back": "Back",
+      "forward": "Forward",
+      "search_placeholder": "Search for an app"
+    },
+    "installed": {
+      "recent": "Recently installed",
+      "apps": "Apps",
+      "tools": "Tools",
+      "count_one": "{{count}} app",
+      "count_other": "{{count}} apps",
+      "empty": {
+        "title": "You haven’t installed any apps yet",
+        "action": "Discover apps"
+      },
+      "recent_more": "See more",
+      "recent_less": "See less",
+      "system_link_one": "See system component ({{count}})",
+      "system_link_other": "See system components ({{count}})",
+      "update_system": "Update the system"
+    },
+    "system": {
+      "group": {
+        "fonts": "Fonts",
+        "drivers": "Drivers",
+        "runtimes": "Runtimes",
+        "libraries_and_tools": "Libraries and tools",
+        "other": "Other components"
+      },
+      "empty": "No system components to show"
+    },
+    "search": {
+      "overline": "Search",
+      "title": "Results for “{{query}}”",
+      "count_one": "{{count}} result",
+      "count_other": "{{count}} results",
+      "tools": "Tools",
+      "more": "More results",
+      "none": {
+        "title": "No apps found for “{{query}}”",
+        "text": "Check the spelling, or try another word.",
+        "browse": "Browse categories"
+      },
+      "advanced": {
+        "community": "AUR apps"
+      }
+    },
+    "card": {
+      "install": "Install",
+      "open": "Open",
+      "update": "Update",
+      "working": "In progress",
+      "community": "Community, not checked by Hyprnux",
+      "community_about": "Shared by the community. Hyprnux has not checked it."
+    },
+    "pick": {
+      "label": "Hyprnux pick",
+      "filter": "Hyprnux picks",
+      "about": "A recommendation from the Hyprnux team, nothing more"
+    },
+    "size": {
+      "bytes": "{{size}} B",
+      "kilo": "{{size}} kB",
+      "mega": "{{size}} MB",
+      "giga": "{{size}} GB",
+      "tera": "{{size}} TB"
+    },
+    "list": {
+      "show_more": "Show more",
+      "sort": {
+        "label": "Sort:",
+        "relevance": "Relevance",
+        "name": "A–Z",
+        "updated": "Recently updated"
+      },
+      "filters": {
+        "label": "Filters",
+        "free": "Free software only",
+        "free_basis": "Based on the declared license",
+        "free_unknown_one": "{{count}} with no information",
+        "free_unknown_other": "{{count}} with no information",
+        "reset": "Reset",
+        "done": "Done"
+      },
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "no_match": {
+        "title": "No app matches these filters",
+        "without": "Without “{{filter}}”: {{results}}",
+        "search_title": "No results with these filters",
+        "search_hint": "Taking off one of these filters may be enough.",
+        "suggest": "Without “{{filter}}”"
+      },
+      "search": {
+        "add_filter": "Add a filter"
+      },
+      "license": {
+        "custom": "Custom license",
+        "unspecified": "License not specified"
+      },
+      "advanced": {
+        "tag": "Advanced",
+        "source": {
+          "title": "Source",
+          "pacman": "Arch repository",
+          "pacman_repo": "Arch repository ({{repo}})"
+        }
+      }
+    },
+    "discover": {
+      "featured": "Featured",
+      "picks": "Hyprnux picks",
+      "popular": "Popular",
+      "new": "New on Hyprnux",
+      "collection": "Our selection",
+      "categories": "Browse by category",
+      "empty": {
+        "lists_missing": "Our suggestions will appear after a system update.",
+        "update": "Update",
+        "no_selection": "Our suggestions aren’t available right now."
+      },
+      "date": {
+        "format": "{{weekday}}, {{month}} {{day}}",
+        "first": "1",
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      }
+    },
+    "category": {
+      "internet": "Internet",
+      "communication": "Communication",
+      "office": "Office",
+      "graphics": "Photos & drawing",
+      "audio": "Music & audio",
+      "video": "Video",
+      "games": "Games",
+      "learning": "Learning",
+      "development": "Development",
+      "utilities": "Utilities",
+      "overline": "Category",
+      "count_one": "{{count}} app",
+      "count_other": "{{count}} apps",
+      "empty": "No apps in this category yet"
+    },
+    "menu": {
+      "fullscreen": "Fullscreen",
+      "pin": "Pin",
+      "float": "Float",
+      "close": "Close"
+    },
+    "catalog": {
+      "advanced": {
+        "sorted": {
+          "editorial": "Sorted by the Hyprnux team",
+          "appstream_application": "Sorted automatically: it presents itself as an app",
+          "addon": "Sorted automatically: it adds a feature to another app",
+          "console_application": "Sorted automatically: a tool you give commands to",
+          "terminal_desktop_file": "Sorted automatically: it opens in a text window",
+          "binaries_without_desktop_file": "Sorted automatically: a tool with no icon to open it",
+          "other_appstream_type": "Sorted automatically: a part of the system, not an app",
+          "debug_package": "Sorted automatically: only there to help find bugs",
+          "launchable_desktop_file": "Sorted automatically: it has an icon to open it",
+          "flatpak_app": "Sorted automatically: it is an app from Flatpak",
+          "snap_with_desktop_file": "Sorted automatically: it is an app from Snap with an icon to open it",
+          "unmapped_community_package": "Sorted automatically: a community app, sorted again once installed",
+          "other_system_component": "Sorted automatically: nothing to open"
+        }
+      },
+      "details_missing": "App details are missing",
+      "preparing": "Getting the Store ready…",
+      "unavailable": {
+        "title": "Apps aren’t available right now",
+        "text": "No source of apps works on this computer."
+      },
+      "community": {
+        "loading": "Loading the community catalogue…",
+        "failed": "The community catalogue couldn’t be loaded.",
+        "offline": "The community catalogue needs an internet connection to load.",
+        "retry": "Try again",
+        "advanced": {
+          "cause": "Why: {{cause}}"
+        }
+      }
+    },
+    "plan": {
+      "with_system_updates_one": "{{name}} and {{count}} system update",
+      "with_system_updates_other": "{{name}} and {{count}} system updates",
+      "up_to_date_as_of": "Up to date as of {{date}}",
+      "refused": {
+        "providers": {
+          "basic": "This needs a choice that the Store can’t make for you.",
+          "detail": "{{what}} can be provided by several packages: {{options}}. pacman would pick {{default}}; the Store never picks for you."
+        },
+        "conflict": {
+          "basic": "This can’t be added next to something already on your computer.",
+          "detail": "{{a}} and {{b}} are in conflict{{reason}}. pacman would have to remove {{b}}, and the Store never does that for you.",
+          "remove_first": "Remove {{b}} first, then try again.",
+          "see": "View {{b}}",
+          "system_part": "{{b}} is part of the system: the Store does not remove it."
+        },
+        "unresolvable": {
+          "basic": "Something this needs is not available right now.",
+          "detail": "pacman cannot satisfy: {{missing}}."
+        },
+        "needed": {
+          "basic": "Other software still needs it, so nothing was removed.",
+          "detail": "pacman cannot remove it without breaking: {{breaks}}."
+        },
+        "corrupted": {
+          "basic": "A downloaded file is damaged, so the Store stopped.",
+          "detail": "The cached file {{file}} is corrupted ({{reason}}). pacman deleted it and stopped."
+        },
+        "key_import": {
+          "basic": "This download asked to trust a new security key. The Store refused.",
+          "detail": "pacman asked to import the PGP key {{key}}{{uid}}. The Store answered no, so the key was not imported. The Store never imports a key by itself."
+        },
+        "ignored": {
+          "basic": "This computer is set to leave this app alone.",
+          "detail": "{{packages}} is listed in IgnorePkg or IgnoreGroup in pacman.conf, so pacman would ask before installing it."
+        },
+        "not_found": {
+          "basic": "This app is not available any more.",
+          "detail": "pacman does not know {{target}} in the current lists."
+        },
+        "unknown_repo": {
+          "basic": "This app comes from a source not set up on this computer.",
+          "detail": "pacman has no repository named {{repo}}."
+        },
+        "unknown_question": {
+          "basic": "The computer asked a question that the Store can’t answer for you.",
+          "detail": "pacman asked: {{line}}"
+        },
+        "unreadable": {
+          "basic": "The computer’s answer could not be read safely.",
+          "detail": "pacman’s output was rejected: {{problem}}."
+        },
+        "failed": {
+          "basic": "Something went wrong while getting this ready.",
+          "detail": "pacman stopped (exit {{exit}}): {{errors}}"
+        },
+        "nothing_installed": "Nothing was installed.",
+        "nothing_installed_kept": "Nothing was installed. What was downloaded is kept for next time.",
+        "advanced": {
+          "needed_by": "{{dependency}} (needed by {{package}})",
+          "breaks": "{{package}} needs {{dependency}}, from {{removing}}",
+          "problem": {
+            "too_many_bytes": "it is too large",
+            "too_many_lines": "it has too many lines",
+            "long_line": "it has a line that is far too long",
+            "control_bytes": "it has control characters",
+            "unrecognised": "it is not in a form the Store knows",
+            "bad_plan": "line {{line}} is not an entry of the plan"
+          },
+          "failed_signal": "pacman was stopped by a signal: {{errors}}",
+          "no_message": "no message",
+          "lists_refreshed": "The package lists were refreshed: use “Update the system” first."
+        }
+      },
+      "replaces": "{{old}} will be replaced by {{new}}.",
+      "removes": "These will be removed: {{names}}",
+      "advanced": {
+        "chosen": {
+          "provider": "pacman chose {{picked}} for {{what}}, out of {{options}}.",
+          "ignored": "pacman installed {{package}} although it is in IgnorePkg or IgnoreGroup.",
+          "replaced": "pacman replaced {{old}} with {{new}}.",
+          "key": "pacman imported the PGP key {{key}}{{uid}}.",
+          "unknown": "pacman answered a question the Store does not know: {{line}}"
+        },
+        "ignored_replaced": "{{ignored}} is ignored in your settings: {{provider}} takes its place."
+      },
+      "keyring": {
+        "consent": {
+          "basic": "The keys that verify your software need updating first",
+          "button": "Update keys",
+          "hint": "Arch’s keys, checked by the system.",
+          "detail": "pacman stopped on a key this system’s keyring doesn’t have. The Store installs the latest version of Arch’s keys, checked by the system, then plans the operation again."
+        },
+        "repair": {
+          "detail": "The keyring is up to date, but a key it should hold is missing. The Store reloads this system’s keys from the installed key packages, checked by the system, then plans the operation again."
+        },
+        "fallback": {
+          "basic": "The security keys couldn’t be updated. Nothing was changed.",
+          "detail": "The update needs the key {{key}}{{uid}}, which this system’s keyring doesn’t have yet. {{reason}}"
+        },
+        "changed": {
+          "basic": "The security keys are up to date, not the rest. Try again.",
+          "detail": "pacman ended with an error after installing archlinux-keyring, which updates the system’s keyring. The list of installed packages now shows the new keyring; the update itself didn’t run."
+        },
+        "uncertain": {
+          "basic": "Security keys may be up to date, not the rest. Try again.",
+          "detail": "pacman ended with an error after the keyring install was confirmed, and the list of installed packages couldn’t be read or doesn’t show the old or the new archlinux-keyring."
+        },
+        "advanced": {
+          "reason": {
+            "already_tried": "The keyring was already updated for this update, and the key is still missing.",
+            "helper_db": "The package lists downloaded for this update couldn’t be read.",
+            "local_db": "The list of installed packages couldn’t be read.",
+            "not_in_repo": "The {{repo}} repository doesn’t list {{package}}.",
+            "unreadable_entry": "The keyring’s entry in the package lists has parts the Store doesn’t understand.",
+            "bad_filename": "The keyring’s entry names an unexpected package file.",
+            "no_signature": "The keyring’s entry has no signature.",
+            "bad_signature": "The keyring’s signature in the package lists isn’t readable.",
+            "no_checksum": "The keyring’s entry has no checksum.",
+            "bad_checksum": "The keyring’s checksum in the package lists isn’t readable.",
+            "not_installed": "{{package}} isn’t installed, and the Store only updates it.",
+            "not_newer": "The offered keyring ({{offered}}) isn’t newer than the installed one ({{installed}}).",
+            "unmet_dependency": "The new keyring needs {{dependency}}, which isn’t installed.",
+            "conflict": "The new keyring conflicts with the installed package {{other}}.",
+            "replaces": "The new keyring would replace the installed package {{other}}.",
+            "file_missing": "The downloaded keyring file is missing.",
+            "file_not_regular": "The downloaded keyring file isn’t a plain file.",
+            "file_owner": "The downloaded keyring file has unexpected owner or permissions.",
+            "file_too_large": "The downloaded keyring file is too large.",
+            "file_checksum": "The downloaded keyring file doesn’t match its checksum.",
+            "file_pkginfo_unreadable": "The description inside the downloaded keyring file couldn’t be read.",
+            "file_pkginfo_mismatch": "The downloaded keyring file isn’t the package the package lists describe.",
+            "file_io": "The downloaded keyring file couldn’t be read.",
+            "signature_not_written": "The keyring’s signature couldn’t be saved next to it."
+          }
+        }
+      }
+    },
+    "sources": {
+      "advanced": {
+        "repo_order": {
+          "program_missing": "pacman-conf is not installed, so the order of the repositories is unknown.",
+          "refused": "pacman-conf was not started here, so the order of the repositories is unknown.",
+          "timed_out": "pacman-conf did not answer in time, so the order of the repositories is unknown.",
+          "too_large": "pacman-conf printed more than the Store reads, so the order of the repositories is unknown.",
+          "spawn": "pacman-conf could not be started ({{why}}), so the order of the repositories is unknown.",
+          "io": "pacman-conf’s output could not be read ({{why}}), so the order of the repositories is unknown.",
+          "failed_exit": "pacman-conf stopped (exit {{code}}): {{message}} The order of the repositories is unknown.",
+          "failed_signal": "pacman-conf was stopped by signal {{signal}}: {{message}} The order of the repositories is unknown.",
+          "unexpected": "pacman-conf printed something the Store does not read ({{why}}), so the order of the repositories is unknown.",
+          "warnings": "pacman-conf also said: {{text}}",
+          "dump": {
+            "not_utf8": "the configuration is not text",
+            "no_final_newline": "the configuration does not end with a new line",
+            "no_options": "the configuration does not start with its [options] section",
+            "empty_line": "line {{line}} is empty",
+            "control": "line {{line}} holds a control character",
+            "bad_line": "line {{line}} is neither a section nor a setting",
+            "bad_name": "line {{line}} is not a repository name",
+            "duplicate": "line {{line}} repeats the repository {{repo}}",
+            "bad_usage": "line {{line}} gives the repository {{repo}} a use the Store does not know",
+            "over_limit": "the configuration names more than {{max}} repositories"
+          },
+          "unpinned": {
+            "order": "{{why}} This install names the package alone and pacman picks the repository.",
+            "unread_before": "The {{repo}} list of packages could not be read, so this install names the package alone and pacman picks the repository.",
+            "partial_before": "Some entries of the {{repo}} list of packages could not be read, so this install names the package alone and pacman picks the repository.",
+            "stale": "The lists of packages may be out of date, so this install names the package alone and pacman picks the repository."
+          }
+        },
+        "lock": {
+          "waiting": "The list of apps is waiting for another update to finish. It refreshes by itself when that happens.",
+          "left_over": "The list of apps is still waiting for another update to finish. The file {{path}} has been there for a long time and may be left over from an interrupted update."
+        },
+        "other": {
+          "title": "Other sources",
+          "snap": "Snap: not offered here. It needs system setup that the Store does not do.",
+          "apt": "apt: not available on this system.",
+          "appimage": "AppImage: coming later."
+        }
+      },
+      "present": {
+        "title": "On this computer",
+        "detecting": "Looking for sources…",
+        "none": "No source found yet."
+      },
+      "add": {
+        "title": "Add a source",
+        "none": "Nothing to add for now."
+      },
+      "settings": {
+        "hint": "To choose your sources: Settings › Sources",
+        "manage": "Manage sources",
+        "failed": "Settings could not open.",
+        "still_open": "Settings is already open."
+      }
+    },
+    "net": {
+      "offline": "You’re offline.",
+      "captive_portal": "Sign in to the network first.",
+      "proxy_unsupported": "Your network settings use a type of proxy the Store can’t use.",
+      "unreachable": "The download server isn’t answering.",
+      "advanced": {
+        "refused": {
+          "seam": "Network calls are switched off in this build of the Store.",
+          "no_fixture": "No recorded answer for this {{kind}} call.",
+          "consent": "Pictures from the internet are switched off.",
+          "source_off": "The AUR is switched off."
+        },
+        "policy": {
+          "scheme": "The address is not a secure https address, which the Store requires here.",
+          "port": "The address uses a port the Store does not use for this.",
+          "ip_literal": "The address is a number instead of a name, which the Store does not fetch here.",
+          "host_not_allowed": "The address leads to a site the Store does not fetch from for this.",
+          "non_public_address": "The name leads to an address on this computer or its local network ({{class}}), which the Store does not fetch from here.",
+          "too_many_redirects": "The server sent the Store on more than {{max}} redirects.",
+          "downgrade": "The server sent the Store from a secure address to an insecure one.",
+          "bad_location": "The server sent the Store to an address it could not read.",
+          "bad_url": "The address is not one the Store can fetch."
+        },
+        "offline": "NetworkManager says this computer has no network connection.",
+        "captive_portal": "NetworkManager says this network shows a sign-in page first.",
+        "proxy": {
+          "socks": "{{variable}} names a SOCKS proxy. The Store uses http:// proxies only, and never connects directly instead.",
+          "https": "{{variable}} names an https:// proxy. The Store uses http:// proxies only, and never connects directly instead.",
+          "other": "{{variable}} names a proxy of an unknown type. The Store uses http:// proxies only, and never connects directly instead.",
+          "malformed": "{{variable}} is not a proxy address the Store can read. The Store never connects directly instead."
+        },
+        "dns": "The server’s name was not found.",
+        "connect": "The server could not be reached.",
+        "tls": {
+          "unknown_issuer": "The server’s TLS certificate is signed by an authority this computer does not trust (unknown issuer). On a company network that inspects secure connections, its certificate must be installed on this computer.",
+          "name_mismatch": "The server’s TLS certificate is for another name (name mismatch).",
+          "expired": "The server’s TLS certificate has expired or is not valid yet, or this computer’s clock is wrong.",
+          "revoked": "The server’s TLS certificate was revoked.",
+          "other": "The secure connection to the server failed."
+        },
+        "timed_out": {
+          "resolve": "Looking up the server’s name took too long.",
+          "connect": "The server did not accept the connection in time.",
+          "total": "The download took longer than the Store allows."
+        },
+        "stalled": "The server stopped sending data.",
+        "too_large": "The answer is larger than the {{bytes}} bytes the Store reads for this.",
+        "status": "The server answered with HTTP status {{code}}.",
+        "protocol": {
+          "unasked_not_modified": "The server answered “not modified” to a request that named no version.",
+          "content_encoding": "The server sent a compressed answer the Store did not ask for.",
+          "headers_too_large": "The server’s answer headers are larger than the Store reads.",
+          "truncated": "The answer ended before its announced length.",
+          "proxy_refused": "The proxy refused to connect the Store to the server.",
+          "malformed": "The server’s answer is not one the Store can read."
+        },
+        "hash_mismatch": "The file received is not the one expected (its checksum differs).",
+        "cancelled": "The download was stopped.",
+        "io": "The connection failed ({{why}})."
+      }
+    },
+    "notify": {
+      "updates": {
+        "summary_one": "An update is ready",
+        "summary_other": "{{count}} updates are ready",
+        "body_one": "Open the Store to install it.",
+        "body_other": "Open the Store to install them.",
+        "open": "Open"
+      },
+      "auto": {
+        "updated_one": "An app was updated",
+        "updated_other": "{{count}} apps were updated",
+        "failed_one": "An app could not be updated",
+        "failed_other": "{{count}} apps could not be updated",
+        "waiting_one": "An app update waits for you in the Store",
+        "waiting_other": "{{count}} app updates wait for you in the Store"
+      }
+    },
+    "link": {
+      "unknown_source": "This link comes from a source the Store doesn’t know.",
+      "unreadable": "This link can’t be opened.",
+      "advanced": {
+        "unreadable": "The .flatpakref file could not be opened or read.",
+        "link": "The .flatpakref path is a symbolic link: it is not followed.",
+        "not_regular": "The .flatpakref path is not a regular file (a pipe, a device or a folder): it was not read.",
+        "too_large": "The .flatpakref file is larger than {{max}} KiB: it was not read.",
+        "not_text": "The .flatpakref file is not UTF-8 text.",
+        "malformed": "The .flatpakref file is not a key file, or gives a key or its [Flatpak Ref] group twice.",
+        "name": "The .flatpakref file has no valid app id in Name.",
+        "other_source": "The .flatpakref file’s Url is not Flathub’s ({{flathub}}): only a Flathub app’s page opens from one. No remote is added and nothing is installed."
+      }
+    },
+    "action": {
+      "waiting_for_lock": "Waiting for another installation to finish…",
+      "retry": "Try again",
+      "failure": {
+        "launch": "The Store could not start its assistant. Nothing was changed.",
+        "auth_failed": "Authentication did not succeed.",
+        "not_admin": "Your account does not seem to be allowed to install software.",
+        "version_mismatch": "The Store was updated. Close and reopen it, then try again.",
+        "protocol": "The Store and its assistant don’t understand each other. Nothing was changed.",
+        "request": "This request was refused. Nothing was changed.",
+        "policy": "Your administrator does not allow this.",
+        "locks_unusable": "The administrator’s settings can’t be read: nothing was changed.",
+        "protected": "This would touch an essential part of the system. Nothing was changed.",
+        "busy": "Another installation is in progress. Try again afterwards.",
+        "question": "This needs a choice the Store can’t make alone. Nothing was changed.",
+        "unreadable_output": "The Store couldn’t read the system’s answer and stopped. Nothing was changed.",
+        "key_needed": "A security key to verify this software is missing. Nothing was changed.",
+        "keyring_needed": "The security keys couldn’t be updated. Nothing was changed.",
+        "keyring_updated": "The security keys were updated, but the operation stopped there.",
+        "keyring_uncertain": "The security keys may have been updated. The operation stopped.",
+        "keyring_files": "The system’s key files were changed. Nothing was changed.",
+        "stopped": "The operation stopped. Nothing was changed.",
+        "unsafe_install": "The Store’s assistant is not installed correctly. Nothing was changed.",
+        "unsigned_source": "Unverified source: the Store won’t use it. Nothing was changed.",
+        "not_installed": "The install assistant is not installed. Nothing was changed.",
+        "aur_not_installed": "Installing community apps isn’t available. Nothing was changed.",
+        "failed": "The operation failed. Nothing was changed.",
+        "build_stopped": {
+          "mismatch": "Build stopped: it no longer matches what you read. Nothing was changed.",
+          "unsafe": "Build stopped: the Store can’t build it safely. Nothing was changed.",
+          "machine": "Build stopped: computer busy, or low space or memory. Nothing was changed.",
+          "system_outdated": "Build stopped: update the system first. Nothing was changed.",
+          "network": "Build stopped: internet access couldn’t be set up safely. Nothing was changed.",
+          "sandbox": "Build stopped: the safety check couldn’t run in isolation. Nothing was changed.",
+          "other": "A check stopped the build before installing. Nothing was changed."
+        },
+        "build_failed": "Building this app failed. Nothing was installed or changed.",
+        "incomplete": "The operation did not finish; part of it was done.",
+        "unsettled": "The result is unknown. Check the system before trying again."
+      },
+      "verb": {
+        "install": "Install",
+        "remove": "Remove",
+        "cancel": "Cancel",
+        "update": "Update"
+      },
+      "queued": "Waiting its turn…",
+      "password": "Waiting for permission…",
+      "cancelling": "Cancelling…",
+      "phase": {
+        "preparing": "Getting ready…",
+        "downloading": "Downloading…",
+        "applying_install": "Installing…",
+        "applying_remove": "Removing…",
+        "applying_update": "Updating…",
+        "finishing": "Finishing…"
+      },
+      "critical": "Finishing… Don’t turn off your computer.",
+      "cancel_too_late": "Too late to cancel: finishing up",
+      "cancel_pending": "Cancelling when this step ends",
+      "plan_changed": "This plan changed since you saw it",
+      "see_new_plan": "See the new plan",
+      "flatpak": {
+        "changed_since_review": "The app changed since you reviewed it. Review it again.",
+        "installed_asks_more": "Installed, but newer than the reviewed version. It asks for more:",
+        "installed_unread": "Installed. The installed version could not be read.",
+        "remove": "Remove",
+        "installed_mismatch": "Installed for everyone, but not the reviewed version. Remove it if unexpected.",
+        "everyone_refused": "This account can’t change apps for everyone. Nothing was changed.",
+        "advanced": {
+          "installed_newer": "Installed in a newer version than the one you reviewed. It asks for nothing more.",
+          "commits": "Reviewed version: {{reviewed}}. Installed version: {{installed}}."
+        }
+      },
+      "end": {
+        "installed": "Installed",
+        "removed": "Removed",
+        "updated": "Updated",
+        "problems": "Finished with problems",
+        "partial": "Partly finished",
+        "cancelled_nothing": "Cancelled, nothing changed",
+        "cancelled_partial": "Cancelled, part of it was done",
+        "cancelled_unknown": "Cancelled, state needs checking",
+        "password_dismissed": "Password not entered, nothing changed",
+        "not_recorded": "The history couldn’t be saved",
+        "detail": {
+          "hooks_one": "{{count}} hook failed: {{numbers}}",
+          "hooks_other": "{{count}} hooks failed: {{numbers}}",
+          "pacnew_one": "{{count}} configuration file kept aside as .pacnew: {{paths}}",
+          "pacnew_other": "{{count}} configuration files kept aside as .pacnew: {{paths}}",
+          "keyring": "The Store updates the keys itself: it installs the latest version of Arch’s keys, checked by the system.",
+          "locks_unusable": "The helper tries {{files}} in this order and reads the first that exists. That file cannot be used (unreadable, not root’s, writable by others or not valid), and no other is read in its place.",
+          "unsigned_source": "A third-party repository in this plan does not require signed packages (SigLevel Required TrustedOnly). The last line names it.",
+          "unreadable_output": "pacman’s output could not be read safely (a line too long, a control character, or not the lines it must show), so the Store refused it rather than guess what it said. The lines above are what pacman printed.",
+          "aur_not_installed": "Installing a community app needs /usr/lib/hyprnux-store/hyprnux-store-helper-install-aur, which is missing. Nothing was started, and the Store never installs it by itself."
+        }
+      },
+      "detail": {
+        "step": "Step {{step}} of {{total}}"
+      }
+    },
+    "review": {
+      "title": "Before you continue",
+      "preparing": "Working out what will change…",
+      "install_summary_one": "{{count}} item will be installed",
+      "install_summary_other": "{{count}} items will be installed",
+      "install_summary_size_one": "{{count}} item will be installed · {{size}}",
+      "install_summary_size_other": "{{count}} items will be installed · {{size}}",
+      "nothing": "There is nothing to install.",
+      "password": "You may be asked for your password.",
+      "restart": "A restart will be needed to finish.",
+      "see_details": "See details",
+      "nothing_changed": "Nothing was changed.",
+      "failed": "The Store couldn’t work out what this needs right now.",
+      "blocked": {
+        "basic": "Installing isn’t available in this version.",
+        "detail": "No way to ask for administrator rights in this build",
+        "no_helper": {
+          "basic": "The install assistant is not installed.",
+          "detail": "The hyprnux-store-helper package is not installed"
+        }
+      },
+      "advanced": {
+        "changes": "Changes",
+        "source": "Source",
+        "state": "State fingerprint",
+        "command": "Exact command",
+        "runs_as_root": "Runs as administrator",
+        "runs_as_user": "Runs as you",
+        "warning": {
+          "new_permissions": "{{name}} asks for more access than before",
+          "protected": "{{name}} is an essential part of the system"
+        },
+        "cause": "Cause",
+        "helper": "Administrator helper",
+        "helper_request": "Request",
+        "disk": "Disk space"
+      },
+      "remove": {
+        "title": "Remove {{name}}",
+        "summary_one": "{{count}} item will be removed",
+        "summary_other": "{{count}} items will be removed",
+        "summary_size_one": "{{count}} item will be removed · {{size}} freed",
+        "summary_size_other": "{{count}} items will be removed · {{size}} freed",
+        "nothing": "There is nothing to remove.",
+        "blocked": "Removing apps isn’t available in this version.",
+        "protected": "This app is needed by the computer, so it can’t be removed.",
+        "advanced": {
+          "protected_direct": "{{name}} is protected: the Store never removes it",
+          "protected_dependency": "pacman would also remove {{name}}, which is protected: the Store never removes it"
+        }
+      },
+      "update": {
+        "title": "Update the system",
+        "summary_one": "{{count}} update",
+        "summary_other": "{{count}} updates",
+        "summary_size_one": "{{count}} update · {{size}} to download",
+        "summary_size_other": "{{count}} updates · {{size}} to download",
+        "nothing": "Your computer is up to date.",
+        "blocked": "Updating the system isn’t available in this version.",
+        "protected": "This update would change something the computer needs: not possible here.",
+        "partial": "To update this app, the whole computer has to be updated.",
+        "all": "Update everything",
+        "advanced": {
+          "protected_elsewhere": "pacman would take {{name}}, which is protected, from a repository outside its own: the Store never does",
+          "protected_removed": "pacman would replace or remove {{name}}, which is protected: the Store never removes it",
+          "partial": "pacman never updates only part of the system: a partial update is not supported."
+        }
+      },
+      "flatpak": {
+        "heading": "What this app can reach",
+        "only_me": "Only for me",
+        "admin_only": "Only an administrator account can install for everyone.",
+        "for_everyone": "For every account on this computer",
+        "adds_flathub": "Flathub will also be added for every account on this computer.",
+        "fell_back": {
+          "basic": "For you only: the source for everyone can’t be used.",
+          "basic_not_flathub": "For you only: this app doesn’t come from Flathub.",
+          "detail": {
+            "elsewhere": "The “flathub” source of the whole computer points to another address than Flathub’s. The store does not use it and does not repair it.",
+            "unsigned": "The “flathub” source of the whole computer does not check signatures. The store does not use it and does not repair it.",
+            "disabled": "The “flathub” source of the whole computer is switched off. The store does not use it and does not switch it back on.",
+            "not_flathub": "This app does not come from Flathub, and only Flathub apps are installed for everyone."
+          }
+        },
+        "none": "Nothing beyond its own window",
+        "network": "The internet",
+        "files_home": "All your personal folder",
+        "files_all": "All the files of this computer",
+        "files_some_one": "{{count}} other place on your files",
+        "files_some_other": "{{count}} other places on your files",
+        "devices_all": "All the devices connected to this computer",
+        "devices_some": "Some devices connected to this computer",
+        "sound": "Sound",
+        "screen": "The whole screen",
+        "programs": "Other programs on this computer",
+        "escapes": "It can act on this computer outside its own space",
+        "devel": "It asks to loosen its own space for developer tools",
+        "secrets": "It can use your saved keys and smart cards (SSH, GPG)",
+        "startup": "It can change files that run at sign-in or program start",
+        "printing": "Printing",
+        "hardware": "Bluetooth or CAN bus connections",
+        "added": "This update asks for more than before. Read the list first.",
+        "unreviewed": "Hyprnux does not review these permissions.",
+        "more": "It asks for more than can be listed here.",
+        "unlisted": "It also asks for access the Store does not detail.",
+        "advanced": {
+          "heading": "Raw values",
+          "label_network": "Network",
+          "label_filesystems": "Filesystems",
+          "label_devices": "Devices",
+          "label_sockets": "Sockets",
+          "label_session_bus": "Session bus names",
+          "label_system_bus": "System bus names",
+          "label_features": "Features",
+          "label_persistent": "Persistent folders",
+          "yes": "yes",
+          "no": "no",
+          "none": "none"
+        }
+      },
+      "flatpak_updates": {
+        "preparing": "Preparing the Flatpak apps…",
+        "apps": "Flatpak apps: {{names}}",
+        "left_one": "{{count}} Flatpak app asks for new permissions: update it from its page.",
+        "left_other": "{{count}} Flatpak apps ask for new permissions: update them from their pages.",
+        "failed": "The Flatpak apps couldn’t be prepared: the rest updates without them."
+      }
+    },
+    "aur": {
+      "missing": {
+        "basic": "Installing community apps isn’t available.",
+        "detail": "Installing a community app needs /usr/lib/hyprnux-store/hyprnux-store-helper-install-aur, which is missing. The Store never installs it by itself."
+      },
+      "review": {
+        "title": "Check before building",
+        "summary": "From the AUR: written by volunteers, not checked by Hyprnux, built here.",
+        "password": "Password may be asked again; for a few minutes, other apps may install without asking.",
+        "meta": {
+          "maintainer": "Looked after by {{name}}",
+          "orphan": "Nobody looks after it any more",
+          "votes_one": "{{count}} vote",
+          "votes_other": "{{count}} votes",
+          "updated": "Updated in {{date}}"
+        },
+        "out_of_date": "Flagged as out of date: a newer version may exist.",
+        "files": {
+          "heading": "Files to read",
+          "total_one": "{{count}} file to read · {{size}}",
+          "total_other": "{{count}} files to read · {{size}}",
+          "read": "Read",
+          "close": "Close",
+          "read_mark": "Read",
+          "kind": {
+            "pkgbuild": "The recipe",
+            "install": "Install script: runs as administrator",
+            "patch": "A change made to the software",
+            "other": "Another file"
+          },
+          "binary": "Not text: {{size}}, fingerprint {{sha256}}"
+        },
+        "deps": {
+          "heading": "It also needs the AUR software below"
+        },
+        "trust": {
+          "root": "I read the recipe and I trust it",
+          "dep": "I read the recipe of {{name}} and I trust it"
+        },
+        "network": {
+          "label": "Allow internet access while {{name}} is built",
+          "warning": {
+            "detail": "this package is built with network access; its script can fetch code nobody reviewed, so the package’s content is not bounded by the sources shown"
+          },
+          "emphasized": {
+            "detail": "the content is not bounded by the sources shown"
+          },
+          "fetchers": {
+            "detail": "these builds pull in dependencies nobody reviewed, the content is not bounded by the sources shown"
+          }
+        },
+        "other_arch": {
+          "label": "Try anyway",
+          "reason": "Not made for this computer: it may not build or work."
+        },
+        "confirm": "Build and install",
+        "blocked": {
+          "unread_one": "{{count}} file left to read",
+          "unread_other": "{{count}} files left to read",
+          "not_trusted": "Tick the box once you have read the recipe",
+          "not_trusted_dep": "Tick the box of {{name}} too",
+          "refused": "{{name}} cannot be built: {{reason}}",
+          "other_arch": "{{name}} is not made for this computer: tick “Try anyway”",
+          "not_for_this_computer": "{{name}} is not made for this computer: it can’t be built here",
+          "started": "The build has started"
+        },
+        "refusal": {
+          "unpinned": "what it downloads is not fixed in advance",
+          "weak_sum": "the check of what it downloads is too weak",
+          "insecure": "its download is not protected (no https)",
+          "signed": "it asks for a signature the Store cannot check",
+          "unusable": "the Store cannot use one of its downloads as written",
+          "too_many_sources": "it downloads more than a build allows",
+          "install_not_text": "its install script is not text, so nobody can read it"
+        },
+        "advanced": {
+          "sources": "Sources of {{name}}",
+          "source": {
+            "kind": {
+              "archive": "archive",
+              "file": "file",
+              "git": "git",
+              "other": "other"
+            },
+            "allowed": "allowed",
+            "pinned": "fixed when fetched, from {{ref}}",
+            "pinned_download": "fixed when fetched",
+            "refused": "refused: {{reason}}",
+            "no_sum": "no sum"
+          },
+          "tree": "AUR software to build",
+          "network": {
+            "allowed": "network allowed",
+            "denied": "no network"
+          },
+          "fetchers": "tools that download: {{names}}",
+          "action": "Exact action"
+        }
+      },
+      "flow": {
+        "preparing": "Fetching the recipe and checking what it needs…",
+        "failed": {
+          "not_found": "The AUR no longer offers this software.",
+          "server": "The AUR did not answer as expected. Try again later.",
+          "off": "Software from the AUR is turned off in the settings.",
+          "dev_build": "This version of the Store may not download from the AUR.",
+          "too_large": "This recipe is too large for the Store to read.",
+          "unsafe_download": "The recipe’s download wasn’t safe, so the Store stopped it.",
+          "cache": "The Store could not keep the recipe on this computer.",
+          "stopped": "Stopped before the recipe was read.",
+          "unsafe": "The recipe holds files the Store refuses to open.",
+          "unreadable": "The Store could not read this recipe.",
+          "wrong": "The AUR sent the recipe of other software.",
+          "too_big": "This software needs too many other recipes from the AUR.",
+          "no_folder": "The Store found no folder of yours to keep the recipe in.",
+          "system": "The Store could not read the list of software your system offers.",
+          "no_manager": "System apps aren’t available here: nothing from the AUR can be installed.",
+          "no_index": "The AUR list isn’t loaded yet. Try again in a moment.",
+          "no_network": "This version of the Store has no internet access.",
+          "internal": "The Store stopped unexpectedly. Try again.",
+          "not_eligible": "Left out: {{why}}. If you’re sure, update it on its own line.",
+          "sync_repo": "This recipe would replace part of the system: build refused.",
+          "detail": "Exact cause: {{error}}"
+        },
+        "changed": {
+          "basic": "The recipe changed since you read it. Read it again before building.",
+          "detail": "{{file}} of {{name}} changed after you read it."
+        },
+        "elsewhere": "Installed outside the Store, the author may have changed: read every file.",
+        "recreated": "Recipe recreated after your install: maybe another app or another author.",
+        "refused": "The build could not start.",
+        "phase": {
+          "preparing": "Preparing the build…",
+          "fetching": "Downloading the sources…",
+          "evaluating": "Reading the recipe…",
+          "building": "Building…",
+          "syncing": "Updating the list of available software…",
+          "checking": "Checking before installing…",
+          "confirm": "Waiting for your answer",
+          "local_deps": "Installing what the build needs…",
+          "local_building": "Building… ({{node}} of {{of}})"
+        },
+        "advanced": {
+          "node": "At {{name}}",
+          "network": "Internet access allowed while building"
+        },
+        "other_variants": "Other versions of this app",
+        "warning": {
+          "basic": "Community app, not checked by Hyprnux: at your own risk, it controls the whole computer.",
+          "next": "The Store will now download its recipe for you to read.",
+          "continue": "Continue"
+        },
+        "not_for_this_computer": "This app isn’t made for this computer: the Store can’t build it.",
+        "other_arch": {
+          "detail": "The build asked to ignore the architecture of the recipe (ignore_arch); the Store’s build never ignores it."
+        }
+      },
+      "confirm": {
+        "build": {
+          "title": "Build {{name}}?",
+          "subtitle": "Software from the AUR",
+          "headline": "Here is what the Store will build for {{name}}.",
+          "network_on": "With internet access, as you allowed",
+          "network_off": "Without internet access",
+          "prebuilt": "Author’s binary, not built on your computer, source not reviewed",
+          "ignore_arch": "Not made for this computer: built at your own risk.",
+          "password": "Your password will be asked to build.",
+          "pinned_heading": "Downloads their author gave no check for",
+          "pinned_warning": "The Store pins the bytes received, but can’t prove they’re intact.",
+          "pinned_weak": "The author’s weak check matched too.",
+          "pinned_sha256": "SHA-256",
+          "pinned_no_check": "No integrity check from the author",
+          "confirm": "Build",
+          "binary_unchecked": "Unchecked download: choose another version, or pick this binary on its page."
+        },
+        "node": "{{name}} {{version}}",
+        "advanced": {
+          "packages": "Packages",
+          "source": "{{url}} · {{sum}} · {{size}}",
+          "source_pinned": "{{url}} · pinned by the Store {{sum}} · {{size}}",
+          "git": "{{url}} at {{ref}} · bundle {{size}}",
+          "commit": "Commit",
+          "tree": "Tree",
+          "network": "Network",
+          "network_on": "allowed",
+          "network_off": "denied",
+          "fetchers": "Download tools",
+          "after": "Built after",
+          "repo_deps": "Repository dependencies in the build container of {{name}}",
+          "build": "Build",
+          "fetched": "Already downloaded",
+          "download": "To download",
+          "base_tree": "Build base",
+          "base_tree_current": "used as it is",
+          "base_tree_updated": "brought up to date",
+          "base_tree_created": "created",
+          "resolvers": "DNS resolvers",
+          "resolvers_none": "none (no network)",
+          "transaction": "Transaction",
+          "summary": "{{entries}} entries, {{outside}} outside /usr, {{setid}} setuid/setgid, {{units}} systemd units, {{hooks}} pacman hooks",
+          "install_script": "Install script (sha256)",
+          "sha256": "SHA-256",
+          "taken": "Removed or replaced",
+          "local_recipe": "AUR recipe by {{maintainer}}, reviewed neither by Arch nor by Hyprnux. Built by makepkg under your account, installed by `pacman -U` as administrator; its scripts run as root. Fingerprint: {{sha256}}.",
+          "local_recipe_orphan": "AUR recipe with no maintainer, reviewed neither by Arch nor by Hyprnux. Built by makepkg under your account, installed by `pacman -U` as administrator; its scripts run as root. Fingerprint: {{sha256}}.",
+          "local_unchecked": "A source the recipe marks as not checked (SKIP) is not verified, as with yay and paru.",
+          "local_stays": "Software from the official repositories installed for this build stays installed if you cancel later."
+        },
+        "install": {
+          "title": "Install {{name}}?",
+          "subtitle": "Built on your computer",
+          "headline": "{{name}} is built. Here is what will be installed.",
+          "built": "{{version}} · built here · {{size}}",
+          "needed": "{{version}} · needed to run it",
+          "removals_one": "{{count}} other item will be removed or replaced",
+          "removals_other": "{{count}} other items will be removed or replaced",
+          "script": "An install script will run as administrator",
+          "setid": "Some of its programs run with administrator rights",
+          "units": "It adds services that can start on their own",
+          "hooks": "It adds actions the system runs at each install or update"
+        },
+        "local": {
+          "warning": "Community app, not checked by Hyprnux: at your own risk, it controls the whole computer.",
+          "root_scripts": "It also runs an installation program with all rights.",
+          "fingerprint": "Fingerprint",
+          "needed": "{{name}} needs this app first."
+        },
+        "deps": {
+          "title": "Install what {{name}} needs?",
+          "subtitle": "Before building",
+          "headline": "To build {{name}}, the Store first installs these items from the system.",
+          "needed": "needed to build it",
+          "updates_one": "{{count}} system update comes with it",
+          "updates_other": "{{count}} system updates come with it",
+          "password": "Your password will be asked to install them."
+        },
+        "remove": {
+          "subtitle": "Before the install",
+          "headline": "The community version is ready. {{name}} will be removed, then replaced.",
+          "target": "the app",
+          "with": "goes with it",
+          "kept": "Your files and settings are kept.",
+          "then": "Install follows, no more questions. If it fails, the app stays removed.",
+          "password": "Your password will be asked for the removal, then for the install.",
+          "confirm": "Remove and replace"
+        }
+      }
+    },
+    "close": {
+      "stopping": "Stopping… the window will close afterwards",
+      "question": {
+        "title": "Close the Store?",
+        "commit": {
+          "install": "The installation carries on, but you won’t see its result.",
+          "update": "The update carries on, but you won’t see its result.",
+          "remove": "The removal carries on, but you won’t see its result.",
+          "other": "The operation carries on, but you won’t see its result."
+        },
+        "keyring": "The security keys finish installing, then the update stops."
+      },
+      "stay": "Stay open",
+      "now": "Close"
+    },
+    "activity": {
+      "title": "Activity",
+      "group": {
+        "running": "In progress",
+        "waiting": "Waiting",
+        "finished": "Finished"
+      },
+      "empty": {
+        "title": "Nothing in progress",
+        "action": "See updates"
+      },
+      "system": "Your computer",
+      "settings": "Installed by Settings",
+      "app_unknown": "An app",
+      "work": {
+        "install": "Installation",
+        "remove": "Removal",
+        "update": "Update"
+      },
+      "indicator": {
+        "failed_one": "{{count}} failed",
+        "failed_other": "{{count}} failed",
+        "attention_one": "{{count}} to check",
+        "attention_other": "{{count}} to check",
+        "running_one": "{{count}} in progress",
+        "running_other": "{{count}} in progress",
+        "queued_one": "{{count}} waiting",
+        "queued_other": "{{count}} waiting",
+        "done_one": "{{count}} finished",
+        "done_other": "{{count}} finished"
+      },
+      "background": "Continue in the background",
+      "see": "See activity",
+      "advanced": {
+        "show": "Show the commands and the output",
+        "hide": "Hide the commands and the output",
+        "jump": "Jump to the end",
+        "copy": "Copy all"
+      }
+    },
+    "variant": {
+      "label": "Version to install",
+      "kind": {
+        "binary": "Author’s binary",
+        "build": "Build on this computer",
+        "nightly": "Development version"
+      },
+      "binary_note": "From the author: not built on your computer, source not reviewed.",
+      "ask": {
+        "title": "Which version should be installed?",
+        "body": "The version you prefer isn’t available for this app.",
+        "cancel": "Cancel"
+      },
+      "advanced": {
+        "package": "Package: {{name}}"
+      }
+    },
+    "recipe": {
+      "refused": {
+        "not_https": {
+          "basic": "This app downloads part of itself over an insecure connection: build refused.",
+          "detail": "{{source}} uses {{scheme}}://. Only https:// downloads are allowed."
+        },
+        "unsupported_vcs": {
+          "basic": "This app gets its code with an unsupported tool: build refused.",
+          "detail": "{{source}} is fetched with {{vcs}}. Only git over https:// is supported."
+        },
+        "malformed_url": {
+          "basic": "This app names a download address the Store can’t read: build refused.",
+          "detail": "{{source}} is not a well-formed https:// address."
+        },
+        "unsafe_host": {
+          "basic": "This app downloads from an address off the public internet: build refused.",
+          "detail": "{{source}} names a user name, an IP address or a local network name. Only public host names are allowed."
+        },
+        "bad_file_name": {
+          "basic": "A download of this app has an unacceptable name: build refused.",
+          "detail": "{{source}} gives no usable file name (letters, digits and . _ + @ - only, not starting with a dot or a dash, at most 128 characters, no folder)."
+        },
+        "bad_fragment": {
+          "basic": "This app asks for a download in an unsupported way: build refused.",
+          "detail": "{{source}} has a #fragment or a ?query the Store does not take (git takes #commit= with the full commit, #tag= or #branch=)."
+        },
+        "not_in_recipe": {
+          "basic": "This app needs a file missing from its instructions: build refused.",
+          "detail": "{{source}} is a local file that is not part of the reviewed recipe."
+        },
+        "duplicate_file": {
+          "basic": "This app saves two different files under one name: build refused.",
+          "detail": "{{source}} is saved as {{file}}, a name another source or a file of the recipe already uses."
+        },
+        "no_checksum": {
+          "basic": "This app doesn’t say how to check a download: build refused.",
+          "detail": "{{source}} has no checksum. A sha256, sha512 or b2 checksum is required."
+        },
+        "skipped_checksum": {
+          "basic": "This app skips the check of a download: build refused.",
+          "detail": "{{source}} has its checksum set to SKIP. Only git sources pinned to a reviewed commit may skip it."
+        },
+        "weak_checksum": {
+          "basic": "This app checks a download with an outdated method: build refused.",
+          "detail": "{{source}} only has {{algorithms}} checksums. A sha256, sha512 or b2 checksum is required."
+        },
+        "signed_source": {
+          "basic": "This app needs a signature check not supported yet: build refused.",
+          "detail": "{{source}} asks for a PGP signature check (?signed), which the Store does not do yet."
+        },
+        "architecture": {
+          "basic": "This app isn’t made for this kind of computer.",
+          "detail": "The recipe is made for {{architectures}}, not x86_64."
+        },
+        "signing_keys": {
+          "basic": "This app needs a signature check not supported yet: build refused.",
+          "detail": "The recipe lists validpgpkeys ({{fingerprints}}). The Store does not import signing keys yet."
+        },
+        "too_many_sources": {
+          "basic": "This app downloads too many parts of itself to be built here.",
+          "detail": "The recipe has {{count}} remote sources. The Store fetches {{max}} at most."
+        },
+        "too_many_git": {
+          "basic": "This app gets its code from too many places to build here.",
+          "detail": "The recipe has {{count}} git sources. The Store fetches {{max}} at most."
+        },
+        "sources_mismatch": {
+          "basic": "This app’s instructions don’t match what they announce: build refused.",
+          "detail": "The recipe’s .SRCINFO is out of date: it declares {{reviewed}}, but the recipe itself declares {{evaluated}}."
+        }
+      },
+      "plan": {
+        "too_deep": {
+          "basic": "This app depends on too many other community apps. Nothing was installed.",
+          "detail": "{{chain}}: more than two levels of AUR recipes. The Store builds two at most."
+        },
+        "cycle": {
+          "basic": "This app and another need each other first: neither can be built.",
+          "detail": "{{chain}}: these AUR recipes need each other."
+        },
+        "too_many": {
+          "basic": "This app needs too many other community apps to be built here.",
+          "detail": "More than {{max}} AUR recipes would be built for this app."
+        },
+        "too_many_needs": {
+          "basic": "This app needs too many other parts to be built here.",
+          "detail": "More than {{max}} repository packages would be needed to build this app."
+        },
+        "unresolved": {
+          "basic": "Something this app needs to be built can’t be found.",
+          "detail": "{{dep}}, needed by {{chain}}, is found neither in the repositories nor in the AUR."
+        }
+      }
+    },
+    "qa": {
+      "sim": {
+        "banner": "Simulation mode: nothing is really installed",
+        "detail": "Scenario: {{path}}"
+      }
+    },
+    "switch": {
+      "title": "Change version?",
+      "body_community": "Files kept. If installing fails, {{name}} stays removed. Password asked several times.",
+      "body_official": "Files kept. If installing fails, {{name}} stays removed. Password asked twice.",
+      "continue": "Continue",
+      "cancel": "Cancel",
+      "end": {
+        "kept": "{{name}} kept its version: the app is still installed.",
+        "stopped": "Removing {{name}} didn’t finish, so nothing was installed. See the app’s activity.",
+        "not_replaced_official": "{{name}} is no longer installed. Press Install to get it back.",
+        "not_replaced_community": "{{name}} is no longer installed. Press Install to start over."
+      }
+    },
+    "welcome": {
+      "flathub": {
+        "title": "More apps with Flathub",
+        "body": "Find thousands more apps, right here in the Store.",
+        "unreviewed": "Hyprnux does not review the apps of Flathub.",
+        "system_only": "Flathub is set up for everyone, not for you. Its apps stay.",
+        "note_pro": "Your edition waits 7 days for system updates, not for Flathub.",
+        "note_enterprise": "Your edition waits 30 days for system updates, not for Flathub.",
+        "add": "Add Flathub (recommended)",
+        "not_now": "Not now",
+        "adding": "Adding Flathub…",
+        "not_added": "Flathub could not be added. You can try again.",
+        "advanced": {
+          "detail": "Adds the Flathub source from {{file}}, for your user only."
+        }
+      },
+      "flatpak": {
+        "body": "The Store installs Flatpak and adds Flathub for you.",
+        "enable": "Turn on Flatpak",
+        "installing": "Installing Flatpak…",
+        "not_installed": "Flatpak could not be installed. You can try again.",
+        "flathub_not_added": "Flatpak is installed, but Flathub couldn’t be added. Try again.",
+        "name": "Flatpak",
+        "advanced": {
+          "detail": "Installs the flatpak package (your password is asked), then adds the Flathub source from {{file}}: for the whole computer when your account may, and for your user."
+        }
+      },
+      "banner": {
+        "text": "More apps with Flathub: the Store can install everything for you.",
+        "enable": "Turn on"
+      }
+    },
+    "flathub": {
+      "alert": {
+        "not_flathub": "The added source isn’t Flathub, so the Store doesn’t use it.",
+        "simulated": "Simulation: nothing is added.",
+        "source_unusable": {
+          "basic": "This source cannot be used here, so nothing was opened.",
+          "detail": "The source called “flathub” is not the real Flathub (other address, or its signatures are not checked). The store neither uses it nor repairs it."
+        }
+      }
+    },
+    "flatpak": {
+      "system_badge": "For the whole computer",
+      "system_badge_about": "Installed for everyone. The Store can’t add or remove it."
+    }
+  }
+}

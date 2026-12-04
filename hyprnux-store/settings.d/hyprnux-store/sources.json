@@ -1,0 +1,197 @@
+{
+  "id": "store-sources",
+  "name": "$store.sources.name",
+  "icon": "package",
+  "category": "Applications",
+  "order": 1010,
+  "group": "$store.group",
+  "groupIcon": "storefront",
+  "configFile": "~/.config/hyprnux/store.json",
+  "configFormat": "json",
+  "policyFile": ["/etc/hyprnux/store-locks.json", "/usr/lib/hyprnux/store-locks.json"],
+  "sections": [
+    {
+      "title": "$store.sources.sections.available",
+      "controls": [
+        {
+          "type": "toggle",
+          "key": "sources.pacman.enabled",
+          "label": "$store.sources.pacmanEnabled.label",
+          "default": true,
+          "enabledWhen": { "present": { "command": "pacman" } },
+          "disabledReason": "$store.sources.pacmanEnabled.disabledReason"
+        },
+        {
+          "type": "toggle",
+          "key": "sources.flatpak.enabled",
+          "label": "$store.sources.flatpakEnabled.label",
+          "default": true,
+          "enabledWhen": { "present": { "command": "flatpak" } },
+          "disabledReason": "$store.sources.flatpakEnabled.disabledReason"
+        },
+        {
+          "type": "info",
+          "label": "",
+          "value": "$store.sources.flatpakOffer"
+        },
+        {
+          "type": "segmented",
+          "key": "sources.flatpak.scope",
+          "label": "$store.sources.flatpakScope.label",
+          "default": "system",
+          "options": [
+            { "label": "$store.sources.flatpakScope.options.system", "value": "system" },
+            { "label": "$store.sources.flatpakScope.options.user", "value": "user" }
+          ],
+          "condition": { "present": { "admin": true } },
+          "enabledWhen": {
+            "all": [
+              { "present": { "command": "flatpak" } },
+              { "key": "sources.flatpak.enabled", "ne": false }
+            ]
+          },
+          "disabledReason": "$store.sources.flatpakScope.disabledReason"
+        },
+        {
+          "type": "segmented",
+          "key": "sources.flatpak.scope",
+          "label": "$store.sources.flatpakScope.label",
+          "options": [
+            { "label": "$store.sources.flatpakScope.options.system", "value": "system" },
+            { "label": "$store.sources.flatpakScope.options.user", "value": "user" }
+          ],
+          "condition": { "absent": { "admin": true } },
+          "defaultWhen": [
+            { "condition": { "absent": { "admin": true } }, "value": "user" }
+          ],
+          "enabledWhen": { "present": { "admin": true } },
+          "disabledReason": "$store.sources.flatpakScope.adminReason"
+        },
+        {
+          "type": "toggle",
+          "key": "sources.appimage.enabled",
+          "label": "$store.sources.appimageEnabled.label",
+          "default": true
+        },
+        {
+          "type": "toggle",
+          "key": "sources.snap.enabled",
+          "label": "$store.sources.snapEnabled.label",
+          "default": false,
+          "enabledWhen": { "present": { "file": "/run/snapd.socket" } },
+          "disabledReason": "$store.sources.snapEnabled.disabledReason"
+        },
+        {
+          "type": "toggle",
+          "key": "sources.aur.enabled",
+          "label": "$store.sources.aurEnabled.label",
+          "info": "$store.sources.aurEnabled.info",
+          "advanced": true,
+          "default": false,
+          "enabledWhen": { "present": { "file": "/usr/lib/hyprnux-store/hyprnux-store-helper-install-aur" } },
+          "disabledReason": "$store.sources.aurEnabled.disabledReason",
+          "confirm": {
+            "title": "$store.sources.aurConfirm.title",
+            "body": "$store.sources.aurConfirm.body",
+            "confirmLabel": "$store.sources.aurConfirm.confirm"
+          },
+          "confirmCondition": { "key": "sources.aur.enabled", "eq": false }
+        },
+        {
+          "type": "info",
+          "variant": "warning",
+          "label": "",
+          "value": "$store.sources.aurWarning",
+          "advanced": true
+        },
+        {
+          "type": "toggle",
+          "key": "sources.aur.browse",
+          "label": "$store.sources.aurBrowse.label",
+          "description": "$store.sources.aurBrowse.description",
+          "advanced": true,
+          "default": false
+        },
+        {
+          "type": "toggle",
+          "key": "sources.aur.confirmEachInstall",
+          "label": "$store.sources.aurConfirmEachInstall.label",
+          "description": "$store.sources.aurConfirmEachInstall.description",
+          "advanced": true,
+          "default": true,
+          "enabledWhen": { "key": "sources.aur.enabled", "eq": true },
+          "disabledReason": "$store.sources.aurShowBuildScript.disabledReason"
+        },
+        {
+          "type": "toggle",
+          "key": "sources.aur.showBuildScript",
+          "label": "$store.sources.aurShowBuildScript.label",
+          "advanced": true,
+          "default": false,
+          "enabledWhen": { "key": "sources.aur.enabled", "eq": true },
+          "disabledReason": "$store.sources.aurShowBuildScript.disabledReason"
+        },
+        {
+          "type": "dropdown",
+          "key": "sources.aur.preferredVariant",
+          "label": "$store.sources.aurPreferredVariant.label",
+          "info": "$store.sources.aurPreferredVariant.info",
+          "advanced": true,
+          "default": "binary",
+          "options": [
+            { "label": "$store.sources.aurPreferredVariant.options.binary", "value": "binary" },
+            { "label": "$store.sources.aurPreferredVariant.options.build", "value": "build" },
+            { "label": "$store.sources.aurPreferredVariant.options.nightly", "value": "nightly" }
+          ],
+          "enabledWhen": { "key": "sources.aur.enabled", "eq": true },
+          "disabledReason": "$store.sources.aurPreferredVariant.disabledReason"
+        },
+        {
+          "type": "toggle",
+          "key": "sources.apt.enabled",
+          "label": "$store.sources.aptEnabled.label",
+          "default": false,
+          "condition": { "present": { "command": "apt" } }
+        }
+      ]
+    },
+    {
+      "title": "$store.sources.sections.privacy",
+      "controls": [
+        {
+          "type": "dropdown",
+          "key": "images.remote",
+          "label": "$store.sources.imagesRemote.label",
+          "info": "$store.sources.imagesRemote.info",
+          "default": "ask",
+          "options": [
+            { "label": "$store.sources.imagesRemote.options.ask", "value": "ask" },
+            { "label": "$store.sources.imagesRemote.options.on", "value": "on" },
+            { "label": "$store.sources.imagesRemote.options.off", "value": "off" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "$store.sources.sections.order",
+      "controls": [
+        {
+          "type": "widget_layout",
+          "key": "sources.order",
+          "reorderOnly": true,
+          "default": ["pacman", "flatpak", "appimage", "snap", "aur", "apt"],
+          "label": "$store.sources.order.label",
+          "description": "$store.sources.order.description",
+          "widgets": [
+            { "id": "pacman", "label": "$store.sources.widgets.pacman", "icon": "package" },
+            { "id": "flatpak", "label": "$store.sources.widgets.flatpak", "icon": "app-window" },
+            { "id": "appimage", "label": "$store.sources.widgets.appimage", "icon": "download" },
+            { "id": "snap", "label": "$store.sources.widgets.snap", "icon": "squares-four" },
+            { "id": "aur", "label": "$store.sources.widgets.aur", "icon": "users" },
+            { "id": "apt", "label": "$store.sources.widgets.apt", "icon": "stack" }
+          ]
+        }
+      ]
+    }
+  ]
+}

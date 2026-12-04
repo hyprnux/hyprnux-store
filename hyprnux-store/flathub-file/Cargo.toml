@@ -1,0 +1,20 @@
+[package]
+name = "hyprnux-flathub-file"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Hyprnux Team"]
+description = "The check of the Flathub file the store ships: its folders walked by descriptor from /, its text one strict [Flatpak Repo] group"
+publish = false
+
+# Its own workspace root: a library the store links by path, never a member
+# of another build.
+[workspace]
+
+[dependencies]
+# The checked walk from `/` by descriptor and the bounded read, shared with
+# Settings' root helpers; a crate of its own beside the packages, outside
+# hyprnux-settings.
+rootfs = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }
+# The refusals' error types; 2.0 is already in the store's lock.
+thiserror = "2"

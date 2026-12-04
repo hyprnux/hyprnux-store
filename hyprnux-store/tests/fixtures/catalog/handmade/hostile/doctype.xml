@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HAND-MADE case "doctype", not recorded: a DTD that declares entities, one of
+     them external, and uses them. The whole document is refused.
+     See ../../PROVENANCE.md. -->
+<!DOCTYPE components [
+  <!ENTITY lol "lol">
+  <!ENTITY lol2 "&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;">
+  <!ENTITY secret SYSTEM "file:///etc/hostname">
+]>
+<components version="1.0" origin="hyprnux-fixture-hostile">
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Good</id>
+  <name>Good</name>
+  <summary>The component beside the hostile one</summary>
+  <pkgname>hyprnux-fixture-good</pkgname>
+</component>
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Entities</id>
+  <name>&lol2;</name>
+  <summary>&secret;</summary>
+</component>
+</components>

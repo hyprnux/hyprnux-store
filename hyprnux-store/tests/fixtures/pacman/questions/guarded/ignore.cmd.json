@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "/usr/bin/pacman",
+  "--noprogressbar",
+  "-Su",
+  "--needed",
+  "--",
+  "extra/tree"
+ ],
+ "env": {
+  "LC_ALL": "C",
+  "PATH": "/usr/bin"
+ },
+ "form": "C",
+ "targets": [
+  "extra/tree"
+ ],
+ "stdin_closed_at_spawn": false,
+ "conf": "IgnorePkg = tree"
+}

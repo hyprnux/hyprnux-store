@@ -1,0 +1,673 @@
+{
+  "about": "`recorded: true` means the case's AppStream type, id and package are in the recorded fixtures of this folder, and a test checks them against that data; other cases take their signals from public sources named in their evidence.",
+  "cases": [
+    {
+      "case": "fcitx5-editorial",
+      "package": "fcitx5",
+      "source": "pacman",
+      "installed": "explicit",
+      "editorial": "system",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "org.fcitx.Fcitx5"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "editorial",
+      "why": "The editorial data pushes a background service out of the apps, whatever AppStream says.",
+      "evidence": "archlinux-appstream-data 20260910-1 (extra), not in the recorded excerpt: org.fcitx.Fcitx5 is a desktop-application"
+    },
+    {
+      "case": "btop-editorial",
+      "package": "btop",
+      "source": "pacman",
+      "installed": "explicit",
+      "editorial": "application",
+      "desktop_files": [
+        "[Desktop Entry]\nType=Application\nName=btop++\nGenericName=System Monitor\nIcon=btop\nExec=btop\nTerminal=true\nCategories=System;Monitor;ConsoleOnly;"
+      ],
+      "ships_usr_bin": true,
+      "kind": "application",
+      "reason": "editorial",
+      "why": "The editorial data lists a terminal program with the apps, over its Terminal=true entry.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of btop 1.4.7-1, checked 2026-10-02: usr/bin/btop and usr/share/applications/btop.desktop (Terminal=true, abridged here)"
+    },
+    {
+      "case": "plan9port-editorial",
+      "package": "plan9port",
+      "source": "pacman",
+      "installed": "explicit",
+      "editorial": "tool",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "acme.desktop"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "recorded": true,
+      "kind": "tool",
+      "reason": "editorial",
+      "why": "The editorial data calls a toolbox a tool, though its AppStream component says desktop-application.",
+      "evidence": "recorded fixture: extra.xml.gz, component acme.desktop"
+    },
+    {
+      "case": "firefox",
+      "package": "firefox",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "org.mozilla.firefox"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "recorded": true,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "AppStream calls it a desktop application.",
+      "evidence": "recorded fixture: extra.xml.gz, org.mozilla.firefox"
+    },
+    {
+      "case": "vlc",
+      "package": "vlc",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "org.videolan.vlc"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "recorded": true,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "AppStream calls it a desktop application.",
+      "evidence": "recorded fixture: extra.xml.gz, org.videolan.vlc"
+    },
+    {
+      "case": "gimp",
+      "package": "gimp",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "org.gimp.GIMP"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "recorded": true,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "AppStream calls it a desktop application.",
+      "evidence": "recorded fixture: extra.xml.gz, org.gimp.GIMP"
+    },
+    {
+      "case": "libreoffice-fresh",
+      "package": "libreoffice-fresh",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "libreoffice-writer.desktop"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "Each of its programs is a desktop application for AppStream, so the suite is listed with the apps.",
+      "evidence": "archlinux-appstream-data 20260910-1 (extra), not in the recorded excerpt: libreoffice-writer.desktop and six more are desktop-application"
+    },
+    {
+      "case": "steam",
+      "package": "steam",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "com.valvesoftware.Steam.desktop"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "recorded": true,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "A multilib package, a desktop application for AppStream.",
+      "evidence": "recorded fixture: multilib.xml.gz, com.valvesoftware.Steam.desktop"
+    },
+    {
+      "case": "cockpit",
+      "package": "cockpit",
+      "source": "pacman",
+      "installed": null,
+      "appstream": {
+        "type": "web-application",
+        "id": "org.cockpit_project.cockpit"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "A web application is an app too, installed or not.",
+      "evidence": "archlinux-appstream-data 20260910-1 (extra), not in the recorded excerpt: org.cockpit_project.cockpit is a web-application"
+    },
+    {
+      "case": "fcitx5",
+      "package": "fcitx5",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "org.fcitx.Fcitx5"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "Its metainfo says desktop-application, so rule 2 lists it with the apps; a person can move it to the system.",
+      "evidence": "archlinux-appstream-data 20260910-1 (extra), not in the recorded excerpt: org.fcitx.Fcitx5 is a desktop-application"
+    },
+    {
+      "case": "org.gnome.Calculator-appstream",
+      "package": "org.gnome.Calculator",
+      "source": "flatpak-app",
+      "installed": "explicit",
+      "appstream": {
+        "type": "desktop-application",
+        "id": "org.gnome.Calculator"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "application",
+      "reason": "appstream_application",
+      "why": "A Flatpak app whose remote gives AppStream data is sorted by it, before the Flatpak rule.",
+      "evidence": "Flathub's AppStream data describes it as a desktop-application"
+    },
+    {
+      "case": "zathura-pdf-poppler",
+      "package": "zathura-pdf-poppler",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "addon",
+        "id": "org.pwmt.zathura-pdf-poppler",
+        "extends": [
+          "org.pwmt.zathura"
+        ]
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "recorded": true,
+      "kind": "system",
+      "reason": "addon",
+      "why": "An add-on is a system component that also shows on the page of the app it extends.",
+      "evidence": "recorded fixture: extra-kinds.xml.gz, org.pwmt.zathura-pdf-poppler"
+    },
+    {
+      "case": "fcitx5-mozc",
+      "package": "fcitx5-mozc",
+      "source": "pacman",
+      "installed": null,
+      "appstream": {
+        "type": "addon",
+        "id": "org.fcitx.Fcitx5.Addon.Mozc",
+        "extends": [
+          "org.fcitx.Fcitx5"
+        ]
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "addon",
+      "why": "An add-on, installed or not.",
+      "evidence": "archlinux-appstream-data 20260910-1 (extra), not in the recorded excerpt: org.fcitx.Fcitx5.Addon.Mozc is an addon extending org.fcitx.Fcitx5"
+    },
+    {
+      "case": "appstream-cli",
+      "package": "appstream",
+      "source": "pacman",
+      "installed": "dependency",
+      "appstream": {
+        "type": "console-application",
+        "id": "org.freedesktop.appstream.cli"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "recorded": true,
+      "kind": "tool",
+      "reason": "console_application",
+      "why": "AppStream calls it a console application.",
+      "evidence": "recorded fixture: extra-kinds.xml.gz, org.freedesktop.appstream.cli"
+    },
+    {
+      "case": "nvtop",
+      "package": "nvtop",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "console-application",
+        "id": "io.github.syllo.nvtop"
+      },
+      "desktop_files": [
+        "[Desktop Entry]\nName=nvtop\nGenericName=GPU Process Monitor\nType=Application\nTerminal=true\nExec=nvtop\nIcon=nvtop\nCategories=System;Monitor;"
+      ],
+      "ships_usr_bin": true,
+      "recorded": true,
+      "kind": "tool",
+      "reason": "console_application",
+      "why": "AppStream calls it a console application; its Terminal=true entry changes nothing.",
+      "evidence": "recorded fixture: extra-kinds.xml.gz, io.github.syllo.nvtop; entry abridged from the Arch file nvtop.desktop"
+    },
+    {
+      "case": "htop",
+      "package": "htop",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [
+        "[Desktop Entry]\nType=Application\nVersion=1.0\nName=Htop\nGenericName=Process Viewer\nIcon=htop\nExec=htop\nTerminal=true\nCategories=System;Monitor;ConsoleOnly;"
+      ],
+      "ships_usr_bin": true,
+      "kind": "tool",
+      "reason": "terminal_desktop_file",
+      "why": "No AppStream, and its launcher opens a text window (Terminal=true).",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of htop 3.5.3-1, checked 2026-10-02: usr/bin/htop and usr/share/applications/htop.desktop, abridged here"
+    },
+    {
+      "case": "yt-dlp",
+      "package": "yt-dlp",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "tool",
+      "reason": "binaries_without_desktop_file",
+      "why": "Installed on purpose, no AppStream, no desktop file, a program in usr/bin.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of yt-dlp 2026.08.19-1, checked 2026-10-02: usr/bin/yt-dlp, no desktop file"
+    },
+    {
+      "case": "gcc",
+      "package": "gcc",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "tool",
+      "reason": "binaries_without_desktop_file",
+      "why": "A compiler installed on purpose is a tool.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of gcc 16.2.1, checked 2026-10-02: 26 files in usr/bin, no desktop file"
+    },
+    {
+      "case": "yay-installed",
+      "package": "yay",
+      "source": "aur",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "mapped": false,
+      "kind": "tool",
+      "reason": "binaries_without_desktop_file",
+      "why": "A community package is sorted again once it is installed: its files now tell what it is.",
+      "evidence": "AUR package yay ships usr/bin/yay and no desktop file; no mapped component"
+    },
+    {
+      "case": "cantarell-fonts",
+      "package": "cantarell-fonts",
+      "source": "pacman",
+      "installed": "dependency",
+      "appstream": {
+        "type": "font",
+        "id": "org.gnome.cantarell"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "recorded": true,
+      "kind": "system",
+      "reason": "other_appstream_type",
+      "why": "AppStream calls it a font.",
+      "evidence": "recorded fixture: extra.xml.gz, org.gnome.cantarell"
+    },
+    {
+      "case": "gtk-theme-elementary",
+      "package": "gtk-theme-elementary",
+      "source": "pacman",
+      "installed": null,
+      "appstream": {
+        "type": "runtime",
+        "id": "org.gtk.Gtk3theme.elementary"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "recorded": true,
+      "kind": "system",
+      "reason": "other_appstream_type",
+      "why": "A runtime for AppStream.",
+      "evidence": "recorded fixture: extra-kinds.xml.gz, org.gtk.Gtk3theme.elementary"
+    },
+    {
+      "case": "ibus-typing-booster",
+      "package": "ibus-typing-booster",
+      "source": "pacman",
+      "installed": "explicit",
+      "appstream": {
+        "type": "inputmethod",
+        "id": "org.freedesktop.ibus.engine.typing_booster"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_appstream_type",
+      "why": "An input method engine.",
+      "evidence": "archlinux-appstream-data 20260910-1 (extra), not in the recorded excerpt: org.freedesktop.ibus.engine.typing_booster is an inputmethod"
+    },
+    {
+      "case": "pcsclite",
+      "package": "pcsclite",
+      "source": "pacman",
+      "installed": "dependency",
+      "appstream": {
+        "type": "generic",
+        "id": "fr.apdu.pcsclite"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "recorded": true,
+      "kind": "system",
+      "reason": "other_appstream_type",
+      "why": "A component with no type is a generic one, a library.",
+      "evidence": "recorded fixture: extra-kinds.xml.gz, fr.apdu.pcsclite"
+    },
+    {
+      "case": "org.freedesktop.Platform",
+      "package": "org.freedesktop.Platform",
+      "source": "flatpak-runtime",
+      "installed": "dependency",
+      "appstream": {
+        "type": "runtime",
+        "id": "org.freedesktop.Platform"
+      },
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_appstream_type",
+      "why": "A Flatpak runtime, which AppStream types as a runtime.",
+      "evidence": "Flathub's AppStream data lists runtimes as type runtime"
+    },
+    {
+      "case": "xterm",
+      "package": "xterm",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [
+        "[Desktop Entry]\nName=XTerm\nExec=xterm\nTerminal=false\nType=Application\nIcon=xterm-color_48x48\nCategories=System;TerminalEmulator;"
+      ],
+      "ships_usr_bin": true,
+      "kind": "application",
+      "reason": "launchable_desktop_file",
+      "why": "Installed, no AppStream, and an entry the launcher lists.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of xterm 411-1, checked 2026-10-02: usr/bin/xterm and xterm.desktop (Type=Application, Terminal=false), abridged here"
+    },
+    {
+      "case": "org.gnome.Calculator-flatpak",
+      "package": "org.gnome.Calculator",
+      "source": "flatpak-app",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "application",
+      "reason": "flatpak_app",
+      "why": "A Flatpak app with no AppStream data to read.",
+      "evidence": "a Flatpak app ref (app/org.gnome.Calculator/...) with no component given"
+    },
+    {
+      "case": "snap-with-desktop-file",
+      "package": "spotify",
+      "source": "snap",
+      "installed": "explicit",
+      "desktop_files": [
+        "[Desktop Entry]\nType=Application\nName=Spotify\nExec=spotify %U\nIcon=spotify-client\nTerminal=false"
+      ],
+      "ships_usr_bin": false,
+      "kind": "application",
+      "reason": "snap_with_desktop_file",
+      "why": "A snap with a launcher the desktop lists.",
+      "evidence": "a snap's exported entry, a minimal Type=Application text written for this case"
+    },
+    {
+      "case": "visual-studio-code-bin",
+      "package": "visual-studio-code-bin",
+      "source": "aur",
+      "installed": null,
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "mapped": false,
+      "kind": "application",
+      "reason": "unmapped_community_package",
+      "why": "An AUR package nothing is known about is a community app, until it is installed.",
+      "evidence": "an AUR package with no component and no mapping"
+    },
+    {
+      "case": "yay-debug",
+      "package": "yay-debug",
+      "source": "aur",
+      "installed": null,
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "mapped": false,
+      "kind": "system",
+      "reason": "debug_package",
+      "why": "A debug package is skipped, even from the AUR where it would count as a community app.",
+      "evidence": "yay builds a split package named yay-debug"
+    },
+    {
+      "case": "firefox-debug",
+      "package": "firefox-debug",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "debug_package",
+      "why": "Debug files are not an app.",
+      "evidence": "Arch's debug repositories hold <name>-debug for each package"
+    },
+    {
+      "case": "noto-fonts",
+      "package": "noto-fonts",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Fonts with no AppStream data: nothing to open.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of noto-fonts 2026.10.01-1, checked 2026-10-02: fonts only, no usr/bin file, no desktop file"
+    },
+    {
+      "case": "mesa",
+      "package": "mesa",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "The graphics drivers: nothing to open.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of mesa 26.2.3-2, checked 2026-10-02: no usr/bin file, no desktop file"
+    },
+    {
+      "case": "linux",
+      "package": "linux",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "The kernel.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of linux 7.2.8.arch1-2, checked 2026-10-02: no usr/bin file, no desktop file"
+    },
+    {
+      "case": "linux-firmware",
+      "package": "linux-firmware",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Device firmware.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of linux-firmware 20260916-1, checked 2026-10-02: no usr/bin file, no desktop file"
+    },
+    {
+      "case": "linux-headers",
+      "package": "linux-headers",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Kernel headers, even installed on purpose.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of linux-headers 7.2.8.arch1-2, checked 2026-10-02: no usr/bin file, no desktop file"
+    },
+    {
+      "case": "glibc",
+      "package": "glibc",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "It ships programs in usr/bin but was installed only because other things need it.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of glibc 2.44, checked 2026-10-02: 21 files in usr/bin, no desktop file"
+    },
+    {
+      "case": "gtk3",
+      "package": "gtk3",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "A toolkit library with a few helper programs, installed as something other apps need.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of gtk3 3.24.52-1, checked 2026-10-02: 6 files in usr/bin, no desktop file"
+    },
+    {
+      "case": "qt6-base",
+      "package": "qt6-base",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "A toolkit library with build helpers, installed as something other apps need.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of qt6-base 6.11.2-3, checked 2026-10-02: 3 files in usr/bin, no desktop file"
+    },
+    {
+      "case": "python",
+      "package": "python",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "The interpreter, installed as something other apps need.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of python 3.14.7-1, checked 2026-10-02: 12 files in usr/bin, no desktop file"
+    },
+    {
+      "case": "glib2-devel",
+      "package": "glib2-devel",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "A headers and build tools package, installed as something other packages need.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of glib2-devel 2.88.3-1, checked 2026-10-02: 6 files in usr/bin, no desktop file"
+    },
+    {
+      "case": "gst-plugins-good",
+      "package": "gst-plugins-good",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Media codecs: no AppStream data, nothing to open.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of gst-plugins-good 1.28.7-2, checked 2026-10-02: no usr/bin file, no desktop file"
+    },
+    {
+      "case": "ripgrep-not-installed",
+      "package": "ripgrep",
+      "source": "pacman",
+      "installed": null,
+      "desktop_files": [],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Not installed: rule 4 needs an installed package, so even a known file list makes no tool.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of ripgrep 15.2.0-1, checked 2026-10-02: usr/bin/rg and no desktop file"
+    },
+    {
+      "case": "kde-cli-tools",
+      "package": "kde-cli-tools",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [
+        "[Desktop Entry]\nType=Application\nNoDisplay=true\nX-KDE-AliasFor=systemsettings\nExec=systemsettings kcm_filetypes\nIcon=preferences-desktop-filetype-association\nName=File Associations",
+        "[Desktop Entry]\nName=File Type Editor\nExec=keditfiletype\nIcon=preferences-desktop-filetype-association\nType=Application\nTerminal=false\nNoDisplay=true"
+      ],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Its desktop files all say NoDisplay=true, so none is a launcher; having a file, it is no tool either.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of kde-cli-tools 6.7.5-1, checked 2026-10-02: 20 files in usr/bin and three desktop files, all NoDisplay=true; two abridged here"
+    },
+    {
+      "case": "polkit-kde-agent",
+      "package": "polkit-kde-agent",
+      "source": "pacman",
+      "installed": "dependency",
+      "desktop_files": [
+        "[Desktop Entry]\nName=PolicyKit Authentication Agent\nExec=/usr/lib/polkit-kde-authentication-agent-1\nIcon=dialog-password\nTerminal=false\nType=Application\nOnlyShowIn=KDE;\nNoDisplay=true"
+      ],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Its one entry says OnlyShowIn=KDE; (and NoDisplay=true), so it is no launcher in this desktop.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of polkit-kde-agent 6.7.5-1, checked 2026-10-02: no usr/bin file; one desktop file, abridged here"
+    },
+    {
+      "case": "xfce4-settings",
+      "package": "xfce4-settings",
+      "source": "pacman",
+      "installed": "explicit",
+      "desktop_files": [
+        "[Desktop Entry]\nName=Settings Manager\nExec=xfce4-settings-manager\nIcon=org.xfce.settings.manager\nTerminal=false\nType=Application\nCategories=X-XFCE;Settings;DesktopSettings;\nOnlyShowIn=XFCE;"
+      ],
+      "ships_usr_bin": true,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "Its entries are shown in Xfce only (OnlyShowIn=XFCE;), and nothing else makes them hidden.",
+      "evidence": "no component in archlinux-appstream-data 20260910-1; Arch file list of xfce4-settings 4.20.5-1, checked 2026-10-02: programs in usr/bin and 14 desktop files, all OnlyShowIn=XFCE;; one abridged here"
+    },
+    {
+      "case": "flatpak-runtime-no-appstream",
+      "package": "org.gnome.Platform",
+      "source": "flatpak-runtime",
+      "installed": "dependency",
+      "desktop_files": [],
+      "ships_usr_bin": false,
+      "kind": "system",
+      "reason": "other_system_component",
+      "why": "A Flatpak runtime is not an app.",
+      "evidence": "a Flatpak runtime ref (runtime/org.gnome.Platform/...) with no component given"
+    }
+  ]
+}

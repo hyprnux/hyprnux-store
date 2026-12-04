@@ -1,0 +1,415 @@
+{
+  "id": "repositories",
+  "name": "$settings.repositories.name",
+  "icon": "database",
+  "category": "Applications",
+  "order": 1000,
+  "sections": [
+    {
+      "id": "pacman",
+      "title": "$settings.repositories.sections.pacman",
+      "controls": [
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.faultFolder",
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "fault" },
+            { "source": "repositories", "key": "fault", "eq": "folder" }
+          ] }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.faultConfig",
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "fault" },
+            { "source": "repositories", "key": "fault", "eq": "config" }
+          ] }
+        },
+        {
+          "type": "info", "label": "", "value": "$settings.repositories.state.faultHint",
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "fault" },
+            { "source": "repositories", "key": "fault", "ne": "duplicate" }
+          ] }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.faultDuplicate",
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "fault" },
+            { "source": "repositories", "key": "fault", "eq": "duplicate" }
+          ] }
+        },
+        {
+          "type": "action",
+          "source": "repositories",
+          "id": "known-remove-duplicate",
+          "label": "$settings.repositories.knownFix.label",
+          "busyLabel": "$settings.repositories.knownFix.busy",
+          "elevated": true,
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "fault" },
+            { "source": "repositories", "key": "fault", "eq": "duplicate" }
+          ] }
+        },
+        {
+          "type": "info", "label": "", "value": "$settings.repositories.state.faultDuplicateHint",
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "fault" },
+            { "source": "repositories", "key": "fault", "eq": "duplicate" }
+          ] }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.unavailable",
+          "condition": { "source": "repositories", "key": "state", "eq": "unavailable" }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.includeMissing",
+          "condition": { "source": "repositories", "key": "state", "eq": "includeMissing" }
+        },
+        {
+          "type": "action",
+          "source": "repositories",
+          "id": "enable",
+          "label": "$settings.repositories.enable.label",
+          "busyLabel": "$settings.repositories.enable.busy",
+          "elevated": true,
+          "condition": { "source": "repositories", "key": "state", "eq": "includeMissing" },
+          "enabledWhen": { "source": "repositories", "key": "canEnable", "eq": true },
+          "confirm": {
+            "title": "$settings.repositories.enable.confirmTitle",
+            "body": "$settings.repositories.enable.confirmBody",
+            "confirmLabel": "$settings.repositories.enable.confirmOk"
+          }
+        },
+        {
+          "type": "info", "label": "", "value": "$settings.repositories.enable.blockedFolder",
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "includeMissing" },
+            { "source": "repositories", "key": "enableBlocked", "eq": "folder" }
+          ] }
+        },
+        {
+          "type": "info", "label": "", "value": "$settings.repositories.enable.blockedNotEmpty",
+          "condition": { "all": [
+            { "source": "repositories", "key": "state", "eq": "includeMissing" },
+            { "source": "repositories", "key": "enableBlocked", "eq": "notEmpty" }
+          ] }
+        },
+        {
+          "type": "action",
+          "source": "repositories",
+          "id": "known-remove-dormant",
+          "label": "$settings.repositories.knownDormant.label",
+          "busyLabel": "$settings.repositories.knownFix.busy",
+          "elevated": true,
+          "condition": { "source": "repositories", "key": "multilib", "eq": "dormant" },
+          "confirm": {
+            "title": "$settings.repositories.knownDormant.confirmTitle",
+            "body": "$settings.repositories.knownDormant.confirmBody",
+            "confirmLabel": "$settings.repositories.knownDormant.confirmOk"
+          }
+        },
+        {
+          "type": "list",
+          "source": "repositories",
+          "key": "system",
+          "label": "$settings.repositories.system.label",
+          "onShow": "show",
+          "onSelect": "details",
+          "loadingText": "$settings.repositories.added.loading",
+          "emptyText": "$settings.repositories.system.empty",
+          "itemActions": [
+            { "id": "details", "label": "$settings.repositories.details", "style": "icon", "icon": "caret-right" }
+          ],
+          "itemToggle": {
+            "action": "known",
+            "confirmWhen": "has-installed",
+            "dimOff": true,
+            "confirm": {
+              "title": "$settings.repositories.known.confirmTitle",
+              "body": "$settings.repositories.known.confirmBody",
+              "confirmLabel": "$settings.repositories.known.confirmOk"
+            }
+          },
+          "detailSections": [
+            {
+              "title": "$settings.repositories.sections.repository",
+              "controls": [
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.system.row.duplicate",
+                  "condition": { "key": "knownState", "eq": "duplicate" }
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.system.detail.foreign",
+                  "condition": { "key": "knownState", "eq": "foreign" }
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.system.detail.testing",
+                  "condition": { "key": "testing", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "value": "$settings.repositories.system.detail.edition",
+                  "condition": { "key": "editionRepo", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "value": "$settings.repositories.system.detail.system",
+                  "condition": { "key": "knownState", "eq": "system" }
+                },
+                {
+                  "type": "info", "label": "", "value": "$settings.repositories.system.row.dormant",
+                  "condition": { "key": "knownState", "eq": "dormant" }
+                },
+                {
+                  "type": "info", "label": "", "value": "$settings.repositories.system.detail.off",
+                  "condition": { "key": "knownState", "eq": "off" }
+                },
+                {
+                  "type": "info", "key": "switchReason", "label": "$settings.repositories.system.detail.switch",
+                  "condition": { "key": "switchBlocked", "eq": true }
+                },
+                {
+                  "type": "info", "key": "servers", "label": "$settings.repositories.system.detail.servers",
+                  "condition": { "key": "listed", "eq": true }
+                },
+                {
+                  "type": "info", "key": "sigLevel", "label": "$settings.repositories.detail.signatures.label",
+                  "condition": { "key": "listed", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.system.detail.unsigned",
+                  "condition": { "key": "unsigned", "eq": true }
+                },
+                {
+                  "type": "info", "key": "origin", "label": "$settings.repositories.system.detail.origin",
+                  "condition": { "key": "listed", "eq": true }
+                },
+                {
+                  "type": "info", "key": "installed", "label": "$settings.repositories.detail.installed",
+                  "condition": { "all": [
+                    { "key": "known", "eq": true },
+                    { "key": "listed", "eq": true }
+                  ] }
+                }
+              ]
+            }
+          ],
+          "detailActions": [
+            { "id": "known-remove-duplicate", "label": "$settings.repositories.knownFix.label" },
+            {
+              "id": "known-remove-dormant",
+              "label": "$settings.repositories.knownDormant.label",
+              "confirm": {
+                "title": "$settings.repositories.knownDormant.confirmTitle",
+                "body": "$settings.repositories.knownDormant.confirmBody",
+                "confirmLabel": "$settings.repositories.knownDormant.confirmOk"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "$settings.repositories.sections.added",
+      "controls": [
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.editionUnreadable",
+          "condition": { "source": "repositories", "key": "state", "eq": "editionUnreadable" }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.enterprise",
+          "condition": { "source": "repositories", "key": "state", "eq": "enterprise" }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.locksUnusable",
+          "condition": { "source": "repositories", "key": "state", "eq": "locksUnusable" }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.locked",
+          "condition": { "source": "repositories", "key": "state", "eq": "locked" }
+        },
+        {
+          "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.state.notLast",
+          "condition": { "source": "repositories", "key": "state", "eq": "notLast" }
+        },
+        {
+          "type": "info", "label": "", "value": "$settings.repositories.state.notLastHint",
+          "condition": { "source": "repositories", "key": "state", "eq": "notLast" }
+        },
+        {
+          "type": "list",
+          "source": "repositories",
+          "key": "added",
+          "label": "$settings.repositories.added.label",
+          "onShow": "show",
+          "onSelect": "details",
+          "loadingText": "$settings.repositories.added.loading",
+          "emptyText": "$settings.repositories.added.empty",
+          "itemActions": [
+            { "id": "details", "label": "$settings.repositories.details", "style": "icon", "icon": "caret-right" }
+          ],
+          "footer": [
+            { "label": "$settings.repositories.add.title", "action": "add-setup", "icon": "plus", "style": "page", "form": "add" }
+          ],
+          "forms": {
+            "add": {
+              "submitLabel": "$settings.repositories.add.submit",
+              "controls": [
+                { "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.add.risk" },
+                { "type": "info", "label": "", "value": "$settings.repositories.add.trust" },
+                {
+                  "type": "text",
+                  "key": "name",
+                  "label": "$settings.repositories.add.name.label",
+                  "description": "$settings.repositories.add.name.description",
+                  "required": true
+                },
+                {
+                  "type": "text",
+                  "key": "url",
+                  "label": "$settings.repositories.add.url.label",
+                  "description": "$settings.repositories.add.url.description",
+                  "info": "$settings.repositories.add.url.info",
+                  "placeholder": "https://",
+                  "required": true
+                },
+                {
+                  "type": "text",
+                  "key": "fingerprint",
+                  "label": "$settings.repositories.add.fingerprint.label",
+                  "description": "$settings.repositories.add.fingerprint.description",
+                  "info": "$settings.repositories.add.fingerprint.info",
+                  "required": true
+                },
+                {
+                  "type": "segmented",
+                  "key": "keySource",
+                  "label": "$settings.repositories.add.keySource.label",
+                  "default": "file",
+                  "options": [
+                    { "label": "$settings.repositories.add.keySource.file", "value": "file" },
+                    { "label": "$settings.repositories.add.keySource.keyserver", "value": "keyserver" }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "key": "keyFile",
+                  "label": "$settings.repositories.add.keyFile.label",
+                  "browse": "file:asc,gpg,pub,key,txt",
+                  "required": true,
+                  "condition": { "key": "keySource", "eq": "file" }
+                },
+                {
+                  "type": "dropdown",
+                  "key": "sigLevel",
+                  "label": "$settings.repositories.add.sigLevel.label",
+                  "advanced": true,
+                  "default": "required",
+                  "options": [
+                    { "label": "$settings.repositories.detail.signatures.required", "value": "required" },
+                    { "label": "$settings.repositories.detail.signatures.package", "value": "package-required" }
+                  ]
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.add.sigLevel.warning",
+                  "advanced": true,
+                  "condition": { "key": "sigLevel", "eq": "package-required" }
+                },
+                { "type": "info", "key": "repoShown", "label": "$settings.repositories.add.summary.repository" },
+                { "type": "info", "key": "host", "label": "$settings.repositories.add.summary.server" },
+                { "type": "info", "key": "fingerprintShown", "label": "$settings.repositories.add.summary.fingerprint" },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.add.pro",
+                  "condition": { "source": "repositories", "key": "edition", "eq": "pro" }
+                },
+                {
+                  "type": "info", "label": "", "value": "$settings.repositories.add.order",
+                  "condition": { "source": "repositories", "key": "hasAdded", "eq": true }
+                },
+                {
+                  "type": "toggle",
+                  "key": "understood",
+                  "label": "$settings.repositories.add.understood.label",
+                  "info": "$settings.repositories.add.understood.info",
+                  "resetOnEdit": true,
+                  "required": true
+                }
+              ]
+            }
+          },
+          "detailSections": [
+            {
+              "title": "$settings.repositories.sections.repository",
+              "controls": [
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.detail.preamble",
+                  "condition": { "key": "preamble", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.detail.options",
+                  "condition": { "key": "options", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.detail.include",
+                  "condition": { "key": "include", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.detail.badHeader",
+                  "condition": { "key": "badHeader", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "variant": "warning", "value": "$settings.repositories.detail.tooLarge",
+                  "condition": { "key": "tooLarge", "eq": true }
+                },
+                {
+                  "type": "info", "label": "", "value": "$settings.repositories.detail.outside",
+                  "condition": { "key": "outside", "eq": true }
+                },
+                {
+                  "type": "info", "key": "url", "label": "$settings.repositories.detail.url",
+                  "condition": { "key": "outside", "eq": false }
+                },
+                {
+                  "type": "info", "key": "fingerprint", "label": "$settings.repositories.detail.fingerprint",
+                  "condition": { "key": "outside", "eq": false }
+                },
+                {
+                  "type": "info", "key": "sigLevel", "label": "$settings.repositories.detail.signatures.label",
+                  "condition": { "key": "outside", "eq": false }
+                },
+                {
+                  "type": "info", "key": "installed", "label": "$settings.repositories.detail.installed",
+                  "condition": { "key": "outside", "eq": false }
+                }
+              ]
+            }
+          ],
+          "detailActions": [
+            {
+              "id": "remove",
+              "label": "$settings.repositories.remove.label",
+              "confirm": {
+                "title": "$settings.repositories.remove.confirmTitle",
+                "body": "$settings.repositories.remove.confirmBody",
+                "confirmLabel": "$settings.repositories.remove.confirmOk"
+              }
+            },
+            {
+              "id": "remove-file",
+              "label": "$settings.repositories.removeFile.label",
+              "confirm": {
+                "title": "$settings.repositories.removeFile.confirmTitle",
+                "body": "$settings.repositories.removeFile.confirmBody",
+                "confirmLabel": "$settings.repositories.removeFile.confirmOk"
+              }
+            }
+          ]
+        },
+        {
+          "type": "info", "label": "", "value": "$settings.repositories.enterpriseFirst",
+          "condition": { "all": [
+            { "source": "repositories", "key": "hasAdded", "eq": true },
+            { "source": "repositories", "key": "edition", "in": ["community", "pro"] }
+          ] }
+        }
+      ]
+    }
+  ]
+}

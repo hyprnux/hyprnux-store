@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/pasta under the AUR build's tests
+# (docs/privileged-helper.md section 9.5). It links no namespace: it takes
+# exactly the build's argv (`--userns /run/hyprnux-store/<id>/fetch.userns
+# --netns /run/hyprnux-store/<id>/fetch.netns`, or `.../optin-<n>.userns`
+# and `.../optin-<n>.netns`, then the fixed options: run as hyprnux-aurnet,
+# no port forwarding, no DNS forwarding, no map of the host, in the
+# foreground), says `up` and waits for its SIGTERM, then exits 0.
+#
+# Anything else exits 64, "unexpected argv", and links nothing. Each run
+# appends its argv to fake/pasta.log; fake/pasta.exit makes it exit with
+# that status at once instead of waiting.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/pasta) ;;
+*)
+    echo "fake-pasta: not started as <sandbox>/usr/bin/pasta: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/pasta}
+fake=$base/fake
+[[ -d $fake ]] || { echo "fake-pasta: no scenario folder" >&2; exit 64; }
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/pasta.log"
+
+unexpected() {
+    echo "fake-pasta: unexpected argv: $*" >&2
+    exit 64
+}
+
+(( $# == 18 )) || unexpected "$@"
+[[ $1 == --userns ]] || unexpected "$@"
+[[ $2 =~ ^/run/hyprnux-store/[0-9a-f]{32}/(fetch|optin-[0-9]+)\.userns$ ]] || unexpected "$@"
+[[ $3 == --netns ]] || unexpected "$@"
+[[ $4 == "${2%.userns}.netns" ]] || unexpected "$@"
+expected=(
+    --runas hyprnux-aurnet --config-net --no-map-gw
+    -t none -u none -T none -U none --quiet --foreground
+)
+args=("${@:5}")
+for i in "${!expected[@]}"; do
+    [[ ${args[$i]} == "${expected[$i]}" ]] || unexpected "$@"
+done
+
+if [[ -f $fake/pasta.exit ]]; then
+    exit "$(<"$fake/pasta.exit")"
+fi
+# Waits for the signal, not for a time: `wait` returns when the trap runs,
+# which ends the sleeper with it.
+sleep infinity &
+sleeper=$!
+trap 'kill "$sleeper" 2>/dev/null; exit 0' TERM
+echo up
+wait "$sleeper"

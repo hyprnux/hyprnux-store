@@ -1,0 +1,1412 @@
+{
+  "store": {
+    "app": {
+      "title": "Boutique",
+      "about": "À propos",
+      "info": "Informations",
+      "similar": "Du même genre",
+      "source": "Source : {{source}}",
+      "source_pacman": "Applications du système (pacman)",
+      "other_source": "Une autre source",
+      "signature": "Signature vérifiée à l’installation",
+      "details_missing": "Les détails de cette app manquent",
+      "info_label": {
+        "publisher": "Éditeur",
+        "version": "Version",
+        "license": "Licence déclarée",
+        "source": "Source",
+        "category": "Catégorie",
+        "updated": "Dernière mise à jour",
+        "size": "Taille"
+      },
+      "screenshots": "Aperçu",
+      "screenshots_count": "{{count}} images",
+      "screenshots_allow": "Afficher les images",
+      "highlights": "Points forts",
+      "ribbon": {
+        "license": "Licence",
+        "free": "Libre",
+        "non_free": "Non libre",
+        "other": "Autre",
+        "unspecified": "Non précisée",
+        "size_note": "Une fois installée"
+      },
+      "date": {
+        "month_year": "{{month}} {{year}}",
+        "january": "janvier",
+        "february": "février",
+        "march": "mars",
+        "april": "avril",
+        "may": "mai",
+        "june": "juin",
+        "july": "juillet",
+        "august": "août",
+        "september": "septembre",
+        "october": "octobre",
+        "november": "novembre",
+        "december": "décembre"
+      },
+      "advanced": {
+        "signature": "Signé par une clé de confiance de ce système (SigLevel Required TrustedOnly)",
+        "suggestion": "Peut-être la même app que {{id}} (même nom et même site), non fusionnée",
+        "info_label": {
+          "package": "Paquet",
+          "id": "Identifiant"
+        },
+        "aur": {
+          "base": "Base du paquet",
+          "votes": "Votes",
+          "popularity": "Popularité",
+          "maintainer": "Mainteneur",
+          "orphan": "Aucun (orphelin)",
+          "out_of_date": "Signalé périmé",
+          "submitted": "Première publication",
+          "upstream": "Site du projet"
+        },
+        "version": {
+          "official": "Arch Linux ({{repo}})"
+        }
+      },
+      "unavailable": "Cette app n’est pas disponible ici",
+      "source_community": "Communauté",
+      "source_from_remote": "{{source}} depuis {{remote}}",
+      "version": {
+        "label": "Version",
+        "official": "Version officielle",
+        "community": "Version de la communauté",
+        "flathub": "Version Flathub",
+        "about": {
+          "line": "{{name}} : {{about}}",
+          "official": "mise à jour avec le système",
+          "community": "non vérifiée par Hyprnux",
+          "flathub": "isolée, non vérifiée par Hyprnux",
+          "flatpak": "isolée"
+        }
+      },
+      "switch": "Changer de version"
+    },
+    "nav": {
+      "discover": "Découvrir",
+      "categories": "Catégories",
+      "installed": "Installées",
+      "system": "Composants du système",
+      "updates": "Mises à jour",
+      "sources": "Sources"
+    },
+    "updates": {
+      "all": "Tout mettre à jour",
+      "system": "Mettre à jour le système",
+      "apps": "Mettre à jour les apps",
+      "count": {
+        "apps_one": "{{count}} app",
+        "apps_many": "{{count}} apps",
+        "apps_other": "{{count}} apps",
+        "system_one": "{{count}} composant système",
+        "system_many": "{{count}} composants système",
+        "system_other": "{{count}} composants système",
+        "both": "{{apps}} et {{system}}"
+      },
+      "advanced": {
+        "whole": "pacman met à jour tout le système d’un seul bloc (pacman -Syu) : Arch ne prend pas en charge une mise à jour partielle, les apps ne se mettent donc pas à jour à part.",
+        "community": "Apps qui ne viennent d’aucune des sources configurées (pacman -Qm), comparées à l’archive AUR gardée (vercmp de pacman). « Tout mettre à jour » ne prend que celles que la Boutique a installées. « Mettre à jour les apps de la communauté » prend aussi les autres quand leur pkgbase AUR est le %BASE% installé et que la recette existait déjà à leur installation (FirstSubmitted) ; chacune passe par la revue complète.",
+        "dev_title": "Versions de développement",
+        "dev_line": "version de développement, non vérifiable"
+      },
+      "group": {
+        "apps": "Applications",
+        "system": "Système",
+        "community": "Apps de la communauté",
+        "flatpak": "Apps Flatpak"
+      },
+      "empty": "Votre ordinateur est à jour",
+      "unknown": "Les mises à jour ne peuvent pas être lues pour l’instant",
+      "system_show_one": "Voir le composant ({{count}})",
+      "system_show_many": "Voir les composants ({{count}})",
+      "system_show_other": "Voir les composants ({{count}})",
+      "system_hide": "Masquer les composants",
+      "with_system": "Se met à jour avec le système",
+      "community": {
+        "all": "Mettre à jour les apps de la communauté",
+        "one": "Mettre à jour",
+        "system_first": "Mettez d’abord le système à jour",
+        "elsewhere": "Installée hors de la Boutique, l’auteur a pu changer",
+        "skipped": "Laissée de côté : {{why}}.",
+        "why": {
+          "other_recipe": "recette d’origine introuvable",
+          "recreated": "recette recréée : peut-être une autre app",
+          "unknown": "date d’installation inconnue",
+          "sync_repo": "nom déjà pris par le système"
+        },
+        "pointer_one": "Une app de la communauté à mettre à jour ci-dessous.",
+        "pointer_many": "{{count}} apps de la communauté à mettre à jour ci-dessous.",
+        "pointer_other": "{{count}} apps de la communauté à mettre à jour ci-dessous."
+      },
+      "left_out": {
+        "only_one": "Pas incluse : l’app installée hors de la Boutique.",
+        "only_many": "Pas incluses : {{count}} apps installées hors de la Boutique.",
+        "only_other": "Pas incluses : {{count}} apps installées hors de la Boutique.",
+        "community_one": "Sans l’app de la communauté.",
+        "community_many": "Sans les {{count}} apps de la communauté.",
+        "community_other": "Sans les {{count}} apps de la communauté."
+      },
+      "queue": {
+        "note": "Le système, puis les apps de la communauté, non vérifiées.",
+        "note_community": "Apps de la communauté, non vérifiées par Hyprnux.",
+        "note_community_elsewhere": "Apps de la communauté, même hors Boutique, non vérifiées.",
+        "system": "Mise à jour du système…",
+        "reading": "Lecture de la liste…",
+        "app": "Mise à jour de {{name}} ({{n}} sur {{total}})…",
+        "stop": "Arrêter",
+        "end": {
+          "finished": "Mise à jour terminée.",
+          "system_not_confirmed": "Mise à jour arrêtée : rien n’a été modifié.",
+          "system_not_opened": "Impossible de préparer la mise à jour du système : rien n’a changé.",
+          "system_first": "Mettez d’abord le système à jour : rien n’a été modifié.",
+          "system_failed": "La mise à jour du système a échoué. Voir l’activité du système.",
+          "list_unknown": "Le système est à jour, mais pas les apps de la communauté.",
+          "system_still_behind": "Les apps de la communauté attendent que le système soit à jour.",
+          "app_not_opened": "{{name}} n’a pas pu être préparée : la mise à jour s’est arrêtée.",
+          "app_not_confirmed": "Mise à jour arrêtée à {{name}}, qui n’a pas été modifiée.",
+          "app_failed": "La mise à jour de {{name}} a échoué. Voir l’activité de l’app.",
+          "system_moved": "Le système a de nouvelles mises à jour : installez-les avant {{name}}.",
+          "stop_pressed": "Mise à jour arrêtée.",
+          "interrupted": "La mise à jour s’est arrêtée : la liste n’est plus disponible.",
+          "password_kept": "Mot de passe impossible à redemander pour {{name}} : mise à jour arrêtée.",
+          "kept": "Votre mot de passe peut encore être gardé quelques minutes.",
+          "excluded_one": "Laissée de côté, à mettre à jour sur sa ligne : {{list}}.",
+          "excluded_many": "Laissées de côté, à mettre à jour sur leur ligne : {{list}}.",
+          "excluded_other": "Laissées de côté, à mettre à jour sur leur ligne : {{list}}.",
+          "updated": "Mis à jour : {{list}}.",
+          "not_updated": "Pas mis à jour : {{list}}.",
+          "the_system": "le système"
+        }
+      },
+      "flatpak_all": "Mettre à jour les apps Flatpak",
+      "flatpak": {
+        "ready": "Mise à jour disponible",
+        "unread": "Mises à jour Flatpak : vérification impossible pour l’instant. Les autres restent proposées.",
+        "unread_everyone": "Apps pour tous : vérification impossible. Les autres mises à jour restent proposées.",
+        "mine": "pour vous",
+        "everyone": "pour tout le monde"
+      }
+    },
+    "toolbar": {
+      "back": "Précédent",
+      "forward": "Suivant",
+      "search_placeholder": "Rechercher une app"
+    },
+    "installed": {
+      "recent": "Installées récemment",
+      "apps": "Applications",
+      "tools": "Outils",
+      "count_one": "{{count}} app",
+      "count_many": "{{count}} apps",
+      "count_other": "{{count}} apps",
+      "empty": {
+        "title": "Vous n’avez encore installé aucune app",
+        "action": "Découvrir des apps"
+      },
+      "recent_more": "Voir plus",
+      "recent_less": "Voir moins",
+      "system_link_one": "Voir le composant du système ({{count}})",
+      "system_link_many": "Voir les composants du système ({{count}})",
+      "system_link_other": "Voir les composants du système ({{count}})",
+      "update_system": "Mettre à jour le système"
+    },
+    "system": {
+      "group": {
+        "fonts": "Polices",
+        "drivers": "Pilotes",
+        "runtimes": "Environnements d’exécution",
+        "libraries_and_tools": "Bibliothèques et outils",
+        "other": "Autres composants"
+      },
+      "empty": "Aucun composant du système à afficher"
+    },
+    "search": {
+      "overline": "Recherche",
+      "title": "Résultats pour « {{query}} »",
+      "count_one": "{{count}} résultat",
+      "count_many": "{{count}} résultats",
+      "count_other": "{{count}} résultats",
+      "tools": "Outils",
+      "more": "Plus de résultats",
+      "none": {
+        "title": "Aucune app trouvée pour « {{query}} »",
+        "text": "Vérifiez l’orthographe ou essayez un autre mot.",
+        "browse": "Parcourir les catégories"
+      },
+      "advanced": {
+        "community": "Apps de l’AUR"
+      }
+    },
+    "card": {
+      "install": "Installer",
+      "open": "Ouvrir",
+      "update": "Mettre à jour",
+      "working": "En cours",
+      "community": "Communauté, non vérifiée par Hyprnux",
+      "community_about": "Proposée par la communauté. Hyprnux ne l’a pas vérifiée."
+    },
+    "pick": {
+      "label": "Choix de Hyprnux",
+      "filter": "Choix de Hyprnux",
+      "about": "Une recommandation de l’équipe Hyprnux, rien de plus"
+    },
+    "size": {
+      "bytes": "{{size}} o",
+      "kilo": "{{size}} Ko",
+      "mega": "{{size}} Mo",
+      "giga": "{{size}} Go",
+      "tera": "{{size}} To"
+    },
+    "list": {
+      "show_more": "Afficher plus",
+      "sort": {
+        "label": "Trier :",
+        "relevance": "Pertinence",
+        "name": "A–Z",
+        "updated": "Mise à jour récente"
+      },
+      "filters": {
+        "label": "Filtres",
+        "free": "Libre uniquement",
+        "free_basis": "D’après la licence déclarée",
+        "free_unknown_one": "{{count}} sans information",
+        "free_unknown_many": "{{count}} sans information",
+        "free_unknown_other": "{{count}} sans information",
+        "reset": "Réinitialiser",
+        "done": "Terminé"
+      },
+      "results_one": "{{count}} résultat",
+      "results_many": "{{count}} résultats",
+      "results_other": "{{count}} résultats",
+      "no_match": {
+        "title": "Aucune app ne correspond à ces filtres",
+        "without": "Sans « {{filter}} » : {{results}}",
+        "search_title": "Aucun résultat avec ces filtres",
+        "search_hint": "Retirer l’un de ces filtres peut suffire.",
+        "suggest": "Sans « {{filter}} »"
+      },
+      "search": {
+        "add_filter": "Ajouter un filtre"
+      },
+      "license": {
+        "custom": "Licence personnalisée",
+        "unspecified": "Licence non précisée"
+      },
+      "advanced": {
+        "tag": "Avancé",
+        "source": {
+          "title": "Source",
+          "pacman": "Dépôt Arch",
+          "pacman_repo": "Dépôt Arch ({{repo}})"
+        }
+      }
+    },
+    "discover": {
+      "featured": "À la une",
+      "picks": "Choix de Hyprnux",
+      "popular": "Populaires",
+      "new": "Nouveau chez Hyprnux",
+      "collection": "Notre sélection",
+      "categories": "Parcourir par catégorie",
+      "empty": {
+        "lists_missing": "Nos suggestions s’afficheront après une mise à jour du système.",
+        "update": "Mettre à jour",
+        "no_selection": "Nos suggestions ne sont pas disponibles pour l’instant."
+      },
+      "date": {
+        "format": "{{weekday}} {{day}} {{month}}",
+        "first": "1er",
+        "sunday": "dimanche",
+        "monday": "lundi",
+        "tuesday": "mardi",
+        "wednesday": "mercredi",
+        "thursday": "jeudi",
+        "friday": "vendredi",
+        "saturday": "samedi"
+      }
+    },
+    "category": {
+      "internet": "Internet",
+      "communication": "Communication",
+      "office": "Bureautique",
+      "graphics": "Photo et dessin",
+      "audio": "Musique et son",
+      "video": "Vidéo",
+      "games": "Jeux",
+      "learning": "Apprendre",
+      "development": "Développement",
+      "utilities": "Utilitaires",
+      "overline": "Catégorie",
+      "count_one": "{{count}} app",
+      "count_many": "{{count}} apps",
+      "count_other": "{{count}} apps",
+      "empty": "Aucune app dans cette catégorie pour l’instant"
+    },
+    "menu": {
+      "fullscreen": "Plein écran",
+      "pin": "Épingler",
+      "float": "Flottant",
+      "close": "Fermer"
+    },
+    "catalog": {
+      "advanced": {
+        "sorted": {
+          "editorial": "Classé par l’équipe Hyprnux",
+          "appstream_application": "Classé automatiquement : il se présente comme une app",
+          "addon": "Classé automatiquement : il ajoute une fonction à une autre app",
+          "console_application": "Classé automatiquement : un outil que l’on pilote par des commandes",
+          "terminal_desktop_file": "Classé automatiquement : il s’ouvre dans une fenêtre de texte",
+          "binaries_without_desktop_file": "Classé automatiquement : un outil sans icône pour l’ouvrir",
+          "other_appstream_type": "Classé automatiquement : un élément du système, pas une app",
+          "debug_package": "Classé automatiquement : sert seulement à chercher des bugs",
+          "launchable_desktop_file": "Classé automatiquement : il a une icône pour l’ouvrir",
+          "flatpak_app": "Classé automatiquement : c’est une app Flatpak",
+          "snap_with_desktop_file": "Classé automatiquement : c’est une app Snap avec une icône pour l’ouvrir",
+          "unmapped_community_package": "Classé automatiquement : une app de la communauté, classée à nouveau une fois installée",
+          "other_system_component": "Classé automatiquement : aucune fenêtre à ouvrir"
+        }
+      },
+      "details_missing": "Les détails des apps manquent",
+      "preparing": "Préparation de la Boutique…",
+      "unavailable": {
+        "title": "Les apps ne sont pas disponibles pour l’instant",
+        "text": "Aucune source d’apps n’est utilisable sur cet ordinateur."
+      },
+      "community": {
+        "loading": "Chargement du catalogue de la communauté…",
+        "failed": "Le catalogue de la communauté n’a pas pu être chargé.",
+        "offline": "Le catalogue de la communauté a besoin d’internet pour se charger.",
+        "retry": "Réessayer",
+        "advanced": {
+          "cause": "Cause : {{cause}}"
+        }
+      }
+    },
+    "plan": {
+      "with_system_updates_one": "{{name}} et {{count}} mise à jour du système",
+      "with_system_updates_many": "{{name}} et {{count}} mises à jour du système",
+      "with_system_updates_other": "{{name}} et {{count}} mises à jour du système",
+      "up_to_date_as_of": "À jour au {{date}}",
+      "refused": {
+        "providers": {
+          "basic": "Un choix est nécessaire, que la Boutique ne peut pas faire seule.",
+          "detail": "{{what}} peut être fourni par plusieurs paquets : {{options}}. pacman prendrait {{default}} ; la Boutique ne choisit jamais seule."
+        },
+        "conflict": {
+          "basic": "Cela ne peut pas cohabiter avec un élément déjà présent sur l’ordinateur.",
+          "detail": "{{a}} et {{b}} sont en conflit{{reason}}. pacman devrait retirer {{b}}, ce que la Boutique ne fait jamais seule.",
+          "remove_first": "Retirez d’abord {{b}}, puis réessayez.",
+          "see": "Voir {{b}}",
+          "system_part": "{{b}} fait partie du système : la Boutique ne le retire pas."
+        },
+        "unresolvable": {
+          "basic": "Un élément nécessaire n’est pas disponible pour l’instant.",
+          "detail": "pacman ne peut pas satisfaire : {{missing}}."
+        },
+        "needed": {
+          "basic": "D’autres logiciels en ont encore besoin : rien n’a été retiré.",
+          "detail": "pacman ne peut pas le retirer sans casser : {{breaks}}."
+        },
+        "corrupted": {
+          "basic": "Un fichier téléchargé est abîmé, la Boutique s’est donc arrêtée.",
+          "detail": "Le fichier {{file}} du cache était corrompu ({{reason}}). pacman l’a supprimé puis s’est arrêté."
+        },
+        "key_import": {
+          "basic": "Ce téléchargement demandait une nouvelle clé de sécurité : la Boutique a refusé.",
+          "detail": "pacman a demandé d’importer la clé PGP {{key}}{{uid}}. La Boutique a répondu non : la clé n’a pas été importée. La Boutique n’importe jamais une clé d’elle-même."
+        },
+        "ignored": {
+          "basic": "Cet ordinateur est réglé pour ne pas toucher à cette app.",
+          "detail": "{{packages}} figure dans IgnorePkg ou IgnoreGroup de pacman.conf : pacman poserait la question avant de l’installer."
+        },
+        "not_found": {
+          "basic": "Cette app n’est plus disponible.",
+          "detail": "pacman ne connaît pas {{target}} dans les listes actuelles."
+        },
+        "unknown_repo": {
+          "basic": "Cette app vient d’une source qui n’est pas configurée sur cet ordinateur.",
+          "detail": "pacman n’a aucun dépôt nommé {{repo}}."
+        },
+        "unknown_question": {
+          "basic": "La Boutique ne peut pas répondre seule à une question de l’ordinateur.",
+          "detail": "pacman a demandé : {{line}}"
+        },
+        "unreadable": {
+          "basic": "La réponse de l’ordinateur n’a pas pu être lue en toute sécurité.",
+          "detail": "La sortie de pacman a été rejetée : {{problem}}."
+        },
+        "failed": {
+          "basic": "Un problème est survenu pendant la préparation.",
+          "detail": "pacman s’est arrêté (code {{exit}}) : {{errors}}"
+        },
+        "nothing_installed": "Rien n’a été installé.",
+        "nothing_installed_kept": "Rien n’a été installé ; le téléchargement est gardé pour la prochaine fois.",
+        "advanced": {
+          "needed_by": "{{dependency}} (requis par {{package}})",
+          "breaks": "{{package}} a besoin de {{dependency}}, fourni par {{removing}}",
+          "problem": {
+            "too_many_bytes": "elle est trop volumineuse",
+            "too_many_lines": "elle a trop de lignes",
+            "long_line": "elle a une ligne beaucoup trop longue",
+            "control_bytes": "elle contient des caractères de contrôle",
+            "unrecognised": "elle n’est pas dans une forme que la Boutique connaît",
+            "bad_plan": "la ligne {{line}} n’est pas une entrée du plan"
+          },
+          "failed_signal": "pacman a été arrêté par un signal : {{errors}}",
+          "no_message": "aucun message",
+          "lists_refreshed": "Les listes de paquets ont été actualisées : faites d’abord « Mettre à jour le système »."
+        }
+      },
+      "replaces": "{{old}} sera remplacé par {{new}}.",
+      "removes": "Ces éléments seront retirés : {{names}}",
+      "advanced": {
+        "chosen": {
+          "provider": "pacman a choisi {{picked}} pour {{what}}, parmi {{options}}.",
+          "ignored": "pacman a installé {{package}} bien qu’il figure dans IgnorePkg ou IgnoreGroup.",
+          "replaced": "pacman a remplacé {{old}} par {{new}}.",
+          "key": "pacman a importé la clé PGP {{key}}{{uid}}.",
+          "unknown": "pacman a répondu à une question que la Boutique ne connaît pas : {{line}}"
+        },
+        "ignored_replaced": "{{ignored}} est ignoré dans vos réglages : {{provider}} le remplace."
+      },
+      "keyring": {
+        "consent": {
+          "basic": "Les clés qui vérifient vos logiciels doivent d’abord être mises à jour",
+          "button": "Mettre à jour les clés",
+          "hint": "Les clés d’Arch, vérifiées par le système.",
+          "detail": "pacman s’est arrêté sur une clé que le trousseau de ce système n’a pas. La Boutique installe la dernière version des clés d’Arch, vérifiée par le système, puis prépare de nouveau l’opération."
+        },
+        "repair": {
+          "detail": "Le trousseau est à jour, mais une clé qu’il devrait contenir manque. La Boutique recharge les clés de ce système depuis les paquets de clés installés, vérifiés par le système, puis prépare de nouveau l’opération."
+        },
+        "fallback": {
+          "basic": "Les clés de sécurité n’ont pas été actualisées. Rien n’a été modifié.",
+          "detail": "La mise à jour a besoin de la clé {{key}}{{uid}}, que le trousseau de ce système n’a pas encore. {{reason}}"
+        },
+        "changed": {
+          "basic": "Les clés de sécurité sont à jour, pas le reste. Réessayez.",
+          "detail": "pacman s’est arrêté sur une erreur après avoir installé archlinux-keyring, qui met à jour le trousseau du système. La liste des paquets installés montre maintenant le nouveau trousseau ; la mise à jour elle-même n’a pas été lancée."
+        },
+        "uncertain": {
+          "basic": "Les clés de sécurité sont peut-être à jour, pas le reste. Réessayez.",
+          "detail": "pacman s’est arrêté sur une erreur après la confirmation de l’installation du trousseau, et la liste des paquets installés n’a pas pu être lue ou ne montre ni l’ancien ni le nouvel archlinux-keyring."
+        },
+        "advanced": {
+          "reason": {
+            "already_tried": "Le trousseau a déjà été mis à jour pour cette mise à jour, et la clé manque toujours.",
+            "helper_db": "Les listes de paquets téléchargées pour cette mise à jour n’ont pas pu être lues.",
+            "local_db": "La liste des paquets installés n’a pas pu être lue.",
+            "not_in_repo": "Le dépôt {{repo}} ne contient pas {{package}}.",
+            "unreadable_entry": "L’entrée du trousseau dans les listes de paquets contient des éléments que la Boutique ne comprend pas.",
+            "bad_filename": "L’entrée du trousseau désigne un fichier de paquet inattendu.",
+            "no_signature": "L’entrée du trousseau n’a pas de signature.",
+            "bad_signature": "La signature du trousseau dans les listes de paquets est illisible.",
+            "no_checksum": "L’entrée du trousseau n’a pas de somme de contrôle.",
+            "bad_checksum": "La somme de contrôle du trousseau dans les listes de paquets est illisible.",
+            "not_installed": "{{package}} n’est pas installé, et la Boutique ne fait que le mettre à jour.",
+            "not_newer": "Le trousseau proposé ({{offered}}) n’est pas plus récent que celui installé ({{installed}}).",
+            "unmet_dependency": "Le nouveau trousseau a besoin de {{dependency}}, qui n’est pas installé.",
+            "conflict": "Le nouveau trousseau est en conflit avec le paquet installé {{other}}.",
+            "replaces": "Le nouveau trousseau remplacerait le paquet installé {{other}}.",
+            "file_missing": "Le fichier du trousseau téléchargé est introuvable.",
+            "file_not_regular": "Le fichier du trousseau téléchargé n’est pas un fichier ordinaire.",
+            "file_owner": "Le fichier du trousseau téléchargé a un propriétaire ou des droits inattendus.",
+            "file_too_large": "Le fichier du trousseau téléchargé est trop volumineux.",
+            "file_checksum": "Le fichier du trousseau téléchargé ne correspond pas à sa somme de contrôle.",
+            "file_pkginfo_unreadable": "La description contenue dans le fichier du trousseau téléchargé est illisible.",
+            "file_pkginfo_mismatch": "Le fichier du trousseau téléchargé n’est pas le paquet que décrivent les listes de paquets.",
+            "file_io": "Le fichier du trousseau téléchargé n’a pas pu être lu.",
+            "signature_not_written": "La signature du trousseau n’a pas pu être enregistrée à côté de lui."
+          }
+        }
+      }
+    },
+    "sources": {
+      "advanced": {
+        "repo_order": {
+          "program_missing": "pacman-conf n’est pas installé : l’ordre des dépôts est inconnu.",
+          "refused": "pacman-conf n’a pas été lancé ici : l’ordre des dépôts est inconnu.",
+          "timed_out": "pacman-conf n’a pas répondu à temps : l’ordre des dépôts est inconnu.",
+          "too_large": "pacman-conf a affiché plus que ce que la Boutique lit : l’ordre des dépôts est inconnu.",
+          "spawn": "pacman-conf n’a pas pu être lancé ({{why}}) : l’ordre des dépôts est inconnu.",
+          "io": "La sortie de pacman-conf n’a pas pu être lue ({{why}}) : l’ordre des dépôts est inconnu.",
+          "failed_exit": "pacman-conf s’est arrêté (code {{code}}) : {{message}} L’ordre des dépôts est inconnu.",
+          "failed_signal": "pacman-conf a été arrêté par le signal {{signal}} : {{message}} L’ordre des dépôts est inconnu.",
+          "unexpected": "pacman-conf a affiché quelque chose que la Boutique ne lit pas ({{why}}) : l’ordre des dépôts est inconnu.",
+          "warnings": "pacman-conf a aussi indiqué : {{text}}",
+          "dump": {
+            "not_utf8": "la configuration n’est pas du texte",
+            "no_final_newline": "la configuration ne se termine pas par un saut de ligne",
+            "no_options": "la configuration ne commence pas par sa section [options]",
+            "empty_line": "la ligne {{line}} est vide",
+            "control": "la ligne {{line}} contient un caractère de contrôle",
+            "bad_line": "la ligne {{line}} n’est ni une section ni un réglage",
+            "bad_name": "la ligne {{line}} n’est pas un nom de dépôt",
+            "duplicate": "la ligne {{line}} répète le dépôt {{repo}}",
+            "bad_usage": "la ligne {{line}} donne au dépôt {{repo}} un usage que la Boutique ne connaît pas",
+            "over_limit": "la configuration nomme plus de {{max}} dépôts"
+          },
+          "unpinned": {
+            "order": "{{why}} Cette installation désigne le paquet seul et pacman choisit le dépôt.",
+            "unread_before": "La liste de paquets {{repo}} n’a pas pu être lue : cette installation désigne le paquet seul et pacman choisit le dépôt.",
+            "partial_before": "Certaines entrées de la liste de paquets {{repo}} n’ont pas pu être lues : cette installation désigne le paquet seul et pacman choisit le dépôt.",
+            "stale": "Les listes de paquets sont peut-être périmées : cette installation désigne le paquet seul et pacman choisit le dépôt."
+          }
+        },
+        "lock": {
+          "waiting": "La liste des apps attend la fin d’une autre mise à jour. Elle se rafraîchit toute seule à ce moment-là.",
+          "left_over": "La liste des apps attend toujours la fin d’une autre mise à jour. Le fichier {{path}} est là depuis longtemps et peut être un reste d’une mise à jour interrompue."
+        },
+        "other": {
+          "title": "Autres sources",
+          "snap": "Snap : pas proposé ici. Il demande un réglage du système que la Boutique ne fait pas.",
+          "apt": "apt : pas disponible sur ce système.",
+          "appimage": "AppImage : bientôt."
+        }
+      },
+      "present": {
+        "title": "Sur cet ordinateur",
+        "detecting": "Recherche des sources…",
+        "none": "Aucune source trouvée pour l’instant."
+      },
+      "add": {
+        "title": "Ajouter une source",
+        "none": "Rien à ajouter pour l’instant."
+      },
+      "settings": {
+        "hint": "Pour choisir vos sources : Réglages › Sources",
+        "manage": "Gérer les sources",
+        "failed": "Réglages n’a pas pu s’ouvrir.",
+        "still_open": "Réglages est déjà ouvert."
+      }
+    },
+    "net": {
+      "offline": "Vous êtes hors ligne.",
+      "captive_portal": "Connectez-vous d’abord au réseau.",
+      "proxy_unsupported": "Vos réglages réseau utilisent un proxy que la Boutique ne gère pas.",
+      "unreachable": "Le serveur de téléchargement ne répond pas.",
+      "advanced": {
+        "refused": {
+          "seam": "Les accès au réseau sont désactivés dans cette version de la Boutique.",
+          "no_fixture": "Aucune réponse enregistrée pour cet appel {{kind}}.",
+          "consent": "Les images venant d’internet sont désactivées.",
+          "source_off": "L’AUR est désactivé."
+        },
+        "policy": {
+          "scheme": "L’adresse n’est pas une adresse https sécurisée, ce que la Boutique exige ici.",
+          "port": "L’adresse utilise un port que la Boutique n’utilise pas pour cela.",
+          "ip_literal": "L’adresse est un numéro et non un nom, ce que la Boutique ne télécharge pas ici.",
+          "host_not_allowed": "L’adresse mène à un site d’où la Boutique ne télécharge pas cela.",
+          "non_public_address": "Le nom mène à une adresse de cet ordinateur ou de son réseau local ({{class}}), d’où la Boutique ne télécharge pas ici.",
+          "too_many_redirects": "Le serveur a renvoyé la Boutique plus de {{max}} fois vers une autre adresse.",
+          "downgrade": "Le serveur a renvoyé la Boutique d’une adresse sécurisée vers une adresse non sécurisée.",
+          "bad_location": "Le serveur a renvoyé la Boutique vers une adresse illisible.",
+          "bad_url": "L’adresse n’est pas une adresse que la Boutique peut télécharger."
+        },
+        "offline": "NetworkManager indique que cet ordinateur n’a aucune connexion réseau.",
+        "captive_portal": "NetworkManager indique que ce réseau affiche d’abord une page de connexion.",
+        "proxy": {
+          "socks": "{{variable}} désigne un proxy SOCKS. La Boutique n’utilise que des proxys http:// et ne se connecte jamais directement à la place.",
+          "https": "{{variable}} désigne un proxy https://. La Boutique n’utilise que des proxys http:// et ne se connecte jamais directement à la place.",
+          "other": "{{variable}} désigne un proxy d’un type inconnu. La Boutique n’utilise que des proxys http:// et ne se connecte jamais directement à la place.",
+          "malformed": "{{variable}} n’est pas une adresse de proxy lisible. La Boutique ne se connecte jamais directement à la place."
+        },
+        "dns": "Le nom du serveur est introuvable.",
+        "connect": "Le serveur est injoignable.",
+        "tls": {
+          "unknown_issuer": "Le certificat TLS du serveur est signé par une autorité à laquelle cet ordinateur ne fait pas confiance (émetteur inconnu). Sur un réseau d’entreprise qui inspecte les connexions sécurisées, son certificat doit être installé sur cet ordinateur.",
+          "name_mismatch": "Le certificat TLS du serveur est établi pour un autre nom (nom différent).",
+          "expired": "Le certificat TLS du serveur a expiré ou n’est pas encore valide, ou l’horloge de cet ordinateur est fausse.",
+          "revoked": "Le certificat TLS du serveur a été révoqué.",
+          "other": "La connexion sécurisée au serveur a échoué."
+        },
+        "timed_out": {
+          "resolve": "La recherche du nom du serveur a pris trop de temps.",
+          "connect": "Le serveur n’a pas accepté la connexion à temps.",
+          "total": "Le téléchargement a duré plus longtemps que la Boutique ne l’autorise."
+        },
+        "stalled": "Le serveur a cessé d’envoyer des données.",
+        "too_large": "La réponse dépasse les {{bytes}} octets que la Boutique lit pour cela.",
+        "status": "Le serveur a répondu avec le statut HTTP {{code}}.",
+        "protocol": {
+          "unasked_not_modified": "Le serveur a répondu « non modifié » à une demande qui ne nommait aucune version.",
+          "content_encoding": "Le serveur a envoyé une réponse compressée que la Boutique n’a pas demandée.",
+          "headers_too_large": "Les en-têtes de la réponse du serveur dépassent ce que la Boutique lit.",
+          "truncated": "La réponse s’est arrêtée avant sa longueur annoncée.",
+          "proxy_refused": "Le proxy a refusé de connecter la Boutique au serveur.",
+          "malformed": "La réponse du serveur n’est pas lisible par la Boutique."
+        },
+        "hash_mismatch": "Le fichier reçu n’est pas celui attendu (son empreinte diffère).",
+        "cancelled": "Le téléchargement a été arrêté.",
+        "io": "La connexion a échoué ({{why}})."
+      }
+    },
+    "notify": {
+      "updates": {
+        "summary_one": "Une mise à jour est prête",
+        "summary_many": "{{count}} mises à jour sont prêtes",
+        "summary_other": "{{count}} mises à jour sont prêtes",
+        "body_one": "Ouvrez la Boutique pour l’installer.",
+        "body_many": "Ouvrez la Boutique pour les installer.",
+        "body_other": "Ouvrez la Boutique pour les installer.",
+        "open": "Ouvrir"
+      },
+      "auto": {
+        "updated_one": "Une appli a été mise à jour",
+        "updated_many": "{{count}} applis ont été mises à jour",
+        "updated_other": "{{count}} applis ont été mises à jour",
+        "failed_one": "Une appli n’a pas pu être mise à jour",
+        "failed_many": "{{count}} applis n’ont pas pu être mises à jour",
+        "failed_other": "{{count}} applis n’ont pas pu être mises à jour",
+        "waiting_one": "Une mise à jour d’appli vous attend dans la Boutique",
+        "waiting_many": "{{count}} mises à jour d’applis vous attendent dans la Boutique",
+        "waiting_other": "{{count}} mises à jour d’applis vous attendent dans la Boutique"
+      }
+    },
+    "link": {
+      "unknown_source": "Ce lien vient d’une source que la Boutique ne connaît pas.",
+      "unreadable": "Ce lien ne peut pas être ouvert.",
+      "advanced": {
+        "unreadable": "Le fichier .flatpakref n’a pas pu être ouvert ni lu.",
+        "link": "Le chemin du .flatpakref est un lien symbolique : il n’est pas suivi.",
+        "not_regular": "Le chemin du .flatpakref n’est pas un fichier ordinaire (un tube, un périphérique ou un dossier) : il n’a pas été lu.",
+        "too_large": "Le fichier .flatpakref dépasse {{max}} Kio : il n’a pas été lu.",
+        "not_text": "Le fichier .flatpakref n’est pas du texte UTF-8.",
+        "malformed": "Le fichier .flatpakref n’est pas un fichier de clés, ou donne deux fois une clé ou son groupe [Flatpak Ref].",
+        "name": "Le fichier .flatpakref n’a pas d’identifiant d’app valide dans Name.",
+        "other_source": "L’adresse Url du fichier .flatpakref n’est pas celle de Flathub ({{flathub}}) : seule la page d’une app de Flathub s’ouvre ainsi. Aucun dépôt distant n’est ajouté et rien n’est installé."
+      }
+    },
+    "action": {
+      "waiting_for_lock": "En attente de la fin d’une autre installation…",
+      "retry": "Réessayer",
+      "failure": {
+        "launch": "La Boutique n’a pas pu démarrer son assistant. Rien n’a été modifié.",
+        "auth_failed": "L’authentification n’a pas abouti.",
+        "not_admin": "Votre compte ne semble pas pouvoir installer de logiciels.",
+        "version_mismatch": "La Boutique a été mise à jour. Fermez-la, rouvrez-la, puis réessayez.",
+        "protocol": "La Boutique et son assistant ne se comprennent pas. Rien n’a changé.",
+        "request": "Cette demande a été refusée. Rien n’a été modifié.",
+        "policy": "Votre administrateur ne permet pas cette action.",
+        "locks_unusable": "Les réglages de l’administrateur sont illisibles : rien n’a été modifié.",
+        "protected": "Cela toucherait un élément essentiel du système. Rien n’a été modifié.",
+        "busy": "Une autre installation est en cours. Réessayez ensuite.",
+        "question": "Choix requis : la Boutique ne décide pas seule. Rien n’a été modifié.",
+        "unreadable_output": "Réponse du système illisible : la Boutique s’est arrêtée. Rien n’a été modifié.",
+        "key_needed": "Une clé de sécurité manque pour vérifier ce logiciel. Rien n’a changé.",
+        "keyring_needed": "Les clés de sécurité n’ont pas été actualisées. Rien n’a été modifié.",
+        "keyring_updated": "Les clés de sécurité sont à jour, mais l’opération s’est arrêtée.",
+        "keyring_uncertain": "Les clés de sécurité sont peut-être à jour. L’opération s’est arrêtée.",
+        "keyring_files": "Les fichiers de clés du système ont été modifiés. Rien n’a changé.",
+        "stopped": "L’opération s’est arrêtée. Rien n’a été modifié.",
+        "unsafe_install": "L’assistant de la Boutique est mal installé. Rien n’a été modifié.",
+        "unsigned_source": "Source non vérifiée : la Boutique ne s’en sert pas. Rien n’a changé.",
+        "not_installed": "L’assistant d’installation n’est pas installé. Rien n’a été modifié.",
+        "aur_not_installed": "L’installation des apps de la communauté est indisponible. Rien n’a été modifié.",
+        "failed": "L’opération a échoué. Rien n’a été modifié.",
+        "build_stopped": {
+          "mismatch": "Construction arrêtée : l’app ne correspond plus à votre lecture. Rien n’a changé.",
+          "unsafe": "Construction arrêtée : impossible de la construire sans risque. Rien n’a changé.",
+          "machine": "Construction arrêtée : ordinateur occupé, ou place ou mémoire insuffisante. Rien n’a changé.",
+          "system_outdated": "Construction arrêtée : mettez d’abord le système à jour. Rien n’a changé.",
+          "network": "Construction arrêtée : accès à internet impossible à sécuriser. Rien n’a changé.",
+          "sandbox": "Construction arrêtée : vérification de sécurité impossible à isoler. Rien n’a changé.",
+          "other": "Une vérification a arrêté la construction avant l’installation. Rien n’a changé."
+        },
+        "build_failed": "La construction a échoué. Rien n’a été installé ni modifié.",
+        "incomplete": "L’opération ne s’est pas terminée ; une partie a été faite.",
+        "unsettled": "Le résultat est inconnu. Vérifiez l’état du système avant de réessayer."
+      },
+      "verb": {
+        "install": "Installer",
+        "remove": "Retirer",
+        "cancel": "Annuler",
+        "update": "Mettre à jour"
+      },
+      "queued": "En attente de son tour…",
+      "password": "En attente de l’autorisation…",
+      "cancelling": "Annulation…",
+      "phase": {
+        "preparing": "Préparation…",
+        "downloading": "Téléchargement…",
+        "applying_install": "Installation…",
+        "applying_remove": "Retrait…",
+        "applying_update": "Mise à jour…",
+        "finishing": "Finalisation…"
+      },
+      "critical": "Finalisation… N’éteignez pas l’ordinateur.",
+      "cancel_too_late": "Trop tard pour annuler : finalisation en cours",
+      "cancel_pending": "Annulation à la fin de cette étape",
+      "plan_changed": "Ce plan a changé depuis que vous l’avez vu",
+      "see_new_plan": "Voir le nouveau plan",
+      "flatpak": {
+        "changed_since_review": "L’app a changé depuis votre relecture. Relisez-la.",
+        "installed_asks_more": "Installée, mais plus récente que la version relue. Elle demande en plus :",
+        "installed_unread": "Installée. La version installée n’a pas pu être lue.",
+        "remove": "Retirer",
+        "installed_mismatch": "Installée pour tous, mais pas la version relue. Retirez-la si inattendue.",
+        "everyone_refused": "Apps pour tous : non autorisé pour ce compte. Rien n’a changé.",
+        "advanced": {
+          "installed_newer": "Installée dans une version plus récente que celle que vous avez relue. Elle ne demande rien de plus.",
+          "commits": "Version relue : {{reviewed}}. Version installée : {{installed}}."
+        }
+      },
+      "end": {
+        "installed": "Installé",
+        "removed": "Retiré",
+        "updated": "Mis à jour",
+        "problems": "Terminé avec des problèmes",
+        "partial": "Terminé en partie",
+        "cancelled_nothing": "Annulé, rien n’a changé",
+        "cancelled_partial": "Annulé, une partie a été faite",
+        "cancelled_unknown": "Annulé, état à vérifier",
+        "password_dismissed": "Mot de passe non saisi, rien n’a changé",
+        "not_recorded": "L’historique n’a pas pu être enregistré",
+        "detail": {
+          "hooks_one": "{{count}} hook a échoué : {{numbers}}",
+          "hooks_many": "{{count}} hooks ont échoué : {{numbers}}",
+          "hooks_other": "{{count}} hooks ont échoué : {{numbers}}",
+          "pacnew_one": "{{count}} fichier de configuration mis de côté en .pacnew : {{paths}}",
+          "pacnew_many": "{{count}} fichiers de configuration mis de côté en .pacnew : {{paths}}",
+          "pacnew_other": "{{count}} fichiers de configuration mis de côté en .pacnew : {{paths}}",
+          "keyring": "La Boutique met à jour les clés elle-même : elle installe la dernière version des clés d’Arch, vérifiée par le système.",
+          "locks_unusable": "L’assistant essaie {{files}} dans cet ordre et lit le premier qui existe. Ce fichier est inutilisable (illisible, pas à root, modifiable par d’autres ou invalide), et aucun autre n’est lu à sa place.",
+          "unsigned_source": "Un dépôt tiers de ce plan n’exige pas de paquets signés (SigLevel Required TrustedOnly). La dernière ligne le nomme.",
+          "unreadable_output": "La sortie de pacman n’a pas pu être lue sans risque (une ligne trop longue, un caractère de contrôle, ou pas les lignes attendues) : la Boutique l’a refusée plutôt que de deviner ce qu’elle disait. Les lignes ci-dessus sont ce que pacman a affiché.",
+          "aur_not_installed": "L’installation d’une app de la communauté a besoin de /usr/lib/hyprnux-store/hyprnux-store-helper-install-aur, qui manque. Rien n’a été lancé, et la Boutique ne l’installe jamais d’elle-même."
+        }
+      },
+      "detail": {
+        "step": "Étape {{step}} sur {{total}}"
+      }
+    },
+    "review": {
+      "title": "Avant de continuer",
+      "preparing": "Calcul de ce qui va changer…",
+      "install_summary_one": "{{count}} élément sera installé",
+      "install_summary_many": "{{count}} éléments seront installés",
+      "install_summary_other": "{{count}} éléments seront installés",
+      "install_summary_size_one": "{{count}} élément sera installé · {{size}}",
+      "install_summary_size_many": "{{count}} éléments seront installés · {{size}}",
+      "install_summary_size_other": "{{count}} éléments seront installés · {{size}}",
+      "nothing": "Il n’y a rien à installer.",
+      "password": "Votre mot de passe peut vous être demandé.",
+      "restart": "Un redémarrage sera nécessaire pour terminer.",
+      "see_details": "Voir les détails",
+      "nothing_changed": "Rien n’a été modifié.",
+      "failed": "La Boutique n’a pas pu déterminer ce qu’il faut pour le moment.",
+      "blocked": {
+        "basic": "L’installation n’est pas disponible dans cette version.",
+        "detail": "Aucun moyen de demander les droits d’administrateur dans cette version",
+        "no_helper": {
+          "basic": "L’assistant d’installation n’est pas installé.",
+          "detail": "Le paquet hyprnux-store-helper n’est pas installé"
+        }
+      },
+      "advanced": {
+        "changes": "Modifications",
+        "source": "Source",
+        "state": "Empreinte de l’état",
+        "command": "Commande exacte",
+        "runs_as_root": "Exécutée en administrateur",
+        "runs_as_user": "Exécutée par vous",
+        "warning": {
+          "new_permissions": "{{name}} demande plus d’accès qu’avant",
+          "protected": "{{name}} est un élément essentiel du système"
+        },
+        "cause": "Cause",
+        "helper": "Assistant administrateur",
+        "helper_request": "Demande",
+        "disk": "Espace disque"
+      },
+      "remove": {
+        "title": "Retirer {{name}}",
+        "summary_one": "{{count}} élément sera retiré",
+        "summary_many": "{{count}} éléments seront retirés",
+        "summary_other": "{{count}} éléments seront retirés",
+        "summary_size_one": "{{count}} élément sera retiré · {{size}} libérés",
+        "summary_size_many": "{{count}} éléments seront retirés · {{size}} libérés",
+        "summary_size_other": "{{count}} éléments seront retirés · {{size}} libérés",
+        "nothing": "Il n’y a rien à retirer.",
+        "blocked": "Retirer une app n’est pas possible dans cette version.",
+        "protected": "Cette app est nécessaire à l’ordinateur : elle ne peut pas être retirée.",
+        "advanced": {
+          "protected_direct": "{{name}} est protégé : la Boutique ne le retire jamais",
+          "protected_dependency": "pacman retirerait aussi {{name}}, qui est protégé : la Boutique ne le retire jamais"
+        }
+      },
+      "update": {
+        "title": "Mettre à jour le système",
+        "summary_one": "{{count}} mise à jour",
+        "summary_many": "{{count}} mises à jour",
+        "summary_other": "{{count}} mises à jour",
+        "summary_size_one": "{{count}} mise à jour · {{size}} à télécharger",
+        "summary_size_many": "{{count}} mises à jour · {{size}} à télécharger",
+        "summary_size_other": "{{count}} mises à jour · {{size}} à télécharger",
+        "nothing": "Votre ordinateur est à jour.",
+        "blocked": "La mise à jour du système n’est pas disponible dans cette version.",
+        "protected": "Cette mise à jour modifierait un élément nécessaire à l’ordinateur : impossible ici.",
+        "partial": "Pour mettre à jour cette app, il faut tout mettre à jour.",
+        "all": "Tout mettre à jour",
+        "advanced": {
+          "protected_elsewhere": "pacman prendrait {{name}}, qui est protégé, dans un dépôt qui n’est pas le sien : la Boutique ne le fait jamais",
+          "protected_removed": "pacman remplacerait ou retirerait {{name}}, qui est protégé : la Boutique ne le retire jamais",
+          "partial": "pacman ne met jamais à jour une partie seulement du système : une mise à jour partielle n’est pas prise en charge."
+        }
+      },
+      "flatpak": {
+        "heading": "Ce que cette app peut atteindre",
+        "only_me": "Seulement pour moi",
+        "admin_only": "Seul un compte administrateur peut installer pour tout le monde.",
+        "for_everyone": "Pour tous les comptes de cet ordinateur",
+        "adds_flathub": "Flathub sera aussi ajouté pour tous les comptes de cet ordinateur.",
+        "fell_back": {
+          "basic": "Pour vous seulement : la source pour tout le monde est inutilisable.",
+          "basic_not_flathub": "Pour vous seulement : cette app ne vient pas de Flathub.",
+          "detail": {
+            "elsewhere": "La source « flathub » de tout l’ordinateur pointe vers une autre adresse que celle de Flathub. La boutique ne s’en sert pas et ne la répare pas.",
+            "unsigned": "La source « flathub » de tout l’ordinateur ne vérifie pas les signatures. La boutique ne s’en sert pas et ne la répare pas.",
+            "disabled": "La source « flathub » de tout l’ordinateur est désactivée. La boutique ne s’en sert pas et ne la réactive pas.",
+            "not_flathub": "Cette app ne vient pas de Flathub, et seules les apps de Flathub s’installent pour tout le monde."
+          }
+        },
+        "none": "Rien en dehors de sa propre fenêtre",
+        "network": "Internet",
+        "files_home": "Tout votre dossier personnel",
+        "files_all": "Tous les fichiers de cet ordinateur",
+        "files_some_one": "{{count}} autre endroit de vos fichiers",
+        "files_some_many": "{{count}} autres endroits de vos fichiers",
+        "files_some_other": "{{count}} autres endroits de vos fichiers",
+        "devices_all": "Tous les appareils branchés à cet ordinateur",
+        "devices_some": "Certains appareils branchés à cet ordinateur",
+        "sound": "Le son",
+        "screen": "Tout l’écran",
+        "programs": "D’autres programmes de cet ordinateur",
+        "escapes": "Elle peut agir sur cet ordinateur en dehors de son propre espace",
+        "devel": "Elle demande de relâcher son propre espace pour des outils de développement",
+        "secrets": "Elle peut utiliser vos clés enregistrées et cartes à puce (SSH, GPG)",
+        "startup": "Elle peut modifier des fichiers lancés avec votre session ou vos programmes",
+        "printing": "L’impression",
+        "hardware": "Les connexions Bluetooth ou bus CAN",
+        "added": "Cette mise à jour demande plus qu’avant. Lisez d’abord la liste.",
+        "unreviewed": "Hyprnux ne relit pas ces autorisations.",
+        "more": "Elle demande plus que ce qui peut être listé ici.",
+        "unlisted": "Elle demande aussi des accès que la Boutique ne détaille pas.",
+        "advanced": {
+          "heading": "Valeurs brutes",
+          "label_network": "Réseau",
+          "label_filesystems": "Systèmes de fichiers",
+          "label_devices": "Appareils",
+          "label_sockets": "Sockets",
+          "label_session_bus": "Noms du bus de session",
+          "label_system_bus": "Noms du bus système",
+          "label_features": "Fonctions",
+          "label_persistent": "Dossiers conservés",
+          "yes": "oui",
+          "no": "non",
+          "none": "aucun"
+        }
+      },
+      "flatpak_updates": {
+        "preparing": "Préparation des apps Flatpak…",
+        "apps": "Apps Flatpak : {{names}}",
+        "left_one": "Nouvelles autorisations pour {{count}} app Flatpak : mettez-la à jour depuis sa page.",
+        "left_many": "Nouvelles autorisations pour {{count}} apps Flatpak : mettez-les à jour depuis leur page.",
+        "left_other": "Nouvelles autorisations pour {{count}} apps Flatpak : mettez-les à jour depuis leur page.",
+        "failed": "Apps Flatpak non préparées : le reste se met à jour sans elles."
+      }
+    },
+    "aur": {
+      "missing": {
+        "basic": "L’installation des apps de la communauté est indisponible.",
+        "detail": "L’installation d’une app de la communauté a besoin de /usr/lib/hyprnux-store/hyprnux-store-helper-install-aur, qui manque. La Boutique ne l’installe jamais d’elle-même."
+      },
+      "review": {
+        "title": "Vérifier avant de construire",
+        "summary": "De l’AUR : écrit par des bénévoles, non vérifié par Hyprnux, construit ici.",
+        "password": "Mot de passe parfois redemandé ; puis d’autres apps peuvent s’installer sans le redemander quelques minutes.",
+        "meta": {
+          "maintainer": "Entretenu par {{name}}",
+          "orphan": "Plus personne ne s’en occupe",
+          "votes_one": "{{count}} vote",
+          "votes_many": "{{count}} votes",
+          "votes_other": "{{count}} votes",
+          "updated": "Mis à jour en {{date}}"
+        },
+        "out_of_date": "Signalé comme périmé : une version plus récente existe peut-être.",
+        "files": {
+          "heading": "Fichiers à lire",
+          "total_one": "{{count}} fichier à lire · {{size}}",
+          "total_many": "{{count}} fichiers à lire · {{size}}",
+          "total_other": "{{count}} fichiers à lire · {{size}}",
+          "read": "Lire",
+          "close": "Fermer",
+          "read_mark": "Lu",
+          "kind": {
+            "pkgbuild": "La recette",
+            "install": "Script d’installation : s’exécute en administrateur",
+            "patch": "Une modification du logiciel",
+            "other": "Un autre fichier"
+          },
+          "binary": "Ce n’est pas du texte : {{size}}, empreinte {{sha256}}"
+        },
+        "deps": {
+          "heading": "Il a aussi besoin des logiciels de l’AUR ci-dessous"
+        },
+        "trust": {
+          "root": "J’ai lu la recette et je lui fais confiance",
+          "dep": "J’ai lu la recette de {{name}} et je lui fais confiance"
+        },
+        "network": {
+          "label": "Autoriser l’accès à Internet pendant la construction de {{name}}",
+          "warning": {
+            "detail": "ce paquet se construit avec accès réseau ; son script peut récupérer du code non relu, le contenu du paquet n’est donc pas borné par les sources affichées"
+          },
+          "emphasized": {
+            "detail": "le contenu n’est pas borné par les sources affichées"
+          },
+          "fetchers": {
+            "detail": "ces builds tirent des dépendances non relues, le contenu n’est pas borné par les sources affichées"
+          }
+        },
+        "other_arch": {
+          "label": "Essayer quand même",
+          "reason": "Pas prévue pour cet ordinateur : construction et fonctionnement non garantis."
+        },
+        "confirm": "Construire et installer",
+        "blocked": {
+          "unread_one": "Il reste {{count}} fichier à lire",
+          "unread_many": "Il reste {{count}} fichiers à lire",
+          "unread_other": "Il reste {{count}} fichiers à lire",
+          "not_trusted": "Cochez la case une fois la recette lue",
+          "not_trusted_dep": "Cochez aussi la case de {{name}}",
+          "refused": "{{name}} ne peut pas être construit : {{reason}}",
+          "other_arch": "{{name}} n’est pas prévu pour cet ordinateur : cochez « Essayer quand même »",
+          "not_for_this_computer": "{{name}} n’est pas prévu pour cet ordinateur : impossible de le construire ici",
+          "started": "La construction est lancée"
+        },
+        "refusal": {
+          "unpinned": "ce qu’il télécharge n’est pas fixé à l’avance",
+          "weak_sum": "la vérification de ce qu’il télécharge est trop faible",
+          "insecure": "son téléchargement n’est pas protégé (pas de https)",
+          "signed": "il demande une signature que la Boutique ne sait pas contrôler",
+          "unusable": "un de ses téléchargements est inutilisable tel qu’il est écrit",
+          "too_many_sources": "il télécharge plus qu’une construction ne le permet",
+          "install_not_text": "son script d’installation n’est pas du texte : personne ne peut le lire"
+        },
+        "advanced": {
+          "sources": "Sources de {{name}}",
+          "source": {
+            "kind": {
+              "archive": "archive",
+              "file": "fichier",
+              "git": "git",
+              "other": "autre"
+            },
+            "allowed": "autorisée",
+            "pinned": "fixée au téléchargement, depuis {{ref}}",
+            "pinned_download": "fixée au téléchargement",
+            "refused": "refusée : {{reason}}",
+            "no_sum": "aucune somme"
+          },
+          "tree": "Logiciels de l’AUR à construire",
+          "network": {
+            "allowed": "réseau autorisé",
+            "denied": "sans réseau"
+          },
+          "fetchers": "outils qui téléchargent : {{names}}",
+          "action": "Action exacte"
+        }
+      },
+      "flow": {
+        "preparing": "Récupération de la recette et de ce dont elle a besoin…",
+        "failed": {
+          "not_found": "L’AUR ne propose plus ce logiciel.",
+          "server": "L’AUR n’a pas répondu comme prévu. Réessayez plus tard.",
+          "off": "Les logiciels de l’AUR sont désactivés dans les réglages.",
+          "dev_build": "Cette version de la Boutique ne peut pas télécharger depuis l’AUR.",
+          "too_large": "Cette recette est trop volumineuse pour que la Boutique la lise.",
+          "unsafe_download": "Le téléchargement de la recette n’était pas sûr : la Boutique l’a arrêté.",
+          "cache": "La Boutique n’a pas pu garder la recette sur cet ordinateur.",
+          "stopped": "Arrêté avant la lecture de la recette.",
+          "unsafe": "La recette contient des fichiers que la Boutique refuse d’ouvrir.",
+          "unreadable": "La Boutique n’a pas pu lire cette recette.",
+          "wrong": "L’AUR a envoyé la recette d’un autre logiciel.",
+          "too_big": "Ce logiciel a besoin de trop d’autres recettes de l’AUR.",
+          "no_folder": "La Boutique n’a trouvé aucun dossier à vous où garder la recette.",
+          "system": "La Boutique n’a pas pu lire la liste des logiciels du système.",
+          "no_manager": "Les applications système sont indisponibles ici : rien ne s’installe depuis l’AUR.",
+          "no_index": "La liste de l’AUR n’est pas encore chargée. Réessayez dans un instant.",
+          "no_network": "Cette version de la Boutique n’a pas accès à Internet.",
+          "internal": "La Boutique s’est arrêtée de façon inattendue. Réessayez.",
+          "not_eligible": "Laissée de côté : {{why}}. Si vous êtes sûr, passez par sa ligne.",
+          "sync_repo": "Cette recette remplacerait une partie du système : construction refusée.",
+          "detail": "Cause exacte : {{error}}"
+        },
+        "changed": {
+          "basic": "La recette a changé depuis votre lecture. Relisez-la avant de construire.",
+          "detail": "{{file}} de {{name}} a changé après votre lecture."
+        },
+        "elsewhere": "Installée hors de la Boutique, l’auteur a pu changer : lisez chaque fichier.",
+        "recreated": "Recette recréée après votre installation : peut-être une autre app, un autre auteur.",
+        "refused": "La construction n’a pas pu démarrer.",
+        "phase": {
+          "preparing": "Préparation de la construction…",
+          "fetching": "Téléchargement des sources…",
+          "evaluating": "Lecture de la recette…",
+          "building": "Construction…",
+          "syncing": "Mise à jour de la liste des logiciels disponibles…",
+          "checking": "Vérification avant l’installation…",
+          "confirm": "En attente de votre réponse",
+          "local_deps": "Installation de ce dont la construction a besoin…",
+          "local_building": "Construction… ({{node}} sur {{of}})"
+        },
+        "advanced": {
+          "node": "Étape de {{name}}",
+          "network": "Accès à Internet autorisé pendant la construction"
+        },
+        "other_variants": "Autres versions de cette app",
+        "warning": {
+          "basic": "App de la communauté, non vérifiée par Hyprnux : à vos risques, elle contrôle tout l’ordinateur.",
+          "next": "La Boutique va télécharger sa recette pour que vous la lisiez.",
+          "continue": "Continuer"
+        },
+        "not_for_this_computer": "Cette app n’est pas prévue pour cet ordinateur : impossible de la construire.",
+        "other_arch": {
+          "detail": "La construction demandait d’ignorer l’architecture de la recette (ignore_arch) ; la construction de la Boutique ne l’ignore jamais."
+        }
+      },
+      "confirm": {
+        "build": {
+          "title": "Construire {{name}} ?",
+          "subtitle": "Logiciel de l’AUR",
+          "headline": "Voici ce que la Boutique va construire pour {{name}}.",
+          "network_on": "Avec accès à Internet, comme vous l’avez autorisé",
+          "network_off": "Sans accès à Internet",
+          "prebuilt": "Binaire de l’auteur, pas construit sur votre ordinateur, source non relue",
+          "ignore_arch": "Pas prévue pour cet ordinateur : construction à vos risques.",
+          "password": "Votre mot de passe vous sera demandé pour construire.",
+          "pinned_heading": "Téléchargements sans contrôle fourni par leur auteur",
+          "pinned_warning": "La Boutique épingle les octets reçus, sans pouvoir prouver qu’ils sont intacts.",
+          "pinned_weak": "Le contrôle faible fourni par l’auteur correspond aussi.",
+          "pinned_sha256": "SHA-256",
+          "pinned_no_check": "Aucun contrôle d’intégrité de l’auteur",
+          "confirm": "Construire",
+          "binary_unchecked": "Téléchargement non contrôlé : choisissez une autre version, ou ce binaire sur sa page."
+        },
+        "node": "{{name}} {{version}}",
+        "advanced": {
+          "packages": "Paquets",
+          "source": "{{url}} · {{sum}} · {{size}}",
+          "source_pinned": "{{url}} · épinglé par la Boutique {{sum}} · {{size}}",
+          "git": "{{url}} à {{ref}} · bundle {{size}}",
+          "commit": "Commit",
+          "tree": "Arbre",
+          "network": "Réseau",
+          "network_on": "autorisé",
+          "network_off": "refusé",
+          "fetchers": "Outils de téléchargement",
+          "after": "Construit après",
+          "repo_deps": "Dépendances des dépôts dans le conteneur de construction de {{name}}",
+          "build": "Construction",
+          "fetched": "Déjà téléchargé",
+          "download": "À télécharger",
+          "base_tree": "Base de construction",
+          "base_tree_current": "utilisée telle quelle",
+          "base_tree_updated": "mise à jour",
+          "base_tree_created": "créée",
+          "resolvers": "Résolveurs DNS",
+          "resolvers_none": "aucun (pas de réseau)",
+          "transaction": "Transaction",
+          "summary": "{{entries}} entrées, {{outside}} hors de /usr, {{setid}} setuid/setgid, {{units}} unités systemd, {{hooks}} hooks pacman",
+          "install_script": "Script d’installation (sha256)",
+          "sha256": "SHA-256",
+          "taken": "Retirés ou remplacés",
+          "local_recipe": "Recette AUR de {{maintainer}}, relue ni par Arch ni par Hyprnux. Construite par makepkg sous votre compte, installée par `pacman -U` en administrateur ; ses scripts s’exécutent en root. Empreinte : {{sha256}}.",
+          "local_recipe_orphan": "Recette AUR sans mainteneur, relue ni par Arch ni par Hyprnux. Construite par makepkg sous votre compte, installée par `pacman -U` en administrateur ; ses scripts s’exécutent en root. Empreinte : {{sha256}}.",
+          "local_unchecked": "Une source que la recette marque comme non vérifiée (SKIP) n’est pas contrôlée, comme avec yay et paru.",
+          "local_stays": "Les logiciels des sources officielles installés pour cette construction restent installés si vous annulez ensuite."
+        },
+        "install": {
+          "title": "Installer {{name}} ?",
+          "subtitle": "Construit sur votre ordinateur",
+          "headline": "{{name}} est construit. Voici ce qui sera installé.",
+          "built": "{{version}} · construit ici · {{size}}",
+          "needed": "{{version}} · nécessaire pour le faire fonctionner",
+          "removals_one": "{{count}} autre élément sera retiré ou remplacé",
+          "removals_many": "{{count}} autres éléments seront retirés ou remplacés",
+          "removals_other": "{{count}} autres éléments seront retirés ou remplacés",
+          "script": "Un script d’installation s’exécutera en administrateur",
+          "setid": "Certains de ses programmes s’exécutent avec les droits d’administrateur",
+          "units": "Il ajoute des services qui peuvent démarrer seuls",
+          "hooks": "Le système lancera ses actions à chaque installation ou mise à jour"
+        },
+        "local": {
+          "warning": "App de la communauté, non vérifiée par Hyprnux : à vos risques, elle contrôle tout l’ordinateur.",
+          "root_scripts": "Elle lance aussi un programme d’installation avec tous les droits.",
+          "fingerprint": "Empreinte",
+          "needed": "{{name}} a d’abord besoin de cette application."
+        },
+        "deps": {
+          "title": "Installer ce dont {{name}} a besoin ?",
+          "subtitle": "Avant la construction",
+          "headline": "Pour construire {{name}}, la Boutique installe d’abord ces éléments du système.",
+          "needed": "nécessaire à la construction",
+          "updates_one": "{{count}} mise à jour du système vient avec",
+          "updates_many": "{{count}} mises à jour du système viennent avec",
+          "updates_other": "{{count}} mises à jour du système viennent avec",
+          "password": "Votre mot de passe vous sera demandé pour les installer."
+        },
+        "remove": {
+          "subtitle": "Avant l’installation",
+          "headline": "La version de la communauté est prête. {{name}} sera retiré puis remplacé.",
+          "target": "l’app",
+          "with": "part avec elle",
+          "kept": "Vos fichiers et réglages sont gardés.",
+          "then": "L’installation suit aussitôt, sans autre question. Si elle échoue, l’app reste retirée.",
+          "password": "Votre mot de passe sera demandé pour le retrait, puis pour l’installation.",
+          "confirm": "Retirer et remplacer"
+        }
+      }
+    },
+    "close": {
+      "stopping": "Arrêt en cours… la fenêtre se fermera ensuite",
+      "question": {
+        "title": "Fermer la Boutique ?",
+        "commit": {
+          "install": "L’installation continue, mais vous ne verrez pas son résultat.",
+          "update": "La mise à jour continue, mais vous ne verrez pas son résultat.",
+          "remove": "Le retrait continue, mais vous ne verrez pas son résultat.",
+          "other": "L’opération continue, mais vous ne verrez pas son résultat."
+        },
+        "keyring": "Les clés de sécurité s’installent, puis la mise à jour s’arrête."
+      },
+      "stay": "Rester ouvert",
+      "now": "Fermer"
+    },
+    "activity": {
+      "title": "Activité",
+      "group": {
+        "running": "En cours",
+        "waiting": "En attente",
+        "finished": "Terminé"
+      },
+      "empty": {
+        "title": "Rien en cours",
+        "action": "Voir les mises à jour"
+      },
+      "system": "L’ordinateur",
+      "settings": "Installé par Réglages",
+      "app_unknown": "Une app",
+      "work": {
+        "install": "Installation",
+        "remove": "Retrait",
+        "update": "Mise à jour"
+      },
+      "indicator": {
+        "failed_one": "{{count}} échec",
+        "failed_many": "{{count}} échecs",
+        "failed_other": "{{count}} échecs",
+        "attention_one": "{{count}} à vérifier",
+        "attention_many": "{{count}} à vérifier",
+        "attention_other": "{{count}} à vérifier",
+        "running_one": "{{count}} en cours",
+        "running_many": "{{count}} en cours",
+        "running_other": "{{count}} en cours",
+        "queued_one": "{{count}} en attente",
+        "queued_many": "{{count}} en attente",
+        "queued_other": "{{count}} en attente",
+        "done_one": "{{count}} terminé",
+        "done_many": "{{count}} terminés",
+        "done_other": "{{count}} terminés"
+      },
+      "background": "Continuer en arrière-plan",
+      "see": "Voir l’activité",
+      "advanced": {
+        "show": "Voir les commandes et la sortie",
+        "hide": "Masquer les commandes et la sortie",
+        "jump": "Aller à la fin",
+        "copy": "Tout copier"
+      }
+    },
+    "variant": {
+      "label": "Version à installer",
+      "kind": {
+        "binary": "Binaire de l’auteur",
+        "build": "Construire sur l’ordinateur",
+        "nightly": "Version de développement"
+      },
+      "binary_note": "Fourni par l’auteur : pas construit sur votre ordinateur, source pas relue.",
+      "ask": {
+        "title": "Quelle version installer ?",
+        "body": "La version que vous préférez n’existe pas pour cette app.",
+        "cancel": "Annuler"
+      },
+      "advanced": {
+        "package": "Paquet : {{name}}"
+      }
+    },
+    "recipe": {
+      "refused": {
+        "not_https": {
+          "basic": "Cette app télécharge une partie d’elle-même sans connexion sécurisée : construction refusée.",
+          "detail": "{{source}} utilise {{scheme}}://. Seuls les téléchargements https:// sont acceptés."
+        },
+        "unsupported_vcs": {
+          "basic": "Cette app récupère son code avec un outil non géré : construction refusée.",
+          "detail": "{{source}} se récupère avec {{vcs}}. Seul git par https:// est pris en charge."
+        },
+        "malformed_url": {
+          "basic": "Cette app indique une adresse de téléchargement illisible : construction refusée.",
+          "detail": "{{source}} n’est pas une adresse https:// bien formée."
+        },
+        "unsafe_host": {
+          "basic": "Cette app télécharge depuis une adresse hors de l’Internet public : construction refusée.",
+          "detail": "{{source}} contient un nom d’utilisateur, une adresse IP ou un nom de réseau local. Seuls les noms d’hôte publics sont acceptés."
+        },
+        "bad_file_name": {
+          "basic": "Un téléchargement de cette app a un nom inacceptable : construction refusée.",
+          "detail": "{{source}} ne donne pas de nom de fichier utilisable (lettres, chiffres et . _ + @ - seulement, sans point ni tiret au début, 128 caractères au plus, pas de dossier)."
+        },
+        "bad_fragment": {
+          "basic": "Cette app demande un téléchargement d’une façon non gérée : construction refusée.",
+          "detail": "{{source}} a un #fragment ou une ?requête que la Boutique ne prend pas (git prend #commit= avec le commit complet, #tag= ou #branch=)."
+        },
+        "not_in_recipe": {
+          "basic": "Cette app a besoin d’un fichier absent de ses instructions : construction refusée.",
+          "detail": "{{source}} est un fichier local qui ne fait pas partie de la recette relue."
+        },
+        "duplicate_file": {
+          "basic": "Cette app enregistre deux fichiers différents sous le même nom : construction refusée.",
+          "detail": "{{source}} est enregistré sous {{file}}, un nom déjà pris par une autre source ou un fichier de la recette."
+        },
+        "no_checksum": {
+          "basic": "Cette app n’indique pas comment vérifier un téléchargement : construction refusée.",
+          "detail": "{{source}} n’a pas de somme de contrôle. Une somme sha256, sha512 ou b2 est exigée."
+        },
+        "skipped_checksum": {
+          "basic": "Cette app saute la vérification d’un téléchargement : construction refusée.",
+          "detail": "{{source}} a sa somme de contrôle à SKIP. Seules les sources git épinglées à un commit relu peuvent s’en passer."
+        },
+        "weak_checksum": {
+          "basic": "Cette app vérifie un téléchargement avec une méthode dépassée : construction refusée.",
+          "detail": "{{source}} n’a que des sommes {{algorithms}}. Une somme sha256, sha512 ou b2 est exigée."
+        },
+        "signed_source": {
+          "basic": "Cette app demande une vérification de signature pas encore gérée : construction refusée.",
+          "detail": "{{source}} demande une vérification de signature PGP (?signed), que la Boutique ne fait pas encore."
+        },
+        "architecture": {
+          "basic": "Cette app n’est pas faite pour ce type d’ordinateur.",
+          "detail": "La recette est faite pour {{architectures}}, pas pour x86_64."
+        },
+        "signing_keys": {
+          "basic": "Cette app demande une vérification de signature pas encore gérée : construction refusée.",
+          "detail": "La recette liste des validpgpkeys ({{fingerprints}}). La Boutique n’importe pas encore de clés de signature."
+        },
+        "too_many_sources": {
+          "basic": "Cette app télécharge trop de parties d’elle-même pour être construite ici.",
+          "detail": "La recette a {{count}} sources distantes. La Boutique en récupère {{max}} au plus."
+        },
+        "too_many_git": {
+          "basic": "Cette app récupère son code depuis trop d’endroits pour être construite ici.",
+          "detail": "La recette a {{count}} sources git. La Boutique en récupère {{max}} au plus."
+        },
+        "sources_mismatch": {
+          "basic": "Les instructions de cette app contredisent ce qu’elles annoncent : construction refusée.",
+          "detail": "Le .SRCINFO de la recette n’est pas à jour : il déclare {{reviewed}}, mais la recette elle-même déclare {{evaluated}}."
+        }
+      },
+      "plan": {
+        "too_deep": {
+          "basic": "Cette app dépend de trop d’autres apps. Rien n’a été installé.",
+          "detail": "{{chain}} : plus de deux niveaux de recettes AUR. La Boutique en construit deux au plus."
+        },
+        "cycle": {
+          "basic": "Cette app et une autre se bloquent mutuellement : impossible de les construire.",
+          "detail": "{{chain}} : ces recettes AUR ont besoin l’une de l’autre."
+        },
+        "too_many": {
+          "basic": "Cette app a besoin de trop d’autres apps pour être construite ici.",
+          "detail": "Plus de {{max}} recettes AUR seraient construites pour cette app."
+        },
+        "too_many_needs": {
+          "basic": "Cette app a besoin de trop d’autres éléments pour être construite ici.",
+          "detail": "Plus de {{max}} paquets des dépôts seraient nécessaires pour construire cette app."
+        },
+        "unresolved": {
+          "basic": "Un élément nécessaire à la construction de cette app est introuvable.",
+          "detail": "{{dep}}, requis par {{chain}}, ne se trouve ni dans les dépôts ni dans l’AUR."
+        }
+      }
+    },
+    "qa": {
+      "sim": {
+        "banner": "Mode simulation : rien n’est réellement installé",
+        "detail": "Scénario : {{path}}"
+      }
+    },
+    "switch": {
+      "title": "Changer de version ?",
+      "body_community": "Fichiers gardés. Si l’installation échoue, {{name}} reste retiré. Mot de passe demandé plusieurs fois.",
+      "body_official": "Fichiers gardés. Si l’installation échoue, {{name}} reste retiré. Mot de passe demandé deux fois.",
+      "continue": "Continuer",
+      "cancel": "Annuler",
+      "end": {
+        "kept": "{{name}} n’a pas changé de version : l’app est toujours installée.",
+        "stopped": "Retrait de {{name}} inachevé : rien n’a été installé. Voir l’activité de l’app.",
+        "not_replaced_official": "{{name}} n’est plus installé. Appuyez sur Installer pour le récupérer.",
+        "not_replaced_community": "{{name}} n’est plus installé. Appuyez sur Installer pour tout refaire."
+      }
+    },
+    "welcome": {
+      "flathub": {
+        "title": "Plus d’apps avec Flathub",
+        "body": "Trouvez des milliers d’apps en plus, directement dans la Boutique.",
+        "unreviewed": "Hyprnux ne relit pas les apps de Flathub.",
+        "system_only": "Flathub est installé pour tout l’ordinateur, pas pour vous. Ses apps restent.",
+        "note_pro": "Votre édition attend 7 jours pour le système, pas pour Flathub.",
+        "note_enterprise": "Votre édition attend 30 jours pour le système, pas pour Flathub.",
+        "add": "Ajouter Flathub (recommandé)",
+        "not_now": "Pas maintenant",
+        "adding": "Ajout de Flathub…",
+        "not_added": "Flathub n’a pas pu être ajouté. Vous pouvez réessayer.",
+        "advanced": {
+          "detail": "Ajoute la source Flathub depuis {{file}}, pour votre utilisateur seulement."
+        }
+      },
+      "flatpak": {
+        "body": "La Boutique installe Flatpak et ajoute Flathub pour vous.",
+        "enable": "Activer Flatpak",
+        "installing": "Installation de Flatpak…",
+        "not_installed": "Flatpak n’a pas pu être installé. Vous pouvez réessayer.",
+        "flathub_not_added": "Flatpak est installé, mais Flathub n’a pas pu être ajouté. Réessayez.",
+        "name": "Flatpak",
+        "advanced": {
+          "detail": "Installe le paquet flatpak (votre mot de passe est demandé), puis ajoute la source Flathub depuis {{file}} : pour tout l’ordinateur si votre compte le peut, et pour votre utilisateur."
+        }
+      },
+      "banner": {
+        "text": "Plus d’apps avec Flathub : la Boutique peut tout installer pour vous.",
+        "enable": "Activer"
+      }
+    },
+    "flathub": {
+      "alert": {
+        "not_flathub": "La source ajoutée n’est pas Flathub : la Boutique ne s’en sert pas.",
+        "simulated": "Simulation : rien n’est ajouté.",
+        "source_unusable": {
+          "basic": "Cette source ne peut pas être utilisée ici : rien n’a été ouvert.",
+          "detail": "La source appelée « flathub » n’est pas le vrai Flathub (autre adresse, ou signatures non vérifiées). La boutique ne s’en sert pas et ne la répare pas."
+        }
+      }
+    },
+    "flatpak": {
+      "system_badge": "Pour tout l’ordinateur",
+      "system_badge_about": "Installée pour tous. La Boutique ne peut ni l’ajouter ni la retirer."
+    }
+  }
+}

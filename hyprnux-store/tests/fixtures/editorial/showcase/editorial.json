@@ -1,0 +1,472 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "org.kde.krita",
+   "kind": "featured",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "krita"
+     }
+    }
+   ],
+   "tagline": {
+    "en": "Paint like on canvas, with hundreds of brushes",
+    "fr": "Peignez comme sur une toile, avec mille pinceaux"
+   }
+  },
+  {
+   "id": "org.blender.Blender",
+   "kind": "featured",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "blender"
+     }
+    }
+   ],
+   "tagline": {
+    "en": "Model, animate and render in 3D",
+    "fr": "Modélisez, animez et créez en 3D"
+   }
+  },
+  {
+   "id": "org.inkscape.Inkscape",
+   "kind": "featured",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "inkscape"
+     }
+    }
+   ],
+   "tagline": {
+    "en": "Draw logos and posters that stay sharp",
+    "fr": "Dessinez logos et affiches toujours nets"
+   }
+  },
+  {
+   "id": "org.darktable.darktable",
+   "kind": "pick",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "darktable"
+     }
+    }
+   ]
+  },
+  {
+   "id": "net.thunderbird.Thunderbird",
+   "kind": "pick",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "thunderbird"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.audacityteam.Audacity",
+   "kind": "pick",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "audacity"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.shotcut.Shotcut",
+   "kind": "pick",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "shotcut"
+     }
+    }
+   ]
+  },
+  {
+   "id": "com.github.johnfactotum.Foliate",
+   "kind": "pick",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "foliate"
+     }
+    }
+   ]
+  },
+  {
+   "id": "com.github.xournalpp.xournalpp",
+   "kind": "pick",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "xournalpp"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.telegram.desktop",
+   "kind": "popular",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "telegram-desktop"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.qbittorrent.qBittorrent",
+   "kind": "popular",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "qbittorrent"
+     }
+    }
+   ]
+  },
+  {
+   "id": "io.github.celluloid_player.Celluloid",
+   "kind": "popular",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "celluloid"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.filezilla-project.FileZilla",
+   "kind": "popular",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "filezilla"
+     }
+    }
+   ]
+  },
+  {
+   "id": "io.element.Element",
+   "kind": "popular",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "element-desktop"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.gnome.Maps",
+   "kind": "popular",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "gnome-maps"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fr.handbrake.ghb",
+   "kind": "popular",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "handbrake"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev.zed.Zed",
+   "kind": "new",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "zed"
+     }
+    }
+   ],
+   "added": "2026-09-20"
+  },
+  {
+   "id": "org.luanti.luanti",
+   "kind": "new",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "luanti"
+     }
+    }
+   ],
+   "added": "2026-09-12"
+  },
+  {
+   "id": "io.bassi.Amberol",
+   "kind": "new",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "amberol"
+     }
+    }
+   ],
+   "added": "2026-09-05"
+  },
+  {
+   "id": "org.gnome.TextEditor",
+   "kind": "new",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "gnome-text-editor"
+     }
+    }
+   ],
+   "added": "2026-08-28"
+  },
+  {
+   "id": "net.supertuxkart.SuperTuxKart",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "supertuxkart"
+     }
+    }
+   ]
+  },
+  {
+   "id": "com.play0ad.zeroad",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "0ad"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.wesnoth.Wesnoth",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "wesnoth"
+     }
+    }
+   ]
+  },
+  {
+   "id": "net.wz2100.warzone2100",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "warzone2100"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.supertuxproject.SuperTux",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "supertux"
+     }
+    }
+   ]
+  },
+  {
+   "id": "io.github.endless_sky.endless_sky",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "endless-sky"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.musescore.MuseScore",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "musescore"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.hydrogenmusic.Hydrogen",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "hydrogen"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.tenacityaudio.Tenacity",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "tenacity"
+     }
+    }
+   ]
+  },
+  {
+   "id": "com.rosegardenmusic.rosegarden",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "rosegarden"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.stellarium.Stellarium",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "stellarium"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.kde.gcompris",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "gcompris-qt"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.gnome.Chess",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "gnome-chess"
+     }
+    }
+   ]
+  },
+  {
+   "id": "org.kde.kpat",
+   "kind": "starter",
+   "sources": [
+    {
+     "pacman": {
+      "repo": "extra",
+      "package": "kpat"
+     }
+    }
+   ]
+  }
+ ],
+ "collections": [
+  {
+   "id": "to-play",
+   "title": {
+    "en": "To play",
+    "fr": "Pour jouer"
+   },
+   "apps": [
+    "net.supertuxkart.SuperTuxKart",
+    "com.play0ad.zeroad",
+    "org.wesnoth.Wesnoth",
+    "net.wz2100.warzone2100",
+    "org.supertuxproject.SuperTux",
+    "io.github.endless_sky.endless_sky"
+   ]
+  },
+  {
+   "id": "make-music",
+   "title": {
+    "en": "To make music",
+    "fr": "Pour faire de la musique"
+   },
+   "apps": [
+    "org.musescore.MuseScore",
+    "org.hydrogenmusic.Hydrogen",
+    "org.tenacityaudio.Tenacity",
+    "com.rosegardenmusic.rosegarden"
+   ]
+  },
+  {
+   "id": "to-learn",
+   "title": {
+    "en": "To learn",
+    "fr": "Pour apprendre"
+   },
+   "apps": [
+    "org.stellarium.Stellarium",
+    "org.kde.gcompris",
+    "org.gnome.Chess",
+    "org.kde.kpat"
+   ]
+  }
+ ]
+}

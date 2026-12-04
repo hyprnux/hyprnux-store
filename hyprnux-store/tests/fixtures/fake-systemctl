@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/systemctl under the AUR build's tests
+# (docs/privileged-helper.md sections 9.3 and 9.7). It stops nothing: it
+# takes exactly the runner's two calls on one of a build's step scopes or
+# on a checker run's service,
+#   --no-ask-password stop -- hyprnux-store-build-<id>-<step>.scope
+#   is-active -- hyprnux-store-build-<id>-<step>.scope
+#   --no-ask-password stop -- hyprnux-store-check-<id>-<k>.service
+#   is-active -- hyprnux-store-check-<id>-<k>.service
+# and the B2 sweep's listing of the build scopes still loaded,
+#   list-units --plain --no-legend --no-pager --type=scope -- hyprnux-store-build-*
+# which prints fake/scopes.list (nothing when absent) and exits 0;
+# anything else exits 64, "unexpected argv". `stop` exits with
+# fake/systemctl.stop-exit (0 when absent). `is-active` prints
+# fake/scope.state (`inactive` when absent) and exits 0 for `active`, 3
+# otherwise, as systemctl does. Each run appends its argv to
+# fake/systemctl.log.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/systemctl) ;;
+*)
+    echo "fake-systemctl: not started as <sandbox>/usr/bin/systemctl: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/systemctl}
+fake=$base/fake
+[[ -d $fake ]] || { echo "fake-systemctl: no scenario folder" >&2; exit 64; }
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/systemctl.log"
+
+unexpected() {
+    echo "fake-systemctl: unexpected argv: $*" >&2
+    exit 64
+}
+
+scope='^(hyprnux-store-build-[0-9a-f]{32}-(init|(prep|fetch|evaluate|build)-[0-9]+)\.scope|hyprnux-store-check-[0-9a-f]{32}-[0-9]{1,2}\.service)$'
+if (( $# == 4 )) && [[ $1 == --no-ask-password && $2 == stop && $3 == -- && $4 =~ $scope ]]; then
+    status=0
+    [[ -f $fake/systemctl.stop-exit ]] && status=$(<"$fake/systemctl.stop-exit")
+    exit "$status"
+fi
+if (( $# == 7 )) && [[ $1 == list-units && $2 == --plain && $3 == --no-legend \
+    && $4 == --no-pager && $5 == --type=scope && $6 == -- && $7 == 'hyprnux-store-build-*' ]]; then
+    [[ -f $fake/scopes.list ]] && cat "$fake/scopes.list"
+    exit 0
+fi
+if (( $# == 3 )) && [[ $1 == is-active && $2 == -- && $3 =~ $scope ]]; then
+    state=inactive
+    [[ -f $fake/scope.state ]] && state=$(<"$fake/scope.state")
+    echo "$state"
+    [[ $state == active ]] && exit 0
+    exit 3
+fi
+unexpected "$@"

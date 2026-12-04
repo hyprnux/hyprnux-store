@@ -1,0 +1,33 @@
+# Hyprnux Store: writes the update schedule of the settings as the timer's drop-in, then has the
+# user's systemd read it (hyprnux-store-schedule.path starts it on each change, and the session
+# once). As the session's user, never as root (the store refuses root). The drop-in is made from
+# typed values only (frequency, weekday, day 1 to 28, hour, minute): nothing of the settings
+# file is copied into it.
+[Unit]
+Description=Apply the app update schedule
+PartOf=graphical-session.target
+After=graphical-session.target
+# Started on each save of the settings: a burst of saves must never reach systemd's start limit
+# (5 in 10 s by default), past which the path unit stops watching for the rest of the session. A
+# save during a run starts nothing new; the run reads the settings again before it ends.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/hyprnux-store --apply-schedule
+TimeoutStartSec=2min
+NoNewPrivileges=yes
+UMask=0077
+# Read-only everywhere but the timer's drop-in folder, which systemd makes 0700 before the run
+# (the store checks the same rule and opens it without following a link).
+ProtectSystem=strict
+ConfigurationDirectory=systemd/user/hyprnux-store-updates.timer.d
+ConfigurationDirectoryMode=0700
+# The session bus only, to ask systemd to reload.
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=hyprnux-session.target

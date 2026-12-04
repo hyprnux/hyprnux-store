@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/gpg under the root helper's tests
+# (docs/privileged-helper.md section 8). Never GnuPG: it reads no key and
+# writes nothing but its log, below its sandbox, and starts nothing but
+# coreutils.
+#
+# The helper's stand-in runner starts it as <sandbox>/usr/bin/gpg;
+# <sandbox>/fake/ holds the scenario.
+#
+# - It accepts exactly the store's listing of a shipped key file
+#   (src/process.rs, GPG_SHOW_*): `--homedir /run/hyprnux-store/<id>/gpg-
+#   {helper,runner} --batch --no-autostart --no-options --with-colons
+#   --show-keys -- /usr/share/pacman/keyrings/{archlinux,hyprnux}.gpg`.
+#   The home must be, in the sandbox, an empty folder of mode 0700, not a
+#   link. Anything else exits 64, "unexpected argv", and does nothing.
+# - Each run appends its argv to fake/gpg.log, first.
+# - It refuses (exit 65) unless started with the environment exactly
+#   LC_ALL=C and PATH=/usr/bin and stdin /dev/null.
+# - It prints fake/show-<name>.txt when there; else a listing made from
+#   <sandbox>/usr/share/pacman/keyrings/<name>-trusted: each fingerprint
+#   as a primary key (`pub`, then its `fpr`) with one subkey (`sub`, then
+#   the fingerprint read backwards). It exits fake/show-<name>.status
+#   (default 0).
+# - fake/mode keyring-repair-subkey: each trusted fingerprint is listed as
+#   a subkey (after `sub`) of a primary key that is not trusted.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/gpg) ;;
+*)
+    echo "fake-gpg: not started as <sandbox>/usr/bin/gpg: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/gpg}
+fake=$base/fake
+if [[ ! -d $fake ]]; then
+    echo "fake-gpg: no scenario folder $fake" >&2
+    exit 64
+fi
+mode=ok
+[[ -f $fake/mode ]] && mode=$(<"$fake/mode")
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/gpg.log"
+
+unexpected() {
+    echo "fake-gpg: unexpected argv: $*" >&2
+    exit 64
+}
+
+(( $# == 9 )) || unexpected "$*"
+[[ $1 == --homedir && $3 == --batch && $4 == --no-autostart && $5 == --no-options &&
+    $6 == --with-colons && $7 == --show-keys && $8 == -- ]] || unexpected "$*"
+[[ $2 =~ ^/run/hyprnux-store/[0-9a-f]{32}/gpg-(helper|runner)$ ]] || unexpected "not a home: $2"
+case $9 in
+/usr/share/pacman/keyrings/archlinux.gpg) name=archlinux ;;
+/usr/share/pacman/keyrings/hyprnux.gpg) name=hyprnux ;;
+*) unexpected "not a shipped key file: $9" ;;
+esac
+home=$base$2
+if [[ -L $home || ! -d $home ]]; then
+    echo "fake-gpg: no home folder $2" >&2
+    exit 64
+fi
+if [[ $(stat -c %a -- "$home") != 700 ]]; then
+    echo "fake-gpg: the home $2 is not 0700" >&2
+    exit 64
+fi
+if [[ -n $(ls -A -- "$home") ]]; then
+    echo "fake-gpg: the home $2 is not empty" >&2
+    exit 64
+fi
+
+environment=$(/usr/bin/tr '\0' '\n' <"/proc/$$/environ" | /usr/bin/sort) || exit 70
+if [[ $environment != $'LC_ALL=C\nPATH=/usr/bin' ]]; then
+    echo "fake-gpg: started with another environment" >&2
+    exit 65
+fi
+stdin=$(/usr/bin/readlink "/proc/$$/fd/0") || stdin=
+if [[ $stdin != /dev/null ]]; then
+    echo "fake-gpg: stdin is not /dev/null: $stdin" >&2
+    exit 65
+fi
+
+if [[ -f $fake/show-$name.txt ]]; then
+    cat -- "$fake/show-$name.txt"
+else
+    trusted=$base/usr/share/pacman/keyrings/$name-trusted
+    [[ -f $trusted ]] || { echo "fake-gpg: no $trusted" >&2; exit 2; }
+    while IFS=: read -r fpr _; do
+        [[ $fpr =~ ^[0-9A-F]{40}$ ]] || continue
+        other=$(printf '%s' "$fpr" | /usr/bin/rev)
+        if [[ $mode == keyring-repair-subkey ]]; then
+            printf 'pub:-:255:22:%s:1757462400:::-:::scESC::::::ed25519:::0:\n' "${other:24}"
+            printf 'fpr:::::::::%s:\n' "$other"
+            printf 'sub:-:255:22:%s:1757462400::::::s::::::ed25519::\n' "${fpr:24}"
+            printf 'fpr:::::::::%s:\n' "$fpr"
+        else
+            printf 'pub:-:255:22:%s:1757462400:::-:::scESC::::::ed25519:::0:\n' "${fpr:24}"
+            printf 'fpr:::::::::%s:\n' "$fpr"
+            printf 'uid:-::::1757462400::0000::Key %s::::::::::0:\n' "${fpr:32}"
+            printf 'sub:-:255:22:%s:1757462400::::::s::::::ed25519::\n' "${other:24}"
+            printf 'fpr:::::::::%s:\n' "$other"
+        fi
+    done <"$trusted"
+fi
+status=0
+[[ -f $fake/show-$name.status ]] && status=$(<"$fake/show-$name.status")
+exit "$status"

@@ -1,0 +1,445 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/pacman under the root helper's tests
+# (docs/privileged-helper.md section 8). Never a package manager: it reads
+# and writes only below its sandbox and starts nothing but coreutils.
+#
+# The helper's stand-in runner starts it as <sandbox>/usr/bin/pacman, with
+# the environment cleared, so everything it needs comes from that path:
+# <sandbox>/fake/ holds the scenario.
+#
+# - It accepts exactly the argv shapes of the helper's stages (the builders
+#   of src/backend/pacman/argv/). Anything else exits 64, "unexpected argv",
+#   and does nothing.
+# - The helper's /run/hyprnux-store/<id>/{db,cache} are read as
+#   <sandbox>/run/hyprnux-store/<id>/...; a folder that is not there exits 64.
+# - Each run appends its argv to fake/pacman.log.
+# - What a stage prints: fake/<stage>.<n>.{stdout,stderr,status} for the
+#   stage's n-th run, else fake/<stage>.{stdout,stderr,status}, else nothing
+#   and status 0. Stages: plan, root-plan, download, commit, remove-plan,
+#   remove-commit (-Rsp, -Rs), remove-targets-plan and remove-targets-commit
+#   (-Rp, -R: the targets alone), keyring-download, keyring-install, and the AUR install's
+#   check-plan (the checker's -Up print, run as the checker's pacman on its
+#   /hyprnux/ binds, which it does not read), built-deps-download and
+#   built-install (the -U of the build's output files, which must be there),
+#   and the AUR build's deps-plan and deps-download (on <id>/basedb and
+#   <id>/cache, which must be there), install_local's local-plan (the
+#   -Up print of root's copy, which must be there; its -U is built-install),
+#   and the keyring repair's integrity (-Qkk of the two key packages).
+# - The user's plan (stage plan, the store's own query, not the helper's)
+#   names the private copy: an absolute folder that is there, outside
+#   /run/hyprnux-store/. It reads nothing from it.
+# - Each run writes its umask to fake/<stage>.umask.
+# - The download stages copy fake/sync/*.db and *.db.sig into <db>/sync/,
+#   and the keyring download fake/cache/* into <cache>/, as pacman's own
+#   would.
+# - The runs that ask (commit, remove-commit, remove-targets-commit,
+#   keyring-install, built-install) do as pacman
+#   does without --noconfirm: their stdout, then, when fake/<stage>.gate (a
+#   FIFO) is there, they wait for a line from it, then their stderr (the
+#   question). The keyring install always reads an answer; the commits read
+#   one when their stderr ends on an unfinished line (a prompt). The answer
+#   is echoed on stderr, as pacman does when stdin is not a terminal, and
+#   appended, or "(eof)", to fake/<stage>.replies. Only "y" goes on:
+#   fake/<stage>.local is applied to the local database ("+name version"
+#   adds the entry, "-name" removes it, "!name version" adds a folder
+#   with no desc, which the helper cannot read, "=lock" leaves pacman's
+#   db.lck behind, as a pacman that was killed would), then fake/<stage>[.<n>].after is
+#   written line by line, a line starting "stderr: " on stderr (without
+#   it), the others on stdout, and the stage's status. Anything else exits
+#   1. A keyring file without its "<file>.sig" beside it exits 65, "no
+#   signature".
+# - fake/mode, one word:
+#   - ok (or no file): as above;
+#   - slow: a download stage waits until SIGINT, then exits 130 printing
+#     "interrupted" on stderr;
+#   - slow-keyring-download: the same, for the keyring download only;
+#   - long-line: a line of 10000 bytes on stdout first;
+#   - flood: 200 lines of 100 bytes on stdout first;
+#   - keyring-repair-tampered: integrity finds a changed file, exit 1.
+# - Started with SIGINT ignored, it exits 125 at once, "SIGINT is ignored
+#   in the test process": `exec` keeps an ignored signal ignored and a
+#   script cannot trap one ignored when it starts, so its slow wait could
+#   never be interrupted. The store gives its children SIGINT back; a test
+#   that reaches this started it some other way.
+set -u
+export LC_ALL=C
+
+# Duplicated in fake-pkexec on purpose: each stand-in is copied alone.
+# The status is read whole, then parsed: `read` on the file itself seeks
+# back after each line, and a seek makes the kernel render it again, so
+# a field that changed length in between (State, SigQ) cuts a line.
+sig_ign=
+status=$(</proc/$$/status) || status=
+while read -r key value; do
+    [[ $key == SigIgn: ]] && sig_ign=$value
+done <<<"$status"
+if [[ ! $sig_ign =~ ^[0-9a-f]{1,16}$ ]]; then
+    echo "fake-pacman: cannot read the ignored signals" >&2
+    exit 125
+fi
+if (( 16#$sig_ign & 1 << (2 - 1) )); then
+    echo "fake-pacman: SIGINT is ignored in the test process" >&2
+    exit 125
+fi
+
+self=$0
+case $self in
+*/usr/bin/pacman) ;;
+*)
+    echo "fake-pacman: not started as <sandbox>/usr/bin/pacman: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/pacman}
+fake=$base/fake
+if [[ ! -d $fake ]]; then
+    echo "fake-pacman: no scenario folder $fake" >&2
+    exit 64
+fi
+mode=ok
+[[ -f $fake/mode ]] && mode=$(<"$fake/mode")
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/pacman.log"
+
+unexpected() {
+    echo "fake-pacman: unexpected argv: $*" >&2
+    exit 64
+}
+
+id_re='[0-9a-f]{16,64}'
+
+# run_dir <path> <leaf>: the sandbox folder of /run/hyprnux-store/<id>/<leaf>.
+run_dir() {
+    [[ $1 =~ ^/run/hyprnux-store/($id_re)/$2$ ]] || unexpected "not a run folder: $1"
+    local dir=$base$1
+    if [[ ! -d $dir || -L $dir ]]; then
+        echo "fake-pacman: no folder $dir" >&2
+        exit 64
+    fi
+    printf '%s' "$dir"
+}
+
+# private_copy <path>: the user's copy, never the helper's run folder.
+private_copy() {
+    [[ $1 == /* && $1 != /run/hyprnux-store/* && -d $1 && ! -L $1 ]] ||
+        unexpected "not a private copy: $1"
+}
+
+# operands <from> <args...>: "--" then at least one operand, none starting
+# with "-".
+check_operands() {
+    [[ $# -ge 2 && $1 == -- ]] || unexpected "no -- before the operands"
+    shift
+    local op
+    for op in "$@"; do
+        [[ -n $op && $op != -* ]] || unexpected "bad operand: $op"
+    done
+}
+
+# answer <stage>: prints the stage's transcript and exits with its status.
+answer() {
+    local stage=$1 n=1 prefix
+    [[ -f $fake/$stage.count ]] && n=$(($(<"$fake/$stage.count") + 1))
+    printf '%s\n' "$n" >|"$fake/$stage.count"
+    prefix=$fake/$stage
+    [[ -e $fake/$stage.$n.stdout || -e $fake/$stage.$n.stderr || -e $fake/$stage.$n.status ]] &&
+        prefix=$fake/$stage.$n
+    case $mode in
+    long-line)
+        head -c 10000 /dev/zero | tr '\0' x
+        printf '\n'
+        ;;
+    flood)
+        local i
+        for ((i = 0; i < 200; i++)); do
+            head -c 99 /dev/zero | tr '\0' y
+            printf '\n'
+        done
+        ;;
+    esac
+    umask >|"$fake/$stage.umask"
+    [[ -f $prefix.stdout ]] && cat -- "$prefix.stdout"
+    local asks=no
+    case $stage in
+    commit | remove-commit | remove-targets-commit | keyring-install | built-install | base-commit)
+        asks=$stage
+        if [[ -p $fake/$stage.gate ]]; then
+            local opened
+            IFS= read -r opened <"$fake/$stage.gate"
+        fi
+        ;;
+    esac
+    [[ -f $prefix.stderr ]] && cat -- "$prefix.stderr" >&2
+    local status=0
+    [[ -f $prefix.status ]] && status=$(<"$prefix.status")
+    if [[ $stage == keyring-install ]] || { [[ $asks != no ]] && ends_on_prompt "$prefix.stderr"; }; then
+        local reply
+        if IFS= read -r reply; then
+            printf '%s\n' "$reply" >&2
+            printf '%s\n' "$reply" >>"$fake/$stage.replies"
+        else
+            printf '(eof)\n' >>"$fake/$stage.replies"
+            reply=
+        fi
+        [[ $reply == y ]] || exit 1
+        apply_local "$fake/$stage.local"
+        after "$prefix.after"
+    fi
+    exit "$status"
+}
+
+# ends_on_prompt <file>: the file is there and its last byte is not "\n".
+ends_on_prompt() {
+    [[ -s $1 ]] || return 1
+    [[ $(tail -c 1 -- "$1" | od -An -c | tr -d ' ') != '\n' ]]
+}
+
+# apply_local <file>: "+name version" adds var/lib/pacman/local/<name>-<version>,
+# "-name" removes the entry of name, as the commit would; "!name version"
+# adds <name>-<version> with no desc, an entry the helper refuses to read,
+# "=lock" creates var/lib/pacman/db.lck.
+apply_local() {
+    [[ -f $1 ]] || return 0
+    local local_db=$base/var/lib/pacman/local op name version entry rest
+    while read -r op version; do
+        if [[ $op == '=lock' ]]; then
+            : >"$base/var/lib/pacman/db.lck" || exit 70
+            continue
+        fi
+        name=${op:1}
+        [[ $name =~ ^[a-z0-9@._+-]+$ ]] || exit 70
+        case $op in
+        +*)
+            entry=$local_db/$name-$version
+            mkdir -- "$entry" || exit 70
+            printf '%%NAME%%\n%s\n\n%%VERSION%%\n%s\n\n' "$name" "$version" >"$entry/desc" || exit 70
+            ;;
+        '!'*)
+            mkdir -- "$local_db/$name-$version" || exit 70
+            ;;
+        -*)
+            for entry in "$local_db/$name"-*; do
+                [[ -d $entry ]] || continue
+                rest=${entry#"$local_db/$name"-}
+                [[ $rest =~ ^[^-/]+-[^-/]+$ ]] && rm -r -- "$entry"
+            done
+            ;;
+        *) exit 70 ;;
+        esac
+    done <"$1"
+}
+
+# after <file>: each line in order, "stderr: " ones on stderr.
+after() {
+    [[ -f $1 ]] || return 0
+    local line
+    while IFS= read -r line; do
+        if [[ $line == 'stderr: '* ]]; then
+            printf '%s\n' "${line#stderr: }" >&2
+        else
+            printf '%s\n' "$line"
+        fi
+    done <"$1"
+}
+
+# wait_for_interrupt <stage>: the slow mode of a download stage.
+wait_for_interrupt() {
+    [[ $mode == slow || $mode == "slow-$1" ]] || return 0
+    sleep 600 </dev/null >/dev/null 2>&1 &
+    local pid=$!
+    trap 'kill "$pid" 2>/dev/null; echo interrupted >&2; exit 130' INT
+    echo ":: Retrieving packages..."
+    wait "$pid"
+    echo "fake-pacman: the slow wait ended without SIGINT" >&2
+    exit 70
+}
+
+copy_sync() {
+    local db=$1 file
+    mkdir -p -- "$db/sync" || exit 70
+    for file in "$fake"/sync/*.db "$fake"/sync/*.db.sig; do
+        [[ -f $file ]] || continue
+        cp -- "$file" "$db/sync/" || exit 70
+    done
+}
+
+args=("$@")
+n=${#args[@]}
+(( n >= 1 )) || unexpected "(none)"
+
+if (( n >= 8 )) && [[ ${args[0]} == --dbpath && ${args[2]} == --logfile && ${args[3]} == /dev/null &&
+    ${args[4]} == -Sup && ${args[5]} == --needed && ${args[6]} == --print-format &&
+    ${args[7]} == '%r/%n %v %s' ]]; then
+    private_copy "${args[1]}"
+    (( n == 8 )) || check_operands "${args[@]:8}"
+    answer plan
+fi
+if (( n >= 8 )) && [[ ${args[0]} == --dbpath && ${args[2]} == --logfile && ${args[3]} == /dev/null &&
+    ${args[4]} == -Sup && ${args[5]} == --needed && ${args[6]} == --print-format &&
+    ${args[7]} == '%r/%n %v' ]]; then
+    run_dir "${args[1]}" db >/dev/null
+    (( n == 8 )) || check_operands "${args[@]:8}"
+    answer root-plan
+fi
+# The AUR build's deps plan and deps download (B9): on the run folder's
+# basedb/ and cache/, 1 to 256 plain names.
+if (( n >= 12 )) && [[ ${args[0]} == --dbpath && ${args[2]} == --cachedir &&
+    ${args[4]} == --logfile && ${args[5]} == /dev/null && ${args[6]} == -Sp &&
+    ${args[7]} == --needed && ${args[8]} == --print-format && ${args[9]} == '%r/%n %v %s' ]]; then
+    run_dir "${args[1]}" basedb >/dev/null
+    run_dir "${args[3]}" cache >/dev/null
+    check_operands "${args[@]:10}"
+    for op in "${args[@]:11}"; do
+        [[ $op != */* ]] || unexpected "not a name: $op"
+    done
+    answer deps-plan
+fi
+if (( n >= 11 )) && [[ ${args[0]} == --dbpath && ${args[2]} == --cachedir && ${args[4]} == -Sw &&
+    ${args[5]} == --needed && ${args[6]} == --noconfirm && ${args[7]} == --ask && ${args[8]} == 64 ]]; then
+    run_dir "${args[1]}" basedb >/dev/null
+    run_dir "${args[3]}" cache >/dev/null
+    check_operands "${args[@]:9}"
+    for op in "${args[@]:10}"; do
+        [[ $op != */* ]] || unexpected "not a name: $op"
+    done
+    answer deps-download
+fi
+if (( n >= 7 )) && [[ ${args[0]} == --dbpath && ${args[2]} == -Syuw && ${args[3]} == --needed &&
+    ${args[4]} == --noconfirm && ${args[5]} == --ask && ${args[6]} == 64 ]]; then
+    db=$(run_dir "${args[1]}" db) || exit 64
+    (( n == 7 )) || check_operands "${args[@]:7}"
+    copy_sync "$db"
+    wait_for_interrupt download
+    answer download
+fi
+if (( n >= 3 )) && [[ ${args[0]} == --noprogressbar && ${args[1]} == -Su && ${args[2]} == --needed ]]; then
+    (( n == 3 )) || check_operands "${args[@]:3}"
+    answer commit
+fi
+if (( n >= 7 )) && [[ ${args[0]} == --logfile && ${args[1]} == /dev/null && ${args[2]} == -Rsp &&
+    ${args[3]} == --print-format && ${args[4]} == '%n' ]]; then
+    check_operands "${args[@]:5}"
+    answer remove-plan
+fi
+if (( n >= 4 )) && [[ ${args[0]} == --noprogressbar && ${args[1]} == -Rs ]]; then
+    check_operands "${args[@]:2}"
+    answer remove-commit
+fi
+if (( n >= 7 )) && [[ ${args[0]} == --logfile && ${args[1]} == /dev/null && ${args[2]} == -Rp &&
+    ${args[3]} == --print-format && ${args[4]} == '%n' ]]; then
+    check_operands "${args[@]:5}"
+    answer remove-targets-plan
+fi
+if (( n >= 4 )) && [[ ${args[0]} == --noprogressbar && ${args[1]} == -R ]]; then
+    check_operands "${args[@]:2}"
+    answer remove-targets-commit
+fi
+if (( n == 10 )) && [[ ${args[0]} == --dbpath && ${args[2]} == --cachedir && ${args[4]} == -Sw &&
+    ${args[5]} == --noconfirm && ${args[6]} == --ask && ${args[7]} == 64 && ${args[8]} == -- &&
+    ${args[9]} == core/archlinux-keyring ]]; then
+    run_dir "${args[1]}" db >/dev/null
+    cache=$(run_dir "${args[3]}" cache) || exit 64
+    for file in "$fake"/cache/*; do
+        [[ -f $file ]] || continue
+        cp -- "$file" "$cache/" || exit 70
+    done
+    wait_for_interrupt keyring-download
+    answer keyring-download
+fi
+if (( n >= 9 )) && [[ ${args[0]} == --dbpath && ${args[1]} == /hyprnux/db && ${args[2]} == --logfile &&
+    ${args[3]} == /dev/null && ${args[4]} == -Up && ${args[5]} == --print-format &&
+    ${args[6]} == '%r/%n %v' && ${args[7]} == -- ]]; then
+    for op in "${args[@]:8}"; do
+        [[ $op =~ ^/hyprnux/built/[^/]+$ ]] || unexpected "not a bound output file: $op"
+    done
+    answer check-plan
+fi
+# install_local's own -U plan, printed, on the run's db/: root's copy of
+# the person's package, which must be there.
+if (( n == 9 )) && [[ ${args[0]} == --dbpath && ${args[2]} == --logfile &&
+    ${args[3]} == /dev/null && ${args[4]} == -Up && ${args[5]} == --print-format &&
+    ${args[6]} == '%r/%n %v' && ${args[7]} == -- ]]; then
+    run_dir "${args[1]}" db >/dev/null
+    [[ ${args[8]} =~ ^/var/cache/hyprnux-store/built/($id_re)/package\.pkg\.tar\.zst$ ]] ||
+        unexpected "not root's copy: ${args[8]}"
+    [[ -f $base${args[8]} && ! -L $base${args[8]} ]] || unexpected "no file ${args[8]}"
+    answer local-plan
+fi
+if (( n >= 9 )) && [[ ${args[0]} == --dbpath && ${args[2]} == -Sw && ${args[3]} == --needed &&
+    ${args[4]} == --noconfirm && ${args[5]} == --ask && ${args[6]} == 64 && ${args[7]} == -- ]]; then
+    run_dir "${args[1]}" db >/dev/null
+    check_operands "${args[@]:7}"
+    for op in "${args[@]:8}"; do
+        [[ $op =~ ^[a-z0-9._-]+/[^/]+$ ]] || unexpected "not a repo/name: $op"
+    done
+    answer built-deps-download
+fi
+if (( n >= 4 )) && [[ ${args[0]} == --noprogressbar && ${args[1]} == -U && ${args[2]} == -- &&
+    ${args[3]} == /var/cache/hyprnux-store/built/* ]]; then
+    for op in "${args[@]:3}"; do
+        [[ $op =~ ^/var/cache/hyprnux-store/built/($id_re)/[^/]+$ ]] || unexpected "not an output file: $op"
+        [[ -f $base$op && ! -L $base$op ]] || unexpected "no file $op"
+    done
+    answer built-install
+fi
+if (( n == 4 )) && [[ ${args[0]} == --noprogressbar && ${args[1]} == -U && ${args[2]} == -- ]]; then
+    [[ ${args[3]} =~ ^/run/hyprnux-store/($id_re)/cache/[^/]+$ ]] || unexpected "not a cache file: ${args[3]}"
+    [[ -f $base${args[3]} ]] || unexpected "no file ${args[3]}"
+    if [[ ! -f $base${args[3]}.sig ]]; then
+        echo "fake-pacman: no signature beside ${args[3]}" >&2
+        exit 65
+    fi
+    answer keyring-install
+fi
+# The keyring repair's check of the two key packages' files: the one -Qkk
+# shape. fake/mode keyring-repair-tampered makes it find a changed file
+# and exit 1, as pacman does.
+if (( n == 4 )) && [[ ${args[0]} == -Qkk && ${args[1]} == -- &&
+    ${args[2]} == archlinux-keyring && ${args[3]} == hyprnux-keyring ]]; then
+    if [[ $mode == keyring-repair-tampered ]]; then
+        echo "warning: archlinux-keyring: /usr/share/pacman/keyrings/archlinux-trusted (SHA256 checksum mismatch)" >&2
+        echo "archlinux-keyring: 5 total files, 1 altered file"
+        echo "hyprnux-keyring: 5 total files, 0 altered files"
+        exit 1
+    fi
+    answer integrity
+fi
+# The AUR build's base stages (B4): --root and --dbpath exactly the base
+# tree's, which must be there with its var/lib/pacman/sync/, the run
+# folder's cache/, then the stage's options and the three base packages:
+# base-plan, base-download, and base-commit, which asks as the commit does
+# and applies fake/base-commit.local to the base's own local database.
+base_tree=/var/lib/hyprnux-store/aurbuild/base
+# base_args <options...>: the arguments past --cachedir <dir> are exactly
+# these options, then -- and the base packages.
+base_args() {
+    local want=("$@" -- core/base-devel core/archlinux-keyring extra/git) i
+    (( n - 6 == ${#want[@]} )) || return 1
+    for ((i = 0; i < ${#want[@]}; i++)); do
+        [[ ${args[i + 6]} == "${want[i]}" ]] || return 1
+    done
+}
+if (( n >= 1 )) && [[ ${args[0]} == --root ]]; then
+    (( n >= 6 )) && [[ ${args[1]} == "$base_tree" && ${args[2]} == --dbpath &&
+        ${args[3]} == "$base_tree/var/lib/pacman" && ${args[4]} == --cachedir ]] ||
+        unexpected "${args[*]}"
+    run_dir "${args[5]}" cache >/dev/null
+    if [[ -L $base$base_tree || ! -d $base$base_tree/var/lib/pacman/sync ]]; then
+        echo "fake-pacman: no base tree" >&2
+        exit 64
+    fi
+    if base_args --logfile /dev/null -Sup --needed --print-format '%r/%n %v'; then
+        answer base-plan
+    elif base_args -Suw --needed --noconfirm --ask 64; then
+        answer base-download
+    elif base_args --noprogressbar -Su --needed; then
+        mkdir -p -- "$base$base_tree/var/lib/pacman/local" || exit 70
+        base=$base$base_tree
+        answer base-commit
+    fi
+    unexpected "${args[*]}"
+fi
+unexpected "${args[*]}"

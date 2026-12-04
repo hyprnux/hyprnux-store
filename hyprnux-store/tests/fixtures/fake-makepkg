@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/makepkg under the app's local AUR build tests. It
+# builds nothing: it takes exactly the app's argv,
+#   --noconfirm --noprogressbar --nocheck --cleanbuild -f
+# in the recipe's folder (the working directory, named after the base), as
+# the user, and exits 64 ("unexpected ...") for anything else. Every run
+# appends its facts to fake/makepkg.log: the argv, the folder, the uid and
+# the three variables the app sets, one `key=value` per line, then `--`.
+#
+# What it makes is the scenario's: the files of fake/packages/<base>/ are
+# copied into $PKGDEST as they are, links and folders too (nothing when
+# the folder is absent). fake/makepkg.fail
+# holds a base's name per line: that base prints "ERROR: a failure" and exits
+# 4 before making anything. fake/makepkg.nokey does the same with the error
+# makepkg gives for a signing key the user does not have. fake/makepkg.hang
+# holds a base that runs until it is killed (cancel and timeout tests).
+# fake/makepkg.daemon holds a base that leaves a background process holding
+# the output pipes open, then ends well.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/makepkg) ;;
+*)
+    echo "fake-makepkg: not started as <sandbox>/usr/bin/makepkg: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/makepkg}
+fake=$base/fake
+[[ -d $fake ]] || { echo "fake-makepkg: no scenario folder" >&2; exit 64; }
+
+folder=$PWD
+recipe=${folder##*/}
+{
+    printf 'argv=%q' "$1"
+    for arg in "${@:2}"; do printf ' %q' "$arg"; done
+    printf '\n'
+    printf 'cwd=%s\n' "$folder"
+    printf 'uid=%s\n' "$(id -u)"
+    printf 'HOME=%s\n' "${HOME-}"
+    printf 'PKGDEST=%s\n' "${PKGDEST-}"
+    printf 'PKGEXT=%s\n' "${PKGEXT-}"
+    printf 'env=%s\n' "$(env | LC_ALL=C sort | tr '\n' ' ')"
+    printf -- '--\n'
+} >>"$fake/makepkg.log"
+
+[[ $# -eq 5 && $1 == --noconfirm && $2 == --noprogressbar && $3 == --nocheck \
+    && $4 == --cleanbuild && $5 == -f ]] \
+    || { echo "fake-makepkg: unexpected argv: $*" >&2; exit 64; }
+[[ $(id -u) -ne 0 ]] || { echo "fake-makepkg: started as root" >&2; exit 64; }
+[[ -n ${PKGDEST-} && -d $PKGDEST ]] \
+    || { echo "fake-makepkg: PKGDEST is not a folder: ${PKGDEST-}" >&2; exit 64; }
+
+echo "==> Making package: $recipe"
+if [[ -f $fake/makepkg.fail ]] && grep -qx -- "$recipe" "$fake/makepkg.fail"; then
+    echo "ERROR: a failure" >&2
+    exit 4
+fi
+if [[ -f $fake/makepkg.nokey ]] && grep -qx -- "$recipe" "$fake/makepkg.nokey"; then
+    echo "==> Verifying source file signatures with gpg..." >&2
+    echo "    foo-1.0.tar.gz ... FAILED (unknown public key 0123456789ABCDEF)" >&2
+    echo "==> ERROR: One or more PGP signatures could not be verified!" >&2
+    exit 8
+fi
+if [[ -f $fake/makepkg.hang ]] && grep -qx -- "$recipe" "$fake/makepkg.hang"; then
+    exec /usr/bin/sleep 600
+fi
+if [[ -f $fake/makepkg.daemon ]] && grep -qx -- "$recipe" "$fake/makepkg.daemon"; then
+    # Keeps stdout and stderr open long after makepkg itself is gone.
+    /usr/bin/sleep 1000 &
+fi
+if [[ -d $fake/packages/$recipe ]]; then
+    # -P keeps a link a link, -r a folder a folder: what a hostile recipe
+    # leaves in its package folder is copied as it is.
+    cp -rP -- "$fake/packages/$recipe"/* "$PKGDEST"/
+fi
+echo "==> Finished making: $recipe"
+exit 0

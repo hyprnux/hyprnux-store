@@ -1,0 +1,1 @@
+pacman -Sup --needed --print-format %r/%n\ %v\ %s -- extra/nosuchapp

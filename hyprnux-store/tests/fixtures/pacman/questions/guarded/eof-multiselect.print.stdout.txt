@@ -1,0 +1,2 @@
+recorder/recorder-grp-a 1-1 0
+recorder/recorder-grp-b 1-1 0

@@ -1,0 +1,10 @@
+{"t": 115.007, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 127.43, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 128.076, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 128.146, "fd": "err", "text": ":: cronie-1.7.2-2 and fcron-3.4.0-2 are in conflict (cron). Remove fcron? [y/N] "}
+{"t": 128.334, "fd": "in", "text": "n\n"}
+{"t": 128.353, "fd": "in-close"}
+{"t": 128.571, "fd": "err", "text": "n\nerror: unresolvable package conflicts detected\n"}
+{"t": 128.598, "fd": "out", "text": ":: cronie-1.7.2-2 and fcron-3.4.0-2 are in conflict\n"}
+{"t": 128.607, "fd": "err", "text": "error: failed to prepare transaction (conflicting dependencies)\n"}
+{"t": 151.984, "exit": 1}

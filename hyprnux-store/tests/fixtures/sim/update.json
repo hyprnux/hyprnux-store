@@ -1,0 +1,55 @@
+{
+  "seed": "snapshot",
+  "overrides": {
+    "installed": [
+      "sim-old"
+    ],
+    "offered": {
+      "sim-old": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "remove": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "update": [
+      {
+        "password": "given"
+      },
+      {
+        "bytes": [
+          0,
+          4096
+        ]
+      },
+      {
+        "bytes": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "cancellable": false
+      },
+      {
+        "line": "updating"
+      },
+      {
+        "end": "done_with_pacnew"
+      }
+    ]
+  }
+}

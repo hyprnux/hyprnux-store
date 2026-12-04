@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/pacman-key under the root helper's tests
+# (docs/privileged-helper.md section 8). Never a keyring tool: it touches
+# no GnuPG folder, reads and writes only below its sandbox and starts
+# nothing but coreutils.
+#
+# The helper's stand-in runner starts it as <sandbox>/usr/bin/pacman-key;
+# <sandbox>/fake/ holds the scenario.
+#
+# - It accepts exactly the one argv the store has (src/process.rs,
+#   PACMAN_KEY_ARGVS): `--populate archlinux hyprnux`. Anything else
+#   (Arch's populate alone, --init, --recv-keys, --lsign-key, a key id)
+#   exits 64, "unexpected argv", and does nothing.
+# - Each run appends its argv to fake/pacman-key.log, first.
+# - It refuses (exit 65) unless it was started as the store starts a root
+#   call: the environment exactly LC_ALL=C and PATH=/usr/bin, stdin
+#   /dev/null, and pacman's lock <sandbox>/var/lib/pacman/db.lck there.
+# - It prints fake/populate.stdout and fake/populate.stderr when there,
+#   writes fake/populate.done and exits fake/populate.status (default 0).
+# - fake/mode:
+#   - keyring-repair-populate-fails: prints one line, exits 1;
+#   - keyring-repair-slow: prints one line, then waits until SIGTERM
+#     (exit 143) without printing anything more.
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/pacman-key) ;;
+*)
+    echo "fake-pacman-key: not started as <sandbox>/usr/bin/pacman-key: $self" >&2
+    exit 64
+    ;;
+esac
+base=${self%/usr/bin/pacman-key}
+fake=$base/fake
+if [[ ! -d $fake ]]; then
+    echo "fake-pacman-key: no scenario folder $fake" >&2
+    exit 64
+fi
+mode=ok
+[[ -f $fake/mode ]] && mode=$(<"$fake/mode")
+
+{
+    printf '%q ' "$@"
+    printf '\n'
+} >>"$fake/pacman-key.log"
+
+unexpected() {
+    echo "fake-pacman-key: unexpected argv: $*" >&2
+    exit 64
+}
+
+(( $# == 3 )) && [[ $1 == --populate && $2 == archlinux && $3 == hyprnux ]] ||
+    unexpected "$*"
+
+# The environment as the process started with it, sorted.
+environment=$(/usr/bin/tr '\0' '\n' <"/proc/$$/environ" | /usr/bin/sort) || exit 70
+if [[ $environment != $'LC_ALL=C\nPATH=/usr/bin' ]]; then
+    echo "fake-pacman-key: started with another environment" >&2
+    exit 65
+fi
+stdin=$(/usr/bin/readlink "/proc/$$/fd/0") || stdin=
+if [[ $stdin != /dev/null ]]; then
+    echo "fake-pacman-key: stdin is not /dev/null: $stdin" >&2
+    exit 65
+fi
+if [[ ! -e $base/var/lib/pacman/db.lck ]]; then
+    echo "fake-pacman-key: pacman's lock is not held" >&2
+    exit 65
+fi
+
+case $mode in
+keyring-repair-populate-fails)
+    echo "==> ERROR: the populate failed"
+    exit 1
+    ;;
+keyring-repair-slow)
+    echo "==> Appending keys from archlinux.gpg..."
+    /usr/bin/sleep 600 </dev/null >/dev/null 2>&1 &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null; exit 143' TERM
+    wait "$pid"
+    echo "fake-pacman-key: the slow wait ended without SIGTERM" >&2
+    exit 70
+    ;;
+esac
+
+[[ -f $fake/populate.stdout ]] && cat -- "$fake/populate.stdout"
+[[ -f $fake/populate.stderr ]] && cat -- "$fake/populate.stderr" >&2
+: >"$fake/populate.done" || exit 70
+status=0
+[[ -f $fake/populate.status ]] && status=$(<"$fake/populate.status")
+exit "$status"

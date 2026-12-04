@@ -1,0 +1,11 @@
+{
+ "installs": [
+  {
+   "repo": null,
+   "name": "archlinux-keyring",
+   "version": "20260909-1"
+  }
+ ],
+ "removals": [],
+ "replacements": []
+}

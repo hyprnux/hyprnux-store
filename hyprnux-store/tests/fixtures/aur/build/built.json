@@ -1,0 +1,53 @@
+{
+  "id": "5b0f1e2d3c4a59687a8b9cadbecfd0e1",
+  "packages": [
+    {
+      "node": 0,
+      "name": "foo",
+      "version": "1.0-1",
+      "file": "foo-1.0-1-x86_64.pkg.tar.zst",
+      "sha256": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+      "size": 120400,
+      "summary": {
+        "install_script": null,
+        "setid_entries": 0,
+        "outside_usr": 0,
+        "systemd_units": 1,
+        "pacman_hooks": 0,
+        "entries": 42
+      }
+    },
+    {
+      "node": 0,
+      "name": "foo-docs",
+      "version": "1.0-1",
+      "file": "foo-docs-1.0-1-any.pkg.tar.zst",
+      "sha256": "2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a",
+      "size": 30100,
+      "summary": {
+        "install_script": null,
+        "setid_entries": 0,
+        "outside_usr": 0,
+        "systemd_units": 0,
+        "pacman_hooks": 0,
+        "entries": 12
+      }
+    },
+    {
+      "node": 1,
+      "name": "libbar",
+      "version": "2.0-1",
+      "file": "libbar-2.0-1-x86_64.pkg.tar.zst",
+      "sha256": "3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b",
+      "size": 64000,
+      "summary": {
+        "install_script": "4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c",
+        "setid_entries": 0,
+        "outside_usr": 0,
+        "systemd_units": 0,
+        "pacman_hooks": 0,
+        "entries": 20
+      }
+    }
+  ]
+}

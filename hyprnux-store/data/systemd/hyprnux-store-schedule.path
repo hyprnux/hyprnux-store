@@ -1,0 +1,20 @@
+# Hyprnux Store: the update schedule follows the settings. A change of store.json (Settings
+# writes it in the configuration folder, %E: $XDG_CONFIG_HOME, else ~/.config) or of an
+# administrator's lock file starts hyprnux-store-schedule.service, which writes the timer's
+# drop-in again. inotify, through systemd: nothing polls. In a Hyprnux session
+# only (joined through hyprnux-session.target.wants/).
+[Unit]
+Description=Follow the app update schedule in the settings
+PartOf=graphical-session.target
+# Not After=graphical-session.target: with the default dependencies this unit is ordered before
+# paths.target, which basic.target waits for, and that target starts after basic.target: an
+# ordering cycle, and systemd drops the job of paths.target.
+
+[Path]
+PathChanged=%E/hyprnux/store.json
+PathChanged=/etc/hyprnux/store-locks.json
+PathChanged=/usr/lib/hyprnux/store-locks.json
+Unit=hyprnux-store-schedule.service
+
+[Install]
+WantedBy=hyprnux-session.target

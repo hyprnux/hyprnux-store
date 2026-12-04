@@ -1,0 +1,36 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "zqxpaint",
+      "zqxtool"
+    ],
+    "offered": {}
+  },
+  "per_intent": {
+    "install": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "remove": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "update": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ]
+  }
+}

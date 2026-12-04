@@ -1,0 +1,30 @@
+{
+  "provenance": "hand-made: a dead mirror, then a live one reached directly through no_proxy",
+  "resolve": {
+    "mirror-a.example.org": ["93.184.215.14"],
+    "mirror-b.example.org": ["93.184.215.15"]
+  },
+  "env": {
+    "https_proxy": "http://proxy.example.org:3128",
+    "no_proxy": "mirror-a.example.org,mirror-b.example.org"
+  },
+  "exchanges": [
+    {
+      "request": { "kind": "mirror-db", "url": "https://mirror-a.example.org/core/os/x86_64/core.db" },
+      "error": "connect"
+    },
+    {
+      "request": { "kind": "mirror-db", "url": "https://mirror-b.example.org/core/os/x86_64/core.db" },
+      "response": {
+        "status": 200,
+        "headers": { "content-length": "11", "last-modified": "Thu, 01 Oct 2026 08:00:00 GMT" },
+        "body_text": "not a db 12"
+      }
+    },
+    {
+      "request": { "kind": "mirror-sig", "url": "https://mirror-b.example.org/core/os/x86_64/core.db.sig" },
+      "response": { "status": 200, "body_text": "sig" },
+      "then": "stall"
+    }
+  ]
+}

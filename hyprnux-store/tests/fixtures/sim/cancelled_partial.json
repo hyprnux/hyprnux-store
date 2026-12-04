@@ -1,0 +1,38 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "sim-old"
+    ],
+    "offered": {
+      "sim-new": "1.0-1",
+      "sim-old": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "cancelled_partial"
+      }
+    ],
+    "remove": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "cancelled_partial"
+      }
+    ],
+    "update": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "cancelled_partial"
+      }
+    ]
+  }
+}

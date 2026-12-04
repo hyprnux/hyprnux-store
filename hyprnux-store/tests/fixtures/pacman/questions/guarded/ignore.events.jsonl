@@ -1,0 +1,8 @@
+{"t": 119.743, "fd": "err", "text": ":: tree is in IgnorePkg/IgnoreGroup. Install anyway? [Y/n] "}
+{"t": 120.005, "fd": "in", "text": "n\n"}
+{"t": 120.037, "fd": "in-close"}
+{"t": 120.218, "fd": "err", "text": "n\n"}
+{"t": 121.024, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 121.038, "fd": "err", "text": "warning: skipping target: tree\n"}
+{"t": 157.305, "fd": "out", "text": " there is nothing to do\n"}
+{"t": 158.194, "exit": 0}

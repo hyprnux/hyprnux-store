@@ -1,0 +1,56 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "sim-old"
+    ],
+    "offered": {
+      "sim-new": "1.0-1",
+      "sim-old": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "wait_for_lock": true
+      },
+      {
+        "password": "given"
+      },
+      {
+        "hold": "cancel here"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "remove": [
+      {
+        "wait_for_lock": true
+      },
+      {
+        "password": "given"
+      },
+      {
+        "hold": "cancel here"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "update": [
+      {
+        "wait_for_lock": true
+      },
+      {
+        "password": "given"
+      },
+      {
+        "hold": "cancel here"
+      },
+      {
+        "end": "done"
+      }
+    ]
+  }
+}

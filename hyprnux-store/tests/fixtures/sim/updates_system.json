@@ -1,0 +1,37 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "zqxlib"
+    ],
+    "offered": {
+      "zqxlib": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "remove": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "update": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{"t": 10.311, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 127.003, "fd": "err", "text": ":: Replace man with core/man-db? [Y/n] "}
+{"t": 127.378, "fd": "in", "text": "y\n"}
+{"t": 127.474, "fd": "err", "text": "y\n"}
+{"t": 143.508, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 145.241, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 145.635, "fd": "out", "text": "\nPackages (7) db5.3-5.3.28-7  groff-1.24.1-1  less-1:710-1  libpipeline-1.5.8-1  man-1.0-1 [removal]  man-db-2.13.1-2  perl-5.42.2-2\n\nTotal Installed Size:  88.62 MiB\nNet Upgrade Size:      88.62 MiB\n\n"}
+{"t": 145.655, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 145.777, "fd": "in", "text": "y\n"}
+{"t": 145.796, "fd": "in-close"}
+{"t": 145.808, "fd": "err", "text": "y\n"}
+{"t": 145.949, "fd": "out", "text": "checking keyring...\n"}
+{"t": 182.681, "fd": "out", "text": "checking package integrity...\n"}
+{"t": 273.835, "fd": "out", "text": "loading package files...\n"}
+{"t": 283.093, "fd": "out", "text": "checking for file conflicts...\n"}
+{"t": 339.836, "fd": "out", "text": "checking available disk space...\n"}
+{"t": 340.3, "fd": "out", "text": ":: Processing package changes...\nremoving man...\n"}
+{"t": 345.991, "fd": "out", "text": "installing db5.3...\n"}
+{"t": 417.182, "fd": "out", "text": "installing perl...\n"}
+{"t": 951.638, "fd": "out", "text": "installing groff...\n"}
+{"t": 1021.388, "fd": "out", "text": "Optional dependencies for groff\n    netpbm: for use together with man -H command interaction in browsers\n    psutils: for use together with man -H command interaction in browsers\n    libxaw: for gxditview\n    perl-file-homedir: for use with glilypond\ninstalling libpipeline...\n"}
+{"t": 1036.576, "fd": "out", "text": "installing less...\n"}
+{"t": 1039.307, "fd": "out", "text": "installing man-db...\n"}
+{"t": 1082.221, "fd": "out", "text": "Optional dependencies for man-db\n    gzip [installed]\n"}
+{"t": 1285.39, "fd": "out", "text": ":: Running post-transaction hooks...\n(1/4) Creating temporary files...\n"}
+{"t": 1359.055, "fd": "out", "text": "(2/4) Reloading system manager configuration...\n"}
+{"t": 1530.968, "fd": "out", "text": "(3/4) Arming ConditionNeedsUpdate...\n"}
+{"t": 1699.439, "fd": "out", "text": "(4/4) Checking for old perl modules...\n"}
+{"t": 1794.56, "exit": 0}

@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Store
+Name[fr]=Boutique
+GenericName=App Store
+GenericName[fr]=Logithèque
+Comment=Find, install and update apps
+Comment[fr]=Trouver, installer et mettre à jour des apps
+Exec=/usr/bin/hyprnux-store %U
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+Keywords=apps;install;update;software;store;applications;uninstall;
+Keywords[fr]=apps;applications;installer;mettre à jour;logiciels;boutique;magasin;logithèque;désinstaller;
+StartupNotify=true
+DBusActivatable=true
+MimeType=x-scheme-handler/hyprnux-store;x-scheme-handler/appstream;application/vnd.flatpak.ref;
+StartupWMClass=hyprnux-store
+X-Hyprnux-AppId=hyprnux-store

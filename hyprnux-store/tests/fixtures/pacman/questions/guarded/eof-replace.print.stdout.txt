@@ -1,0 +1,6 @@
+core/db5.3 5.3.28-7 0
+core/perl 5.42.2-2 0
+core/groff 1.24.1-1 0
+core/libpipeline 1.5.8-1 0
+core/less 1:710-1 0
+core/man-db 2.13.1-2 0

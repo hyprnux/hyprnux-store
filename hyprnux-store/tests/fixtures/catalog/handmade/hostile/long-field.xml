@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HAND-MADE case "long field", not recorded: a summary past the text bound;
+     its component is skipped, the other kept.
+     See ../../PROVENANCE.md. -->
+<components version="1.0" origin="hyprnux-fixture-hostile">
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Good</id>
+  <name>Good</name>
+  <summary>The component beside the hostile one</summary>
+  <pkgname>hyprnux-fixture-good</pkgname>
+</component>
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.LongField</id>
+  <name>Long Field</name>
+  <summary>long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long</summary>
+</component>
+</components>

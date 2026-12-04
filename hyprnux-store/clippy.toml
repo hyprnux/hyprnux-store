@@ -1,0 +1,18 @@
+# The sync databases are read in memory and never extracted (see
+# `src/backend/pacman/syncdb/`): the `tar` crate still compiles its
+# extraction code, so calling it is a lint error. A process starts only
+# through `src/process.rs`, whose `ChildCommand::new` is the one place that
+# allows `Command::new` (a test checks that no other file of `src/` names it,
+# test modules apart, which may start this test binary itself). Every
+# descriptor is opened close-on-exec, tests included: a child started at the
+# same moment by another thread would inherit one that is not.
+disallowed-methods = [
+    { path = "tar::Archive::unpack", reason = "archives are read in memory, never extracted to disk" },
+    { path = "tar::Entry::unpack", reason = "archives are read in memory, never extracted to disk" },
+    { path = "tar::Entry::unpack_in", reason = "archives are read in memory, never extracted to disk" },
+    { path = "std::process::Command::new", reason = "a process starts only through src/process.rs's ChildCommand" },
+    { path = "rustix::pipe::pipe", reason = "no close-on-exec: any child started meanwhile inherits it; use std::io::pipe or rustix::pipe::pipe_with(PipeFlags::CLOEXEC)" },
+    { path = "rustix::io::dup", reason = "no close-on-exec: any child started meanwhile inherits it; use rustix::io::fcntl_dupfd_cloexec" },
+    { path = "libc::pipe", reason = "no close-on-exec: any child started meanwhile inherits it; use std::io::pipe" },
+    { path = "libc::dup", reason = "no close-on-exec: any child started meanwhile inherits it; use rustix::io::fcntl_dupfd_cloexec" },
+]

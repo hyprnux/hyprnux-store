@@ -1,0 +1,48 @@
+{
+  "seed": "empty",
+  "overrides": {
+    "installed": [
+      "zqxlib",
+      "zqxpaint",
+      "zqxtool"
+    ],
+    "offered": {
+      "zqxlib": "2.0-1"
+    }
+  },
+  "per_intent": {
+    "install": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "remove": [
+      {
+        "password": "given"
+      },
+      {
+        "end": "done"
+      }
+    ],
+    "update": [
+      {
+        "password": "given"
+      },
+      {
+        "bytes": [
+          0,
+          4096
+        ]
+      },
+      {
+        "hold": "download"
+      },
+      {
+        "end": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+image: archlinux@sha256:b21322c663be387c0ed9cbc7bbbfe18e41633ad4e7b7c77cfad45f128be20040
+pacman: Pacman v7.1.0 - libalpm v16.0.1
+first recording started: 2026-10-01T14:37:30Z
+recorded by a throwaway script (inner.sh runs inside the containers)

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Stand-in for /usr/bin/pacman-conf under the root helper's tests
+# (docs/privileged-helper.md section 8): started as
+# <sandbox>/usr/bin/pacman-conf with the environment cleared, it prints the
+# scenario's configuration and reads nothing else.
+#
+# - --repo-list: fake/repo-list, else "core" and "extra";
+# - no argument: fake/pacman-conf.dump, else [options], [core], [extra];
+# - anything else exits 64, "unexpected argv".
+set -u
+export LC_ALL=C
+
+self=$0
+case $self in
+*/usr/bin/pacman-conf) ;;
+*)
+    echo "fake-pacman-conf: not started as <sandbox>/usr/bin/pacman-conf: $self" >&2
+    exit 64
+    ;;
+esac
+fake=${self%/usr/bin/pacman-conf}/fake
+
+if (( $# == 1 )) && [[ $1 == --repo-list ]]; then
+    if [[ -f $fake/repo-list ]]; then
+        cat -- "$fake/repo-list"
+    else
+        printf 'core\nextra\n'
+    fi
+    exit 0
+fi
+if (( $# == 0 )); then
+    if [[ -f $fake/pacman-conf.dump ]]; then
+        cat -- "$fake/pacman-conf.dump"
+    else
+        printf '[options]\nArchitecture = x86_64\n[core]\nServer = https://mirror.invalid/core\n[extra]\nServer = https://mirror.invalid/extra\n'
+    fi
+    exit 0
+fi
+echo "fake-pacman-conf: unexpected argv: $*" >&2
+exit 64

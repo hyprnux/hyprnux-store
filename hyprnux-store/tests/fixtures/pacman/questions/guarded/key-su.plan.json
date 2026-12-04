@@ -1,0 +1,11 @@
+{
+ "installs": [
+  {
+   "repo": "recorderu",
+   "name": "recorder-keytest",
+   "version": "1-1"
+  }
+ ],
+ "removals": [],
+ "replacements": []
+}

@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "/usr/bin/pacman",
+  "--noprogressbar",
+  "-U",
+  "--",
+  "/run/hyprnux-store/00112233445566778899aabbccddeeff/cache/archlinux-keyring-20260909-1-any.pkg.tar.zst"
+ ],
+ "env": {
+  "LC_ALL": "C",
+  "PATH": "/usr/bin"
+ },
+ "form": "U",
+ "targets": [],
+ "stdin_closed_at_spawn": false,
+ "conf": "loud"
+}

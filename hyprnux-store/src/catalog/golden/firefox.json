@@ -1,0 +1,138 @@
+{
+  "id": "org.mozilla.firefox",
+  "aliases": [
+    "firefox.desktop"
+  ],
+  "kind": "application",
+  "offerings": [
+    {
+      "key": {
+        "source": "pacman",
+        "repo": "extra",
+        "name": "firefox"
+      },
+      "status": {
+        "state": "installed",
+        "version": "156.0.1-1",
+        "reason": "explicit",
+        "offered": "156.0.1-1",
+        "update": false
+      },
+      "download_bytes": 88960503,
+      "siblings": [],
+      "listing": {
+        "component": "org.mozilla.firefox",
+        "name": {
+          "C": "Firefox"
+        },
+        "summary": {
+          "C": "Fast, Private & Safe Web Browser"
+        },
+        "description": {
+          "C": [
+            {
+              "paragraph": "When it comes to your life online, you have a choice: accept the factory settings or put your privacy first."
+            }
+          ]
+        },
+        "developer": {
+          "C": "Mozilla"
+        },
+        "license": "MPL-2.0",
+        "categories": [
+          "Network",
+          "WebBrowser"
+        ],
+        "keywords": {
+          "C": [
+            "mozilla",
+            "internet",
+            "web"
+          ],
+          "fr": [
+            "Internet",
+            "WWW",
+            "Navigateur"
+          ]
+        }
+      }
+    },
+    {
+      "key": {
+        "source": "flatpak",
+        "installation": "user",
+        "remote": "flathub",
+        "ref": "app/org.mozilla.firefox/x86_64/stable"
+      },
+      "status": {
+        "state": "available",
+        "version": "156.0.1"
+      },
+      "download_bytes": null,
+      "siblings": [],
+      "listing": {
+        "component": "org.mozilla.firefox",
+        "name": {
+          "C": "Firefox"
+        },
+        "summary": {
+          "C": "Fast, Private & Safe Web Browser",
+          "fr": "Navigateur web rapide, privé et sûr"
+        },
+        "description": {
+          "C": [
+            {
+              "paragraph": "When it comes to your life online, you have a choice: accept the factory settings or put your privacy first."
+            }
+          ]
+        },
+        "developer": {
+          "C": "Mozilla"
+        },
+        "license": "MPL-2.0",
+        "categories": [
+          "Network",
+          "WebBrowser"
+        ],
+        "keywords": {
+          "C": [
+            "mozilla",
+            "internet",
+            "web"
+          ],
+          "fr": [
+            "Internet",
+            "WWW",
+            "Navigateur"
+          ]
+        }
+      }
+    },
+    {
+      "key": {
+        "source": "snap",
+        "name": "firefox"
+      },
+      "status": {
+        "state": "available",
+        "version": "156.0.1-1"
+      },
+      "download_bytes": null,
+      "siblings": [],
+      "listing": {
+        "component": null,
+        "name": {
+          "C": "firefox"
+        },
+        "summary": {
+          "C": "Mozilla Firefox web browser"
+        },
+        "description": {},
+        "developer": {},
+        "license": null,
+        "categories": [],
+        "keywords": {}
+      }
+    }
+  ]
+}

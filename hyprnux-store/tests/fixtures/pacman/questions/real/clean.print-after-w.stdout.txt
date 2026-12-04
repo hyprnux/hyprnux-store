@@ -1,0 +1,7 @@
+core/tzdata 2026e-1 0
+core/glibc 2.44+r50+g1848099f063e-1 0
+extra/tree 2.3.2-1 0
+core/openssl 3.6.5-1 0
+core/pam 1.7.3-1 0
+core/coreutils 9.12-2 0
+core/pcre2 10.49-1 0

@@ -1,0 +1,10 @@
+:: Starting full system upgrade...
+resolving dependencies...
+:: There are 3 providers available for java-runtime-headless:
+:: Repository extra
+   1) jre-openjdk-headless  2) jre21-openjdk-headless
+:: Repository custom
+   3) jre-custom-headless
+
+Enter a number (default=1): 
+looking for conflicting packages...

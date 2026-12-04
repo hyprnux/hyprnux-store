@@ -1,0 +1,60 @@
+{
+  "provenance": "hand-made: a first round where both databases and the extra signature are newer (core has no signature: 404), then a second round where the mirror says nothing changed",
+  "resolve": {
+    "mirror.example.org": ["93.184.215.14"]
+  },
+  "exchanges": [
+    {
+      "request": {
+        "kind": "mirror-db",
+        "url": "https://mirror.example.org/core/os/x86_64/core.db",
+        "if_modified_since": "Mon, 21 Sep 2026 14:13:20 GMT"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "last-modified": "Tue, 22 Sep 2026 14:13:20 GMT" },
+        "body": "core.db"
+      }
+    },
+    {
+      "request": { "kind": "mirror-sig", "url": "https://mirror.example.org/core/os/x86_64/core.db.sig" },
+      "response": { "status": 404 }
+    },
+    {
+      "request": {
+        "kind": "mirror-db",
+        "url": "https://mirror.example.org/extra/os/x86_64/extra.db",
+        "if_modified_since": "Tue, 22 Sep 2026 18:00:00 GMT"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "last-modified": "Wed, 23 Sep 2026 18:00:00 GMT" },
+        "body": "extra.db"
+      }
+    },
+    {
+      "request": { "kind": "mirror-sig", "url": "https://mirror.example.org/extra/os/x86_64/extra.db.sig" },
+      "response": {
+        "status": 200,
+        "headers": { "last-modified": "Wed, 23 Sep 2026 18:00:00 GMT" },
+        "body": "extra-db-sig.body"
+      }
+    },
+    {
+      "request": {
+        "kind": "mirror-db",
+        "url": "https://mirror.example.org/core/os/x86_64/core.db",
+        "if_modified_since": "Tue, 22 Sep 2026 14:13:20 GMT"
+      },
+      "response": { "status": 304 }
+    },
+    {
+      "request": {
+        "kind": "mirror-db",
+        "url": "https://mirror.example.org/extra/os/x86_64/extra.db",
+        "if_modified_since": "Wed, 23 Sep 2026 18:00:00 GMT"
+      },
+      "response": { "status": 304 }
+    }
+  ]
+}

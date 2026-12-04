@@ -1,0 +1,39 @@
+---
+title: "Hyprnux Store"
+audience: contributor
+---
+
+# Hyprnux Store
+
+The Hyprnux app store: find, install, update and remove apps from one
+window that follows your desktop's theme and accent color.
+
+## Build and run
+
+```bash
+cargo run --release
+```
+
+## Command line
+
+| Flag | Meaning |
+|------|---------|
+| `--lang <tag>` | Interface language, for example `fr` or `pt-BR`; by default the one Settings picks |
+| `--search <text>` | Open the search for this text |
+| `<link>` | Open a page: `hyprnux-store://app/<id>`, `appstream:<id>`, or a Flathub `.flatpakref` file |
+| `-h`, `--help` | Show the flag list and exit |
+
+An unknown flag or a bad value prints a message and exits with code 2
+without opening a window.
+
+The other flags serve the store's own background runs, Settings and the
+tests and checks of development; `hyprnux-store --help` lists them.
+
+One store runs per session. Launched again, it hands its search or link to
+the open window and exits. Links only open pages: nothing is installed,
+removed or started from one.
+
+## Development
+
+See `CONTRIBUTING.md` for the rules and the checks to run, and
+`docs/architecture.md` for the design.

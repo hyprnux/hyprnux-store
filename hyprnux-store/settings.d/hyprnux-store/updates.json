@@ -1,0 +1,115 @@
+{
+  "id": "store-updates",
+  "name": "$store.updates.name",
+  "icon": "download",
+  "category": "Applications",
+  "order": 1011,
+  "group": "$store.group",
+  "groupIcon": "storefront",
+  "configFile": "~/.config/hyprnux/store.json",
+  "configFormat": "json",
+  "policyFile": ["/etc/hyprnux/store-locks.json", "/usr/lib/hyprnux/store-locks.json"],
+  "sections": [
+    {
+      "title": "$store.updates.sections.automatic",
+      "controls": [
+        {
+          "type": "dropdown",
+          "key": "updates.mode",
+          "label": "$store.updates.updatesMode.label",
+          "info": "$store.updates.updatesMode.info",
+          "default": "notify",
+          "options": [
+            { "label": "$store.updates.updatesMode.options.notify", "value": "notify" },
+            { "label": "$store.updates.updatesMode.options.installApps", "value": "install-apps" },
+            { "label": "$store.updates.updatesMode.options.off", "value": "off" }
+          ]
+        },
+        {
+          "type": "toggle",
+          "key": "updates.notify",
+          "label": "$store.updates.updatesNotify.label",
+          "default": true,
+          "enabledWhen": { "key": "updates.mode", "ne": "off" },
+          "disabledReason": "$store.updates.offReason"
+        }
+      ]
+    },
+    {
+      "title": "$store.updates.sections.schedule",
+      "enabledWhen": { "key": "updates.mode", "ne": "off" },
+      "disabledReason": "$store.updates.offReason",
+      "controls": [
+        {
+          "type": "segmented",
+          "key": "updates.frequency",
+          "label": "$store.updates.updatesFrequency.label",
+          "default": "daily",
+          "options": [
+            { "label": "$store.updates.updatesFrequency.options.daily", "value": "daily" },
+            { "label": "$store.updates.updatesFrequency.options.weekly", "value": "weekly" },
+            { "label": "$store.updates.updatesFrequency.options.monthly", "value": "monthly" }
+          ]
+        },
+        {
+          "type": "dropdown",
+          "key": "updates.weekday",
+          "label": "$store.updates.updatesWeekday.label",
+          "default": "mon",
+          "enabledWhen": { "key": "updates.frequency", "eq": "weekly" },
+          "options": [
+            { "label": "$store.updates.updatesWeekday.options.mon", "value": "mon" },
+            { "label": "$store.updates.updatesWeekday.options.tue", "value": "tue" },
+            { "label": "$store.updates.updatesWeekday.options.wed", "value": "wed" },
+            { "label": "$store.updates.updatesWeekday.options.thu", "value": "thu" },
+            { "label": "$store.updates.updatesWeekday.options.fri", "value": "fri" },
+            { "label": "$store.updates.updatesWeekday.options.sat", "value": "sat" },
+            { "label": "$store.updates.updatesWeekday.options.sun", "value": "sun" }
+          ]
+        },
+        {
+          "type": "number",
+          "key": "updates.monthDay",
+          "label": "$store.updates.updatesMonthDay.label",
+          "info": "$store.updates.updatesMonthDay.info",
+          "default": 1,
+          "min": 1,
+          "max": 28,
+          "step": 1,
+          "enabledWhen": { "key": "updates.frequency", "eq": "monthly" }
+        },
+        {
+          "type": "time",
+          "key": "updates.time",
+          "label": "$store.updates.updatesTime.label",
+          "info": "$store.updates.updatesTime.info",
+          "default": "12:00",
+          "step": 15
+        }
+      ]
+    },
+    {
+      "title": "$store.updates.sections.updating",
+      "controls": [
+        {
+          "type": "toggle",
+          "key": "updates.onMetered",
+          "label": "$store.updates.updatesOnMetered.label",
+          "info": "$store.updates.updatesOnMetered.info",
+          "default": false,
+          "advanced": true,
+          "enabledWhen": { "key": "updates.mode", "ne": "off" },
+          "disabledReason": "$store.updates.offReason"
+        },
+        {
+          "type": "toggle",
+          "key": "updates.includeApps",
+          "label": "$store.updates.updatesIncludeApps.label",
+          "info": "$store.updates.updatesIncludeApps.info",
+          "default": true,
+          "advanced": true
+        }
+      ]
+    }
+  ]
+}

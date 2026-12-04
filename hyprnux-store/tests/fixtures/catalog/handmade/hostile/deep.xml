@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HAND-MADE case "deep", not recorded: elements nested past the depth
+     bound inside one component, which is skipped; the other is kept.
+     See ../../PROVENANCE.md. -->
+<components version="1.0" origin="hyprnux-fixture-hostile">
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Good</id>
+  <name>Good</name>
+  <summary>The component beside the hostile one</summary>
+  <pkgname>hyprnux-fixture-good</pkgname>
+</component>
+<component type="desktop-application">
+  <id>org.hyprnux.fixture.Deep</id>
+  <name>Deep</name>
+  <custom>
+  <x0>
+    <x1>
+      <x2>
+        <x3>
+          <x4>
+            <x5>
+              <x6>
+                <x7>
+                  <x8>
+                    <x9>
+                      <x10>
+                        <x11>
+                          <x12>
+                            <x13>
+                              <x14>
+                                <x15>
+                                  <x16>
+                                    <x17>
+                                      <x18>
+                                        <x19>
+      text
+                                        </x19>
+                                      </x18>
+                                    </x17>
+                                  </x16>
+                                </x15>
+                              </x14>
+                            </x13>
+                          </x12>
+                        </x11>
+                      </x10>
+                    </x9>
+                  </x8>
+                </x7>
+              </x6>
+            </x5>
+          </x4>
+        </x3>
+      </x2>
+    </x1>
+  </x0>
+  </custom>
+</component>
+</components>

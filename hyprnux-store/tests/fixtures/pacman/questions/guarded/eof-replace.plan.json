@@ -1,0 +1,36 @@
+{
+ "installs": [
+  {
+   "repo": "core",
+   "name": "db5.3",
+   "version": "5.3.28-7"
+  },
+  {
+   "repo": "core",
+   "name": "perl",
+   "version": "5.42.2-2"
+  },
+  {
+   "repo": "core",
+   "name": "groff",
+   "version": "1.24.1-1"
+  },
+  {
+   "repo": "core",
+   "name": "libpipeline",
+   "version": "1.5.8-1"
+  },
+  {
+   "repo": "core",
+   "name": "less",
+   "version": "1:710-1"
+  },
+  {
+   "repo": "core",
+   "name": "man-db",
+   "version": "2.13.1-2"
+  }
+ ],
+ "removals": [],
+ "replacements": []
+}

@@ -1,0 +1,21 @@
+{
+  "about": "Pacman packages without an AppStream component, for the search's golden queries: the public name, repository and one-line description (%DESC%) of each package in the Arch sync databases of 2026-10-02, and its kind as the classifier gives it (the case of the same package in ../classify/cases.json where there is one; otherwise a package not installed and without AppStream, so a system component). `installed` is a scenario, never this machine's state.",
+  "packages": [
+    { "name": "htop", "repo": "extra", "summary": "Interactive process viewer", "kind": "tool", "installed": true },
+    { "name": "yt-dlp", "repo": "extra", "summary": "A youtube-dl fork with additional features and fixes", "kind": "tool", "installed": true },
+    { "name": "gcc", "repo": "core", "summary": "The GNU Compiler Collection - C and C++ frontends", "kind": "tool", "installed": true },
+    { "name": "mesa", "repo": "extra", "summary": "Open-source OpenGL drivers", "kind": "system", "installed": true },
+    { "name": "linux", "repo": "core", "summary": "The Linux kernel and modules", "kind": "system", "installed": true },
+    { "name": "linux-firmware", "repo": "core", "summary": "Firmware files for Linux - Default set", "kind": "system", "installed": true },
+    { "name": "linux-headers", "repo": "core", "summary": "Headers and scripts for building modules for the Linux kernel", "kind": "system", "installed": true },
+    { "name": "glibc", "repo": "core", "summary": "GNU C Library", "kind": "system", "installed": true },
+    { "name": "gtk3", "repo": "extra", "summary": "GObject-based multi-platform GUI toolkit", "kind": "system", "installed": true },
+    { "name": "qt6-base", "repo": "extra", "summary": "A cross-platform application and UI framework", "kind": "system", "installed": true },
+    { "name": "python", "repo": "core", "summary": "The Python programming language", "kind": "system", "installed": true },
+    { "name": "noto-fonts", "repo": "extra", "summary": "Google Noto TTF fonts", "kind": "system", "installed": true },
+    { "name": "gst-plugins-good", "repo": "extra", "summary": "Multimedia graph framework - good plugins", "kind": "system", "installed": true },
+    { "name": "ripgrep", "repo": "extra", "summary": "A search tool that combines the usability of ag with the raw speed of grep", "kind": "system", "installed": false },
+    { "name": "firefox-i18n-fr", "repo": "extra", "summary": "French language pack for Firefox", "kind": "system", "installed": false },
+    { "name": "libreoffice-fresh-fr", "repo": "extra", "summary": "French language pack for LibreOffice Fresh", "kind": "system", "installed": false }
+  ]
+}

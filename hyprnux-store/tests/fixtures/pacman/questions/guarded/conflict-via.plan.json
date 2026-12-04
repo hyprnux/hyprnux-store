@@ -1,0 +1,11 @@
+{
+ "installs": [
+  {
+   "repo": "extra",
+   "name": "cronie",
+   "version": "1.7.2-2"
+  }
+ ],
+ "removals": [],
+ "replacements": []
+}

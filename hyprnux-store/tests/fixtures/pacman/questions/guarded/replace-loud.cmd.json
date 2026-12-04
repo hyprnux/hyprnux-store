@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "/usr/bin/pacman",
+  "--noprogressbar",
+  "-Su",
+  "--needed"
+ ],
+ "env": {
+  "LC_ALL": "C",
+  "PATH": "/usr/bin"
+ },
+ "form": "S",
+ "targets": [],
+ "stdin_closed_at_spawn": false,
+ "conf": "loud"
+}

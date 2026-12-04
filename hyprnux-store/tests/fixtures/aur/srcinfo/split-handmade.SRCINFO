@@ -1,0 +1,44 @@
+pkgbase = fooview
+	pkgdesc = A viewer for foo files (hand-made split fixture)
+	pkgver = 3.1.0
+	pkgrel = 2
+	epoch = 1
+	url = https://fooview.example.org
+	install = fooview.install
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	makedepends = cmake
+	makedepends = ninja
+	makedepends_x86_64 = nasm
+	checkdepends = python-pytest
+	depends = glibc
+	depends = libfoo>=2.0
+	depends_x86_64 = intel-media-driver
+	source = https://fooview.example.org/releases/fooview-3.1.0.tar.xz
+	source = 0001-fix-build.patch
+	source = fooview.desktop
+	sha256sums = 8ba645af1fe5b6e5d47df783f421222c7bcb43cc89b4001271dd52bd4705352b
+	sha256sums = 9f49bf10c8450628069353a8202e1f18ccb302319ef7475b98b3c523ba222762
+	sha256sums = 533185111a324acf299045644ed016b420d4df3548eab7b441b5037d51254f27
+	b2sums = bd79743e76ebfde85286396fe8562d98b9e254bf9ef0264e5071990607fef8243f5b537979ebb5c9c7993499c13c1e86a041648d59bab39ac0fe4d7dca478efe
+	b2sums = 84e7df44ed2419ec424d67b1bbd9885ee311419389d0a364d3f5e94bc44a9b4a3850e93c4ab3ccf01c20651cbc276d6d3fa933529f75ebe19a0acd187baa0718
+	b2sums = e55a324aa22b81496ef7e5cc98105cc23f424a994ab5f9542d0fe226234c8e22ce35694dcdcc0a7175b7bb4211281a1dab1fc5e6816ae6052f59d31ca7adf069
+
+pkgname = fooview
+	depends = glibc
+	depends = libfoo>=2.0
+	depends = fooview-data=1:3.1.0
+	provides = foo-viewer=3.1.0
+	conflicts = foo-viewer
+
+pkgname = fooview-data
+	pkgdesc = Data files for fooview
+	arch = any
+	depends = 
+
+pkgname = fooview-docs
+	pkgdesc = Documentation for fooview
+	arch = any
+	depends = 
+	optdepends = fooview: to open the examples

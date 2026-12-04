@@ -1,0 +1,10 @@
+{"t": 10.718, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 128.48, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 129.94, "fd": "out", "text": ":: The following package cannot be upgraded due to unresolvable dependencies:\n      recorder-plug\n\n"}
+{"t": 130.005, "fd": "err", "text": "warning: cannot resolve \"recorder-missing\", a dependency of \"recorder-plug\"\n:: Do you want to skip the above package for this upgrade? [y/N] "}
+{"t": 130.425, "fd": "in", "text": "n\n"}
+{"t": 130.464, "fd": "in-close"}
+{"t": 130.616, "fd": "err", "text": "n\n"}
+{"t": 130.649, "fd": "out", "text": ":: unable to satisfy dependency 'recorder-missing' required by recorder-plug\n"}
+{"t": 130.666, "fd": "err", "text": "error: failed to prepare transaction (could not satisfy dependencies)\n"}
+{"t": 153.848, "exit": 1}

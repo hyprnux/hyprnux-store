@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "/usr/bin/pacman",
+  "--noprogressbar",
+  "-Su",
+  "--needed",
+  "--",
+  "recorder/recorder-group"
+ ],
+ "env": {
+  "LC_ALL": "C",
+  "PATH": "/usr/bin"
+ },
+ "form": "C",
+ "targets": [
+  "recorder/recorder-group"
+ ],
+ "stdin_closed_at_spawn": true,
+ "conf": "stock"
+}

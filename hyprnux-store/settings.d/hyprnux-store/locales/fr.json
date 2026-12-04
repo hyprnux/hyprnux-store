@@ -1,0 +1,152 @@
+{
+  "store": {
+    "group": "Boutique",
+    "sources": {
+      "name": "Sources",
+      "sections": {
+        "available": "D’où viennent les applications",
+        "order": "Priorité des sources",
+        "privacy": "Confidentialité"
+      },
+      "pacmanEnabled": {
+        "label": "Applications du système (pacman)",
+        "disabledReason": "Introuvable sur cet ordinateur."
+      },
+      "flatpakEnabled": {
+        "label": "Applications Flatpak",
+        "disabledReason": "Flatpak n’est pas installé."
+      },
+      "flatpakOffer": "La Boutique peut installer Flatpak et Flathub depuis Découvrir.",
+      "flatpakScope": {
+        "label": "Installer les apps pour",
+        "disabledReason": "Nécessite Flatpak activé.",
+        "adminReason": "Seul un compte administrateur peut installer pour tout le monde.",
+        "options": {
+          "user": "Seulement moi",
+          "system": "Tout le monde"
+        }
+      },
+      "appimageEnabled": {
+        "label": "Applications AppImage"
+      },
+      "snapEnabled": {
+        "label": "Applications Snap",
+        "disabledReason": "Snap n’est pas installé ou pas démarré."
+      },
+      "aurEnabled": {
+        "label": "Applications de la communauté (AUR)",
+        "info": "Applications de bénévoles (AUR), construites ici. Vous relisez chacune avant.",
+        "disabledReason": "L’installation depuis l’AUR n’est pas disponible ici."
+      },
+      "aurWarning": "Construit sur votre ordinateur des logiciels non relus par Hyprnux.",
+      "aurConfirm": {
+        "title": "Activer les applications de la communauté ?",
+        "body": "Hyprnux ne vérifie pas ces applications : chacune contrôle tout l’ordinateur.",
+        "confirm": "Activer"
+      },
+      "aurConfirmEachInstall": {
+        "label": "Prévenir avant chaque application de la communauté",
+        "description": "La confirmation finale reste toujours affichée"
+      },
+      "aurBrowse": {
+        "label": "Afficher les apps de l’AUR dans la recherche",
+        "description": "Apps de la communauté, non vérifiées par Hyprnux"
+      },
+      "aurShowBuildScript": {
+        "label": "Montrer le script complet, pas seulement le résumé",
+        "disabledReason": "Nécessite les applications de la communauté."
+      },
+      "aurPreferredVariant": {
+        "label": "Préférer",
+        "info": "Le binaire de l’auteur, tel quel : ni construit ici, ni relu.",
+        "disabledReason": "$t(store.sources.aurShowBuildScript.disabledReason)",
+        "options": {
+          "binary": "Binaire de l’auteur",
+          "build": "Construire sur l’ordinateur",
+          "nightly": "Version de développement"
+        }
+      },
+      "aptEnabled": {
+        "label": "Applications Debian et Ubuntu (apt)"
+      },
+      "order": {
+        "label": "Ordre de préférence",
+        "description": "Glissez pour réordonner. La première l’emporte."
+      },
+      "widgets": {
+        "pacman": "$t(store.sources.pacmanEnabled.label)",
+        "flatpak": "$t(store.sources.flatpakEnabled.label)",
+        "appimage": "$t(store.sources.appimageEnabled.label)",
+        "snap": "$t(store.sources.snapEnabled.label)",
+        "aur": "$t(store.sources.aurEnabled.label)",
+        "apt": "$t(store.sources.aptEnabled.label)"
+      },
+      "imagesRemote": {
+        "label": "Images venant d’internet",
+        "info": "Images chargées depuis internet : le site voit quelle application vous regardez.",
+        "options": {
+          "ask": "Me demander",
+          "on": "Toujours afficher",
+          "off": "Ne jamais afficher"
+        }
+      }
+    },
+    "updates": {
+      "name": "Mises à jour",
+      "sections": {
+        "automatic": "Mises à jour automatiques",
+        "schedule": "Quand",
+        "updating": "Installation des mises à jour"
+      },
+      "offReason": "Désactivées : la Boutique montre les mises à jour à l’ouverture.",
+      "updatesMode": {
+        "label": "Mises à jour automatiques",
+        "info": "Le système et les nouvelles autorisations attendent toujours votre accord.",
+        "options": {
+          "notify": "Rechercher et me prévenir",
+          "installApps": "Installer celles des applications",
+          "off": "Désactivées"
+        }
+      },
+      "updatesNotify": {
+        "label": "Me prévenir quand des mises à jour sont prêtes"
+      },
+      "updatesFrequency": {
+        "label": "Fréquence",
+        "options": {
+          "daily": "Tous les jours",
+          "weekly": "Toutes les semaines",
+          "monthly": "Tous les mois"
+        }
+      },
+      "updatesWeekday": {
+        "label": "Jour de la semaine",
+        "options": {
+          "mon": "Lundi",
+          "tue": "Mardi",
+          "wed": "Mercredi",
+          "thu": "Jeudi",
+          "fri": "Vendredi",
+          "sat": "Samedi",
+          "sun": "Dimanche"
+        }
+      },
+      "updatesMonthDay": {
+        "label": "Jour du mois",
+        "info": "Jusqu’au 28, pour que chaque mois l’ait."
+      },
+      "updatesTime": {
+        "label": "Heure",
+        "info": "Si l’ordinateur est éteint, au prochain démarrage."
+      },
+      "updatesOnMetered": {
+        "label": "Rechercher aussi avec une connexion à données limitées",
+        "info": "Par exemple, le partage de connexion d’un téléphone."
+      },
+      "updatesIncludeApps": {
+        "label": "Inclure les applications dans « Tout mettre à jour »",
+        "info": "Désactivé : ce bouton ne met à jour que le système."
+      }
+    }
+  }
+}

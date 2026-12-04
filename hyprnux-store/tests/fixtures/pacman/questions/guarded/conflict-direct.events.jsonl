@@ -1,0 +1,8 @@
+{"t": 125.423, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 138.449, "fd": "out", "text": "resolving dependencies...\nlooking for conflicting packages...\n"}
+{"t": 139.107, "fd": "err", "text": ":: pcp-atop-7.2.1-1 and atop-2.13.0-1 are in conflict. Remove atop? [y/N] "}
+{"t": 139.564, "fd": "in", "text": "n\n"}
+{"t": 139.609, "fd": "in-close"}
+{"t": 139.715, "fd": "out", "text": ":: pcp-atop-7.2.1-1 and atop-2.13.0-1 are in conflict\n"}
+{"t": 139.741, "fd": "err", "text": "n\nerror: unresolvable package conflicts detected\nerror: failed to prepare transaction (conflicting dependencies)\n"}
+{"t": 150.306, "exit": 1}

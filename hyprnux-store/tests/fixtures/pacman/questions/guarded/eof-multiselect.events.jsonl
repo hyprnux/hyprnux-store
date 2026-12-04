@@ -1,0 +1,5 @@
+{"t": 0.209, "fd": "in-close"}
+{"t": 10.77, "fd": "out", "text": ":: There are 2 members in group recorder-group:\n:: Repository recorder\n"}
+{"t": 10.805, "fd": "err", "text": "\nEnter a selection (default=all): "}
+{"t": 11.185, "fd": "out", "text": "   1) recorder-grp-a  2) recorder-grp-b\n"}
+{"t": 11.65, "exit": 1}

@@ -1,0 +1,1 @@
+pacman --dbpath /priv -Syuw --needed --noconfirm -- extra/cfr

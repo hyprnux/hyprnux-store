@@ -1,0 +1,14 @@
+pkgbase = bazutil-git
+	pkgdesc = A utility fetched over git:// (hand-made fixture)
+	pkgver = r120.abc1234
+	pkgrel = 1
+	url = https://bazutil.example.org
+	arch = x86_64
+	license = BSD-3-Clause
+	makedepends = git
+	provides = bazutil
+	conflicts = bazutil
+	source = git://git.bazutil.example.org/bazutil.git
+	sha256sums = SKIP
+
+pkgname = bazutil-git

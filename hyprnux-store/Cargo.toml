@@ -1,0 +1,253 @@
+[package]
+name = "hyprnux-store"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Hyprnux Team"]
+description = "The Hyprnux app store"
+# The app; the root helper's entry points are the other binaries.
+default-run = "hyprnux-store"
+
+[dependencies]
+hyprnux-ui = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }
+# `image-without-codecs`: `image::Handle::from_rgba` for the app icons, no
+# decoder (the icon crate below draws every icon itself); the same feature
+# hyprnux-settings builds iced with.
+iced = { version = "0.14", features = ["advanced", "image-without-codecs", "wayland"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Safe fd-relative file calls (openat, mkdirat, renameat, futimens) for the
+# private runtime copy of the sync databases and the AppStream cache (with
+# the sealed `memfd`s gpgv reads), and the effective uid; `process` also gives
+# the pidfd of a child, and `event` the `poll` the bounded process runner and
+# the index watcher wait in, and `rand` the `getrandom` the root helper draws
+# its transaction ids from. `runtime`: the root helper's signal mask and
+# `sigwait` (`src/helper/signals.rs`); with each child's emptied mask and
+# gpgv's descriptor 3 (`src/process.rs`), and `libc` below, the crate's only
+# `unsafe`, which neither `std` nor another dependency offers; it adds no
+# crate. `thread`, `mount` and `net`: the AUR build's namespaces only
+# (`src/helper/aur/net/`): `unshare` and `setns` on a thread of its own, the
+# holder's bind mount, rtnetlink dumps over a netlink socket (no IP socket),
+# and the stage program's drop to the build account and read-only remounts.
+# Features of the same crate: they add no crate either.
+rustix = { version = "1", features = ["fs", "process", "event", "rand", "runtime", "thread", "mount", "net"] }
+# `signal(SIG_DFL)` in each child before `exec` (`src/process.rs`): `exec`
+# keeps an ignored signal ignored, and a store started with `SIGINT` ignored
+# could never interrupt pkexec or pacman. The stable, documented call `std`
+# makes in the same child for `SIGPIPE` (rustix's is in its experimental
+# `runtime` module); and `close_range` (`CLOSE_RANGE_CLOEXEC`) and `fcntl`
+# in each child, which rustix does not offer: only 0, 1, 2 and the input
+# descriptor survive `exec`. Already in the lock, it adds no crate.
+libc = "0.2"
+# inotify only (`file_watch::TargetsWatch`): the pacman index follows its
+# databases with it. The path dependency, not `hyprnux-ui`'s re-export, so the
+# backend stays free of the iced toolkit.
+hyprnux-appearance = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }
+# An app's `Icon=` value to a small RGBA bitmap: the icon theme lookup and a
+# PNG/SVG rasterizer for hostile files. Only `render_bounded` is used here;
+# the `unbounded-render` feature is a dev-dependency below. `jxl`: the
+# catalog's cached icons, which Arch ships as JPEG XL only.
+hyprnux-icons = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0", features = ["jxl"] }
+# The administrator's lock file, read by the same reader (and verdict) as the
+# root helper's. No feature: `test-trust` would compile `Trust::for_tests`
+# into the shipped binary (scripts/check-release-no-sim.sh refuses one that
+# has it).
+hyprnux-policy = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }
+# Language and region resolution, the catalogs, CLDR plural rules and number
+# formats, and the catalog checks Settings also runs. No feature: no
+# `datetime`, so no calendar data; its ICU4X crates are the versions
+# Settings' lock already has, with their compiled-in CLDR data.
+hyprnux-i18n = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }
+# The sync databases are gzip'd tars, read in memory and never extracted:
+# `tar` without its default `xattr` feature (the only one) is the header
+# reader alone, and its extraction helpers stay unused. `flate2` is already
+# in the lock through iced's PNG decoder, with the same pure-Rust backend.
+tar = { version = "0.4", default-features = false }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+# The AppStream catalogs are streamed through quick-xml's pull reader, with no
+# feature at all: no `encoding` (the reader refuses anything but UTF-8), no
+# serde. 0.38 is already in the lock through the Wayland protocol scanner.
+quick-xml = { version = "0.38", default-features = false }
+# The keyring pre-step checks the downloaded file against the database's
+# %SHA256SUM% and writes its %PGPSIG% as a `.sig`: RustCrypto's `sha2` (the
+# version the other Hyprnux crates use) without `std`, and `base64`, already
+# in the lock through `usvg`, with only its allocating decoder.
+sha2 = { version = "0.10", default-features = false }
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+# Before the install, the helper reads `.PKGINFO` from the checked keyring
+# file to compare it with the database entry (the split `-Sw` then `-U`
+# skips pacman's own comparison): `ruzstd`, a pure-Rust zstd decoder (MIT),
+# with `std` only (no `hash`: the sha256 already covers the bytes).
+ruzstd = { version = "0.9", default-features = false, features = ["std"] }
+# Error types of the backend and planner layers; 2.0 is already in the lock.
+thiserror = "2"
+# The Flathub file the store adds Flathub from (`/usr/share/hyprnux-store/
+# flathub.flatpakrepo`): its path, its walk from `/` by descriptor and its
+# strict text check, the same reader as Settings' (`flathub-file/`, a crate
+# of its own; it adds `rootfs`, the file primitives Settings' root helpers
+# share, by path: `hyprnux-rootfs`, outside hyprnux-settings).
+hyprnux-flathub-file = { path = "flathub-file" }
+# Unicode's General_Category (Unicode 17) for the editorial taglines: a
+# format character (Cf: the bidi controls, zero-width and invisible marks)
+# is refused, but for ZWNJ and ZWJ. Already in the lock, and built with this
+# feature, through rustybuzz (the icons' SVG text): no new crate or table.
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+# The channel a job reports on: its receiver is a `Stream` the app turns into
+# an iced `Task`, without the backend knowing iced. Already in the lock
+# through iced.
+futures-channel = "0.3"
+# The network seam (`net` feature, below): only `src/net/` uses these.
+#
+# HTTP/1.1 client. Exact pin: the checked resolver and the connector chain
+# use ureq's `unversioned` API (Resolver, DefaultResolver, the connectors,
+# Agent::with_parts), which has no semver promise. A bump of ureq,
+# ureq-proto or rustls-platform-verifier is its own commit, with the
+# resolver-to-connector path read again: no resolution and no "happy
+# eyeballs" may connect to an address the resolver did not return. No
+# default features: no gzip (the caps count wire bytes), no cookies, no
+# charset, no json, no socks.
+ureq = { version = "=3.4.2", default-features = false, features = ["rustls-no-provider", "platform-verifier"], optional = true }
+# The TLS provider ureq is handed explicitly: ring, not aws-lc-rs (aws-lc-sys
+# is cmake and a large C tree).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+# HTTP-date (IMF-fixdate and the two obsolete forms a recipient must
+# accept), no dependencies.
+httpdate = { version = "1", optional = true }
+# The app page's screenshots (`src/media.rs`): PNG, JPEG and WebP decoded
+# under `image::Limits`, off the UI thread. The version and the three
+# codecs hyprnux-ui already builds (`../hyprnux-ui/Cargo.toml`): no new
+# crate. Part of `net`: without it nothing is fetched, nothing decoded.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"], optional = true }
+# The session and system bus, in every build: the single instance
+# (`org.freedesktop.Application`, `src/bus/application.rs`) needs no network,
+# and with `net` also NetworkManager's connectivity signals and the update
+# notification. Already in the lock through hyprnux-ui, with the same
+# features; no HTTP or TLS crate under it. `futures-lite` (also in the lock,
+# under zbus) runs a bus future on its own thread.
+zbus = { version = "5.13", default-features = false, features = ["async-io"] }
+futures-lite = { version = "2", default-features = false, features = ["std"] }
+
+[features]
+default = ["net"]
+# The store's own network calls and the NetworkManager follower. A build
+# without it (`--no-default-features`) compiles no HTTP or TLS code at all:
+# the root helper's entry points build that way, and
+# scripts/check-release-no-sim.sh proves the result holds none. The bus
+# (zbus) is not part of it: the single instance works in both builds.
+net = ["dep:ureq", "dep:rustls", "dep:httpdate", "dep:image"]
+# The real pkexec in a release build (`elevation::RELEASE_PKEXEC`): the
+# review's Install starts the root helper's entry point through
+# `/usr/bin/pkexec`, and stays off while the helper is not installed. The
+# feature alone turns it on. Never a default feature: the PKGBUILD names it
+# (`--features net,pkexec`), and scripts/check-release-no-sim.sh requires
+# the packaged binary to hold it. A test build never starts pkexec; a debug
+# build does, whatever its features, as the package (the latest build run
+# from the checkout; `elevation::decide`).
+pkexec = []
+# The FIFO bench of the first real run, and nothing else: before `confirm`,
+# the app waits for the person's `G` on its private FIFO
+# (`planner/pacman_runner/gate.rs`). It runs the real pkexec, so it implies
+# `pkexec`. Built by hand from a reviewed commit, never a default feature
+# and never the PKGBUILD's: scripts/check-release-no-sim.sh refuses a
+# PKGBUILD that names it and a packaged binary that holds it.
+window-gate = ["pkexec"]
+
+[dev-dependencies]
+# TEST ONLY: `Trust::for_tests` for the lock-file tests and the shared
+# vectors (`src/config/vectors.rs`), and with `test-data` the vectors and
+# their runner. Never in [dependencies].
+hyprnux-policy = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0", features = ["test-trust", "test-data"] }
+# TEST ONLY: `render`, the unbounded rasterizer, for tests whose icons are
+# known fixtures (a test's drawing then needs no clock). Never in
+# [dependencies]; a test that reads a hostile icon uses `render_bounded`.
+# `test-data`: the fixtures' path.
+hyprnux-icons = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0", features = ["unbounded-render", "test-data"] }
+# TEST ONLY: the shared resolution vectors (`src/i18n/language.rs`), as
+# bytes. Never in [dependencies].
+hyprnux-i18n = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0", features = ["test-data"] }
+# TEST ONLY: a headless iced view to look into (the same one hyprnux-ui uses).
+iced_test = "0.14"
+# TEST ONLY: a seccomp filter that fails one `fsync` of a test's child
+# process, to prove the journal's file and folder flushes are made
+# (`src/planner/journal/tests.rs`), and the syscall numbers it names
+# (`libc`, above). Never in [dependencies].
+seccompiler = { version = "0.5", default-features = false }
+
+[[bin]]
+name = "hyprnux-store"
+path = "src/main.rs"
+
+# The root helper's entry points, one per polkit action
+# (docs/privileged-helper.md). All five, and the commit runner below, are
+# built from one file, which takes its program from the binary's name at
+# build time; their code is
+# `src/helper/`, whose tests run in the app's test build. They are
+# shipped built without the `net` feature, and
+# scripts/check-release-no-sim.sh proves each holds no network, UI or bus
+# code and no test seam. `maintain` has no binary until its `unlock` verb is
+# written (docs/privileged-helper.md section 4); its family
+# stays in `src/helper/` for that.
+[[bin]]
+name = "hyprnux-store-helper-update"
+path = "src/bin/hyprnux-store-helper.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyprnux-store-helper-install"
+path = "src/bin/hyprnux-store-helper.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyprnux-store-helper-remove"
+path = "src/bin/hyprnux-store-helper.rs"
+test = false
+doc = false
+
+# The AUR entry points (section 9). install-aur ships in the helper package
+# (the PKGBUILD's `_entry_points`); helper-build ships in no package since the
+# AUR apps are built under the person's account.
+[[bin]]
+name = "hyprnux-store-helper-build"
+path = "src/bin/hyprnux-store-helper.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyprnux-store-helper-install-aur"
+path = "src/bin/hyprnux-store-helper.rs"
+test = false
+doc = false
+
+# The commit runner the transient unit starts (not a pkexec target), from
+# the same file and under the same checks.
+[[bin]]
+name = "hyprnux-store-commit"
+path = "src/bin/hyprnux-store-helper.rs"
+test = false
+doc = false
+
+# The AUR checker (section 9.7), run by the root helper through
+# `systemd-run --pipe` as `hyprnux-aurbuild`; it ships in no package. Its own
+# file: none of the helper's modules is part of it.
+[[bin]]
+name = "hyprnux-store-aurbuild-check"
+path = "src/bin/hyprnux-store-aurbuild-check.rs"
+# The AUR build's stage program (section 9.3): container root in every build
+# container, never a pkexec target. Its code is `src/helper/aur/stage/`,
+# tested in the app's test build; it ships in no package.
+[[bin]]
+name = "hyprnux-store-aurbuild-stage"
+path = "src/bin/hyprnux-store-aurbuild-stage.rs"
+test = false
+doc = false
+
+# Keep in sync with hyprnux-ui's own `[patch.crates-io]` (see that
+# workspace's Cargo.toml and vendor/iced_wgpu-0.14.0/PATCH.md): a
+# `[patch.crates-io]` only applies to the workspace root it's declared in,
+# and this crate depends on `iced`/`hyprnux-ui` directly rather than as a
+# member of hyprnux-ui's own workspace, so it needs its own copy of this
+# block to actually build against the patched renderer.
+[patch.crates-io]
+iced_wgpu = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }

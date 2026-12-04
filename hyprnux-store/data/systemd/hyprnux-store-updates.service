@@ -1,0 +1,40 @@
+# Hyprnux Store: one update check with no window (hyprnux-store-updates.timer starts it). It runs
+# as the session's user, never as root (the store refuses root), lists the updates into
+# ~/.local/state/hyprnux-store/updates.json and tells the session's notification server.
+[Unit]
+Description=Check for app updates
+PartOf=graphical-session.target
+After=graphical-session.target
+# The apps' automatic update, at the same scheduled run; it does nothing unless updates.mode is
+# install-apps. Not ordered: this check may wait hours for « Open ».
+Wants=hyprnux-store-autoupdate.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/hyprnux-store --check-updates --await-open
+# Ten database downloads at their 300 s cap and the AppStream data at its 600 s fit in an hour,
+# then the process waits up to 8 h for a click on the notification's « Open »; the timer starts no second run while this one is active.
+# A run stuck past it is stopped and the next day's tries again, with nothing half-written (every
+# file is replaced by a rename, and the state folder's lock goes with the process).
+TimeoutStartSec=9h
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+UMask=0077
+# Read-only everywhere but the private copy of the databases, the state folder and the cache
+# folder (the AppStream data), which systemd makes 0700 before the run (the store checks the same
+# rule).
+ProtectSystem=strict
+RuntimeDirectory=hyprnux-store
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+StateDirectory=hyprnux-store
+StateDirectoryMode=0700
+CacheDirectory=hyprnux-store
+CacheDirectoryMode=0700
+ReadWritePaths=%t/hyprnux-store %S/hyprnux-store %C/hyprnux-store
+# The session bus and systemd-resolved (AF_UNIX), the mirrors (AF_INET, AF_INET6).
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native

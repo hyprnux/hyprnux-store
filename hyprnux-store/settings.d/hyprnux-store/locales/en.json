@@ -1,0 +1,152 @@
+{
+  "store": {
+    "group": "Store",
+    "sources": {
+      "name": "Sources",
+      "sections": {
+        "available": "Where apps come from",
+        "order": "Source priority",
+        "privacy": "Privacy"
+      },
+      "pacmanEnabled": {
+        "label": "System apps (pacman)",
+        "disabledReason": "Not found on this computer."
+      },
+      "flatpakEnabled": {
+        "label": "Flatpak apps",
+        "disabledReason": "Flatpak is not installed."
+      },
+      "flatpakOffer": "The Store can set up Flatpak and Flathub from Discover.",
+      "flatpakScope": {
+        "label": "Install apps for",
+        "disabledReason": "Needs Flatpak turned on.",
+        "adminReason": "Only an administrator account can install for everyone.",
+        "options": {
+          "user": "Only me",
+          "system": "Everyone"
+        }
+      },
+      "appimageEnabled": {
+        "label": "AppImage apps"
+      },
+      "snapEnabled": {
+        "label": "Snap apps",
+        "disabledReason": "Snap is not installed or not running."
+      },
+      "aurEnabled": {
+        "label": "Community apps (AUR)",
+        "info": "Volunteer apps (AUR), built here. You review each one first.",
+        "disabledReason": "Installing from the AUR is not available here."
+      },
+      "aurWarning": "Builds on your computer software not reviewed by Hyprnux.",
+      "aurConfirm": {
+        "title": "Turn on community apps?",
+        "body": "Hyprnux does not check these apps: each controls the whole computer.",
+        "confirm": "Turn on"
+      },
+      "aurConfirmEachInstall": {
+        "label": "Warn before every community app",
+        "description": "The final confirmation is always shown"
+      },
+      "aurBrowse": {
+        "label": "Show AUR apps in search",
+        "description": "Community apps, not checked by Hyprnux"
+      },
+      "aurShowBuildScript": {
+        "label": "Show the full script, not just the summary",
+        "disabledReason": "Needs community apps turned on."
+      },
+      "aurPreferredVariant": {
+        "label": "Prefer",
+        "info": "The author’s binary as is: not built here, not reviewed.",
+        "disabledReason": "$t(store.sources.aurShowBuildScript.disabledReason)",
+        "options": {
+          "binary": "Author’s binary",
+          "build": "Build on this computer",
+          "nightly": "Development version"
+        }
+      },
+      "aptEnabled": {
+        "label": "Debian and Ubuntu apps (apt)"
+      },
+      "order": {
+        "label": "Preferred order",
+        "description": "Drag to reorder. The top source wins."
+      },
+      "widgets": {
+        "pacman": "$t(store.sources.pacmanEnabled.label)",
+        "flatpak": "$t(store.sources.flatpakEnabled.label)",
+        "appimage": "$t(store.sources.appimageEnabled.label)",
+        "snap": "$t(store.sources.snapEnabled.label)",
+        "aur": "$t(store.sources.aurEnabled.label)",
+        "apt": "$t(store.sources.aptEnabled.label)"
+      },
+      "imagesRemote": {
+        "label": "Pictures from the internet",
+        "info": "Images load from the internet: the site sees which app you view.",
+        "options": {
+          "ask": "Ask me",
+          "on": "Always show",
+          "off": "Never show"
+        }
+      }
+    },
+    "updates": {
+      "name": "Updates",
+      "sections": {
+        "automatic": "Automatic updates",
+        "schedule": "When",
+        "updating": "Installing updates"
+      },
+      "offReason": "Off: the Store shows updates when you open it.",
+      "updatesMode": {
+        "label": "Automatic updates",
+        "info": "The system and new permissions always wait for your OK.",
+        "options": {
+          "notify": "Check and tell me",
+          "installApps": "Install app updates",
+          "off": "Off"
+        }
+      },
+      "updatesNotify": {
+        "label": "Tell me when updates are ready"
+      },
+      "updatesFrequency": {
+        "label": "How often",
+        "options": {
+          "daily": "Every day",
+          "weekly": "Every week",
+          "monthly": "Every month"
+        }
+      },
+      "updatesWeekday": {
+        "label": "Day of the week",
+        "options": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
+      },
+      "updatesMonthDay": {
+        "label": "Day of the month",
+        "info": "Up to the 28th, so that every month has it."
+      },
+      "updatesTime": {
+        "label": "Time",
+        "info": "If the computer is off, at the next start."
+      },
+      "updatesOnMetered": {
+        "label": "Also check on limited-data connections",
+        "info": "For example, a phone hotspot."
+      },
+      "updatesIncludeApps": {
+        "label": "Include apps in “Update everything”",
+        "info": "Off: that button updates only the system."
+      }
+    }
+  }
+}

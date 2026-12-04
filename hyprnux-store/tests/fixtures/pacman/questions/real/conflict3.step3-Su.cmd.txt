@@ -1,0 +1,1 @@
+pacman -Su --needed --noconfirm -- extra/pipewire-pulse

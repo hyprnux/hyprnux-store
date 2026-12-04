@@ -1,0 +1,17 @@
+{"t": 5.112, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 139.35, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 139.872, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 139.931, "fd": "out", "text": "\nPackages (2) recorder-lib-2-1  recorder-app-1-1\n\nTotal Installed Size:  0.00 MiB\nNet Upgrade Size:      0.00 MiB\n\n"}
+{"t": 139.966, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 140.199, "fd": "in", "text": "y\n"}
+{"t": 140.229, "fd": "in-close"}
+{"t": 140.626, "fd": "err", "text": "y\n"}
+{"t": 140.778, "fd": "out", "text": "checking keyring...\n"}
+{"t": 163.717, "fd": "out", "text": "checking package integrity...\n"}
+{"t": 188.443, "fd": "out", "text": "loading package files...\n"}
+{"t": 188.685, "fd": "out", "text": "checking for file conflicts...\n"}
+{"t": 188.704, "fd": "out", "text": "checking available disk space...\n"}
+{"t": 189.079, "fd": "out", "text": ":: Processing package changes...\nupgrading recorder-lib...\n"}
+{"t": 189.591, "fd": "out", "text": "installing recorder-app...\n"}
+{"t": 254.062, "fd": "out", "text": ":: Running post-transaction hooks...\n(1/1) Arming ConditionNeedsUpdate...\n"}
+{"t": 312.255, "exit": 0}

@@ -1,0 +1,13 @@
+{"t": 126.592, "fd": "out", "text": ":: Starting full system upgrade...\n"}
+{"t": 139.707, "fd": "out", "text": "resolving dependencies...\n"}
+{"t": 139.789, "fd": "out", "text": "looking for conflicting packages...\n"}
+{"t": 140.423, "fd": "out", "text": "\nPackages (1) tree-2.3.2-1\n\nTotal Installed Size:  0.09 MiB\n\n"}
+{"t": 140.509, "fd": "err", "text": ":: Proceed with installation? [Y/n] "}
+{"t": 140.757, "fd": "in", "text": "y\n"}
+{"t": 140.787, "fd": "in-close"}
+{"t": 140.94, "fd": "err", "text": "y\n"}
+{"t": 141.169, "fd": "out", "text": "checking keyring...\n"}
+{"t": 165.739, "fd": "out", "text": "checking package integrity...\n"}
+{"t": 174.604, "fd": "err", "text": "error: tree: signature from \"Jelle van der Waa <jelle@vdwaa.nl>\" is invalid\n:: File /var/cache/pacman/pkg/tree-2.3.2-1-x86_64.pkg.tar.zst is corrupted (invalid or corrupted package (PGP signature)).\nDo you want to delete it? [Y/n] error: failed to commit transaction (invalid or corrupted package (PGP signature))\n"}
+{"t": 190.656, "fd": "out", "text": "Errors occurred, no packages were upgraded.\n"}
+{"t": 191.612, "exit": 1}

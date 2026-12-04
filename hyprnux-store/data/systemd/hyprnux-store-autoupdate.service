@@ -1,0 +1,28 @@
+# Hyprnux Store: the automatic update of the person's own Flatpak apps (updates.mode =
+# install-apps), which hyprnux-store-updates.service pulls in at each scheduled run. As the
+# session's user, never as root (the store refuses root); Flatpak --user only, never pacman and
+# never the system's Flatpak apps. Any other mode, no network, a metered link, the battery, an
+# update that adds permissions or an app at its end of life: nothing installs, the app waits.
+[Unit]
+Description=Update your own Flatpak apps
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/hyprnux-store --auto-update
+# Each app's update is bounded at 30 min and the store takes at most 256 apps a run; a run stuck
+# past this is stopped (Flatpak deploys an app atomically) and the next run tries again.
+TimeoutStartSec=3h
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+# Read-only everywhere but the user's Flatpak installation and Flatpak's cache. No
+# RestrictNamespaces: Flatpak runs its install triggers under bubblewrap.
+ProtectSystem=strict
+PrivateTmp=yes
+ReadWritePaths=-%h/.local/share/flatpak -%C/flatpak
+# The session and system buses (logind for the inhibitor), the remotes.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+SystemCallArchitectures=native

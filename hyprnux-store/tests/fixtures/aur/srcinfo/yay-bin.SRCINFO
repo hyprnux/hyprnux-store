@@ -1,0 +1,25 @@
+pkgbase = yay-bin
+	pkgdesc = Yet another yogurt. Pacman wrapper and AUR helper written in go. Pre-compiled.
+	pkgver = 12.4.2
+	pkgrel = 1
+	url = https://github.com/Jguer/yay
+	arch = x86_64
+	arch = aarch64
+	arch = armv7h
+	license = GPL-3.0-or-later
+	depends = pacman>6.1
+	depends = git
+	optdepends = sudo: privilege elevation
+	optdepends = doas: privilege elevation
+	provides = yay
+	conflicts = yay
+	options = !strip
+	options = !debug
+	source_x86_64 = https://github.com/Jguer/yay/releases/download/v12.4.2/yay_12.4.2_x86_64.tar.gz
+	sha256sums_x86_64 = 920b6b331c7d2ff0b53253fd704825ee5054644d76abc9c959ed904577f633ae
+	source_aarch64 = https://github.com/Jguer/yay/releases/download/v12.4.2/yay_12.4.2_aarch64.tar.gz
+	sha256sums_aarch64 = b3db5c5d7a1601f6738c60fb90c2d2d9babfbd3eb9ca37f3c1572efbe414eefc
+	source_armv7h = https://github.com/Jguer/yay/releases/download/v12.4.2/yay_12.4.2_armv7h.tar.gz
+	sha256sums_armv7h = f5b9771a864bd9dd6814077f18dd8d4a5c7da6dc7cd94249b2bad0190b0dd333
+
+pkgname = yay-bin
