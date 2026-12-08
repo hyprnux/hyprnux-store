@@ -29,7 +29,7 @@ dependencies = [
 [[package]]
 name = "hyprnux-policy"
 version = "0.1.0"
-source = "git+https://github.com/hyprnux/hyprnux-toolkit?tag=v1.0.0#e4cd7a3e89abecde457bd8f1990d3c2a17bef80e"
+source = "git+https://github.com/hyprnux/hyprnux-toolkit?tag=v1.0.0#166e09c13b5d86c7048e504dd5f183e314623dc6"
 dependencies = [
  "rustix",
  "serde_core",
@@ -81,7 +81,7 @@ dependencies = [
 [[package]]
 name = "rootfs"
 version = "0.1.0"
-source = "git+https://github.com/hyprnux/hyprnux-toolkit?tag=v1.0.0#e4cd7a3e89abecde457bd8f1990d3c2a17bef80e"
+source = "git+https://github.com/hyprnux/hyprnux-toolkit?tag=v1.0.0#166e09c13b5d86c7048e504dd5f183e314623dc6"
 dependencies = [
  "hyprnux-policy",
  "rustix",
