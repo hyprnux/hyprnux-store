@@ -244,7 +244,7 @@ fn each_pinned_download_has_its_own_line_and_one_confirmation_covers_them() {
 
 /// The warning, word for word, once above the pinned downloads.
 #[test]
-fn the_pinned_downloads_come_under_security_s_sentence() {
+fn the_pinned_downloads_come_under_the_pinned_warning() {
     let fr = i18n("fr");
     let facts = build_facts(&plan(&[(1, 1)]), false, &BTreeSet::new(), false, &fr);
     let (heading, warning) = facts.pinned_heading.expect("a pinned download");

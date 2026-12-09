@@ -3,10 +3,15 @@
 //! (`lib/libalpm/version.c`), [`Depend`] is `alpm_dep_from_string` and
 //! `_alpm_depcmp` (`lib/libalpm/deps.c`).
 //!
-//! The ported code is derived from pacman and libalpm:
-//! Copyright (c) 2006-2025 Pacman Development Team
+//! The ported code is derived from pacman and libalpm (`version.c`,
+//! `deps.c`): Copyright (c) 2006-2025 Pacman Development Team
 //! <pacman-dev@lists.archlinux.org>, Copyright (c) 2002-2006 by Judd Vinet
-//! <jvinet@zeroflux.org>. The original code is
+//! <jvinet@zeroflux.org>, Copyright (c) 2005 by Aurelien Foret
+//! <orelien@chez.com>, Copyright (c) 2005, 2006 by Miklos Vajna
+//! <vmiklos@frugalware.org>. The test vectors come from
+//! `test/util/vercmptest.sh`: Copyright (c) 2009-2025 by Pacman Development
+//! Team <pacman-dev@lists.archlinux.org>, Copyright (c) 2008 by Dan McGee
+//! <dan@archlinux.org>. The original code is
 //! SPDX-License-Identifier: GPL-2.0-or-later.
 //!
 //! The port is exact, segment rules and oddities included (`1.5` equals
