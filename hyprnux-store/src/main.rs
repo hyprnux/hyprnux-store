@@ -140,6 +140,22 @@ mod ui;
 #[cfg_attr(not(feature = "net"), allow(dead_code))]
 mod url;
 
+/// The root the closed list is read from: the system's. A debug build run
+/// under the test stand-in for the elevation reads that stand-in's sandbox
+/// instead, so a process test ships its own entries; a release build never
+/// reads a sandbox.
+fn headless_root() -> backend::SystemRoot {
+    #[cfg(all(debug_assertions, not(test)))]
+    {
+        if let Some(root) = elevation::Elevation::stand_in_sandbox()
+            .and_then(|base| backend::SystemRoot::sandbox(base).ok())
+        {
+            return root;
+        }
+    }
+    backend::SystemRoot::real()
+}
+
 /// `--install-headless <name>` on the real system: its stream on stdout,
 /// its controls from stdin and the signals; the exit status.
 fn headless_install(name: &ident::PackageName, signals: Option<helper::signals::Signals>) -> u8 {
@@ -188,7 +204,7 @@ fn headless_install(name: &ident::PackageName, signals: Option<helper::signals::
     #[cfg(feature = "net")]
     let network = sources::updates::SystemNetwork;
     let seams = headless::run::Seams {
-        list: headless::list::HEADLESS_PACKAGES,
+        list: headless::list::of_system(&headless_root()),
         store_version: env!("CARGO_PKG_VERSION"),
         runtime: if root {
             None
@@ -234,7 +250,7 @@ fn headless_plan(name: &ident::PackageName) -> (String, u8) {
     headless::run::plan(
         name,
         headless::run::PlanSeams {
-            list: headless::list::HEADLESS_PACKAGES,
+            list: headless::list::of_system(&headless_root()),
             backend: Box::new(move || headless_backend(&system)),
             plan_cap: headless::PLAN_CAP,
         },

@@ -2220,24 +2220,28 @@ mod tests {
 
     #[test]
     fn install_headless_and_plan_take_a_name_and_their_json_flag() {
-        let pets: PackageName = "hyprnux-pets".parse().unwrap();
+        let example: PackageName = "hyprnux-example".parse().unwrap();
         for line in [
-            &["--install-headless", "hyprnux-pets", "--json-lines"][..],
-            &["--install-headless=hyprnux-pets", "--json-lines"],
-            &["--json-lines", "--install-headless", "hyprnux-pets"],
+            &["--install-headless", "hyprnux-example", "--json-lines"][..],
+            &["--install-headless=hyprnux-example", "--json-lines"],
+            &["--json-lines", "--install-headless", "hyprnux-example"],
         ] {
             assert_eq!(
                 headless(line),
-                Ok(Command::InstallHeadless(pets.clone())),
+                Ok(Command::InstallHeadless(example.clone())),
                 "{line:?}"
             );
         }
         for line in [
-            &["--plan", "hyprnux-pets", "--json"][..],
-            &["--plan=hyprnux-pets", "--json"],
-            &["--json", "--plan", "hyprnux-pets"],
+            &["--plan", "hyprnux-example", "--json"][..],
+            &["--plan=hyprnux-example", "--json"],
+            &["--json", "--plan", "hyprnux-example"],
         ] {
-            assert_eq!(headless(line), Ok(Command::Plan(pets.clone())), "{line:?}");
+            assert_eq!(
+                headless(line),
+                Ok(Command::Plan(example.clone())),
+                "{line:?}"
+            );
         }
         // The list is the run's to check, after the parse.
         assert_eq!(
@@ -2251,53 +2255,53 @@ mod tests {
     #[test]
     fn a_headless_line_with_anything_else_is_refused() {
         for line in [
-            &["--install-headless", "hyprnux-pets"][..],
-            &["--install-headless", "hyprnux-pets", "--json"],
-            &["--plan", "hyprnux-pets"],
-            &["--plan", "hyprnux-pets", "--json-lines"],
-            &["--plan", "hyprnux-pets", "--json", "--json"],
+            &["--install-headless", "hyprnux-example"][..],
+            &["--install-headless", "hyprnux-example", "--json"],
+            &["--plan", "hyprnux-example"],
+            &["--plan", "hyprnux-example", "--json-lines"],
+            &["--plan", "hyprnux-example", "--json", "--json"],
             &[
                 "--install-headless",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--plan",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--json",
                 "--json-lines",
             ],
             &[
                 "--install-headless",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--install-headless",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--json-lines",
             ],
             &[
                 "--install-headless",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--json-lines",
                 "--theme",
                 "dark",
             ],
             &[
                 "--install-headless",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--json-lines",
                 "--check-updates",
             ],
             &[
                 "--install-headless",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--json-lines",
                 "--help",
             ],
-            &["--plan", "hyprnux-pets", "--json", "-h"],
+            &["--plan", "hyprnux-example", "--json", "-h"],
             &[
                 "--install-headless",
-                "hyprnux-pets",
+                "hyprnux-example",
                 "--json-lines",
                 "appstream:x",
             ],
-            &["--json-lines=1", "--install-headless", "hyprnux-pets"],
+            &["--json-lines=1", "--install-headless", "hyprnux-example"],
             &["--install-headless"],
             &["--plan"],
             &["--json"],
@@ -2318,14 +2322,14 @@ mod tests {
             "-rf",
             "--json",
             ".hidden",
-            "extra/hyprnux-pets",
-            "hyprnux-core/hyprnux-pets",
-            "pets now",
-            "pets;reboot",
-            "pets\nnext",
+            "extra/hyprnux-example",
+            "hyprnux-core/hyprnux-example",
+            "example now",
+            "example;reboot",
+            "example\nnext",
             "$(reboot)",
-            "../pets",
-            "pétsé",
+            "../example",
+            "exämple",
             long.as_str(),
         ] {
             let inline = format!("--install-headless={name}");
@@ -2345,7 +2349,7 @@ mod tests {
         use std::os::unix::ffi::OsStringExt;
         let outcome = parse_os([
             OsString::from("--install-headless"),
-            OsString::from_vec(b"pets\xff".to_vec()),
+            OsString::from_vec(b"example\xff".to_vec()),
             OsString::from("--json-lines"),
             OsString::from("--help"),
         ]);

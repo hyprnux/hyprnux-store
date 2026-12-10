@@ -43,6 +43,10 @@ pub const REQUEST: &str = "request.json";
 pub const CANCEL: &str = "cancel.json";
 /// What the service says.
 pub const STATE: &str = "state.json";
+/// The service's mark of a clean install: an empty file, made just before
+/// `done`, that the page's provider removes when it asks Settings to read the
+/// pages again (the install may have added one).
+pub const RELOAD: &str = "reload.pending";
 
 /// The biggest request or cancellation.
 pub const REQUEST_BYTES_MAX: u64 = 512;

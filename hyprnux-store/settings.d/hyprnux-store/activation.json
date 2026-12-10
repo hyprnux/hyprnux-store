@@ -1,0 +1,28 @@
+{
+  "$schema": "https://docs.hyprnux.org/standard/schema/manifest-v1.schema.json",
+  "schemaVersion": 1,
+  "requires": ["exports@1", "live-source@1", "providers@1"],
+  "app": "org.hyprnux.store",
+  "id": "activation",
+  "technical": true,
+  "providers": {
+    "activation": {
+      "exec": "/usr/lib/hyprnux-store-settings/settings-provider",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "protocol": 1,
+      "live": {
+        "actions": {
+          "install": "user",
+          "cancel": "user",
+          "plan": "readOnly"
+        },
+        "access": {
+          "write": ["~/.local/state/org.hyprnux.store/activation"]
+        }
+      }
+    }
+  },
+  "exports": {
+    "provider:activation": 1
+  }
+}

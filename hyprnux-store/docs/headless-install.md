@@ -4,15 +4,15 @@ title: "Headless install"
 
 # Headless install
 
-The contract of the window-less mode that Settings runs to install one package (« Activer le chat »
-installs `hyprnux-pets`). The code is `src/headless/` and `src/root_lane.rs`; §16 lists where it
-refines this text.
+The contract of the window-less mode that Settings runs to install one package, the package of an
+activation entry that Settings turns on (§11). The code is `src/headless/` and `src/root_lane.rs`;
+§16 lists where it refines this text.
 
 ## 1. Hard-stop check
 
 **Verdict: nothing new is needed.** No new root right, no new helper verb, no new polkit action,
 and nothing but the existing helper runs pacman as root. The headless mode is the GUI's install
-path without the window. It follows the Flatpak enabler of the Flathub card: a constant package, planned by
+path without the window. It follows the Flatpak enabler of the Flathub card: a listed package, planned by
 the pacman backend, run by the `PacmanRunner` through the helper's `install`.
 
 | Requirement | Holds because | Evidence |
@@ -51,9 +51,9 @@ review); Settings choosing the repository, or a third-party one; headless consen
   `--json`/`--json-lines` exits 2 with no output on stdout. `--help` is such a flag: on a headless
   line it does not win, the line is refused. A name that does not parse also exits 2 with no
   output, and stderr does not echo it.
-- **`<name>`:** the bare pacman package name, `hyprnux-pets`.
+- **`<name>`:** the bare pacman package name, `hyprnux-example`.
   Parsed with `PackageName::from_str` (`src/ident.rs`: ASCII `[A-Za-z0-9@._+-]`, no leading `-`
-  or `.`, at most 255 bytes), then it must be in the compiled-in list (§11). Not an AppStream
+  or `.`, at most 255 bytes), then it must be in the closed list (§11). Not an AppStream
   `AppId` (no catalog entry to resolve), and not `repo/name` (`/` fails the parse): the repository
   is the index's choice (`PacmanIndex::install_target`, `src/backend/pacman/index/mod.rs:1003`),
   since a caller pinning one could skip an edition's gating (`index/install_target.rs:6-11`).
@@ -78,7 +78,7 @@ review); Settings choosing the repository, or a third-party one; headless consen
 
 ## 4. Plan command
 
-`hyprnux-store --plan hyprnux-pets --json` prints one JSON object on stdout and exits. It uses
+`hyprnux-store --plan hyprnux-example --json` prints one JSON object on stdout and exits. It uses
 camelCase, like `updates.json`:
 
 ```json
@@ -230,21 +230,20 @@ install apps » / « La Boutique Hyprnux a besoin de votre mot de passe pour ins
 Reason: the message is bound to the one entry point this request really reaches, and truly says who asks.
 A new action means a new pkexec target and root surface: a hard stop and a security review.
 
-The prompt names no package, so Settings says it first, beside the toggle: « Pour activer le chat, la
-Boutique va installer hyprnux-pets ».
+The prompt names no package, so Settings says it first, beside the toggle: « Pour activer cette
+fonction, la Boutique va installer hyprnux-example ».
 
 ## 11. Closed list
 
-**Yes.** A closed list, compiled into the Store, used by both modes:
-`HEADLESS_PACKAGES = [("hyprnux-pets", HYPRNUX)]`. HYPRNUX is the repository group of
-`protected-packages.json` (`hyprnux-core`, `hyprnux-pro`, `hyprnux-enterprise`, `hyprnux-testing`:
-ours, signed). A name outside
-the list exits 2 with `request` / `not_allowed`, before any read.
+**Yes.** A closed list, made of the system's activation entries (see « Activation entries » below)
+and used by both modes: one line `(package, HYPRNUX)` for each valid entry
+(`headless::list::of_system`, the list the activation service is held to as well). HYPRNUX is the
+repository group of `protected-packages.json` (`hyprnux-core`, `hyprnux-pro`, `hyprnux-enterprise`,
+`hyprnux-testing`: ours, signed). A name with no valid entry, or on a system with no entry at all,
+exits 2 with `request` / `not_allowed`, before any read. No package is named in the Store.
 
-**Where `hyprnux-pets` is published.** `hyprnux-pets` 0.1.0-12 is only in the `testing` channel
-(`repositories/testing.yaml`), not in `core`, `pro` or `enterprise`. On a real machine « Activer le
-chat » therefore works only once it is promoted from `testing` to `core`, which is the publisher's
-act. Until then the plan has no line from a HYPRNUX repository and the run ends `refused` `rule` /
+**Where the package is published.** An entry names a package, not a repository. Until the package
+is in a HYPRNUX repository the plan has no line from one and the run ends `refused` `rule` /
 `target`, or `failed` when no repository has it. The tests use doubles only.
 
 - **It is not a privilege boundary.** Any process of the user can already run `pkexec` on the
@@ -257,8 +256,9 @@ act. Until then the plan has no line from a HYPRNUX repository and the run ends 
 - **The rule-based alternative** (any official package, conditions 1 to 5): a future Settings toggle
   needs no Store release; but it allows hooks, services and system-wide packages nobody chose for a
   toggle, and every rule gap becomes reachable behind a password that reads like routine.
-- **Cost of the list:** one constant line and a review per new toggle. A Settings manifest can
-  never extend it.
+- **Cost of the list:** one entry file, shipped by the package that wants to be activated, and no
+  Store release. The entry is root's and its grammar is closed; a Settings manifest can never
+  extend the list.
 
 ### Activation entries
 
@@ -324,7 +324,7 @@ Never a real install, never a real pkexec (`docs/privileged-helper.md` §8).
   `protected`, `slow` (cancel mid-download), `version-mismatch`, `locks-contradiction`,
   `hook-failure`, `key-missing`, with `fake-pacman`, `fake-systemd-run` and the gates.
 - **Process:** the debug binary with `HYPRNUX_STORE_ELEVATE_CMD` and `HYPRNUX_STORE_ROOT` on a
-  sandbox (`tests/headless_cli.rs`): the refusals before the plan only (command line, list, `busy`,
+  sandbox, whose own activation entries are the list (`tests/headless_cli.rs`): the refusals before the plan only (command line, list, `busy`,
   a lane folder that is a link), each with one terminal line and no window. A debug binary plans
   with the system's own `pacman-conf` and `pacman`, which no test runs, so stdin cancel, EOF and
   signals in every phase are runner tests over the same code (`src/headless/run_tests.rs`).
@@ -335,7 +335,7 @@ Never a real install, never a real pkexec (`docs/privileged-helper.md` §8).
 ## 15. Open questions, with the defaults chosen
 
 1. **Pending upgrades.** The plan is `-Sup` and the commit `-Su` (`argv/mod.rs:17-27`), so installing
-   `hyprnux-pets` would also apply every pending system upgrade, kernel included. **Default: a sixth
+   `hyprnux-example` would also apply every pending system upgrade, kernel included. **Default: a sixth
    check**, « no `Action::Upgrade` line », refused as `rule` / `updates_pending` before the password;
    Settings then offers « Mettre à jour d'abord », which opens the Store's Updates page. A toggle never
    upgrades the system unseen. Alternative (`--variant headless-upgrades=allow`): allow upgrades.
@@ -348,8 +348,8 @@ Never a real install, never a real pkexec (`docs/privileged-helper.md` §8).
 3. **Activity.** **Default: yes**, headless runs write the journal with a new `Origin::Settings`
    (« Installé par Réglages »). It is written in the journal; Activity does not show it yet
 .
-4. **Repository.** That `hyprnux-pets` is published in a HYPRNUX repository is not verified here;
-   the project's maintainers confirm it.
+4. **Repository.** That the package of an entry is published in a HYPRNUX repository is not verified
+   here; the package's maintainers confirm it.
 5. **Turning the toggle off.** It removes nothing: removal is out of scope (`remove` is another
    action).
 
@@ -364,6 +364,8 @@ Never a real install, never a real pkexec (`docs/privileged-helper.md` §8).
   check's own call, without its AppStream fetch. It runs on a metered link too: the install is the
   person's explicit act, so `updates.onMetered` does not apply. A refresh that fails or finds
   `db.lck` held is not a refusal: the plan works from the copy as it is.
+- **The list's root:** the entries are read from the system's `/`. A debug build run under the test
+  stand-in (§14) reads the stand-in's sandbox instead; a release build never reads a sandbox.
 - **Builds without `net`:** no refresh and no `offline` check; the plan uses the copy as it is.
 - **Signals and stdin:** they are taken by threads of the Store and only ask the run to cancel;
   after `cancellable:false` the run ignores them, and a bad stdin line ends the reading of stdin.

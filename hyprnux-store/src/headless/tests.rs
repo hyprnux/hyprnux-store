@@ -3,14 +3,17 @@
 //! and refusal code, the line renderer against golden lines, the stdin
 //! reader and the root lane's lock. Whole runs are `run_tests.rs`.
 
+use std::fs;
 use std::sync::Mutex;
 
 use serde_json::Value;
 
 use super::control::{read_controls, Input, STDIN_LINES_MAX, STDIN_LINE_MAX};
 use super::line::{failure_code, render, Code, Line, LINE_MAX, PROTOCOL};
-use super::list::{find, Allowed, HEADLESS_PACKAGES, HYPRNUX};
+use super::list::{find, of_system, Allowed, HYPRNUX};
 use super::rule::{check, check_outcome, differs, Facts, Reason};
+use crate::activation::entries;
+use crate::backend::SystemRoot;
 use crate::helper::exit::Exit;
 use crate::helper::protocol::{
     self, Action, Outcome, Phase as HelperPhase, PlanPackage, PlanRemoval, PlanReplacement,
@@ -25,20 +28,85 @@ use crate::test_support::{runtime_fixture, Scratch};
 // ---------------------------------------------------------------------------
 // The closed list
 
+/// A sandbox standing for `/`, with the entries' folder made (0755 at
+/// every level) and one entry file per `(id, package)`.
+fn system_with(packages: &[(&str, &str)]) -> (Scratch, SystemRoot) {
+    use std::os::unix::fs::PermissionsExt;
+    let scratch = Scratch::new("headless-list");
+    fs::set_permissions(scratch.path(), fs::Permissions::from_mode(0o755)).unwrap();
+    let mut dir = scratch.path().to_path_buf();
+    for part in entries::DIR.trim_start_matches('/').split('/') {
+        dir.push(part);
+        fs::create_dir(&dir).unwrap();
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    for (id, package) in packages {
+        let text = format!(
+            "{{\"v\":1,\"id\":\"{id}\",\"package\":\"{package}\",\
+             \"unit\":\"{package}.service\",\"file\":\"{id}/{id}.json\",\
+             \"key\":\"{id}.enabled\",\"version\":1}}"
+        );
+        let path = dir.join(format!("{id}.json"));
+        fs::write(&path, text).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+    }
+    let root = SystemRoot::sandbox(scratch.path()).unwrap();
+    (scratch, root)
+}
+
 #[test]
-fn the_list_is_hyprnux_pets_from_the_hyprnux_repositories_alone() {
-    assert_eq!(HEADLESS_PACKAGES.len(), 1);
-    assert_eq!(HEADLESS_PACKAGES[0].name, "hyprnux-pets");
-    assert_eq!(
-        HEADLESS_PACKAGES[0].repos,
-        [
-            "hyprnux-core",
-            "hyprnux-pro",
-            "hyprnux-enterprise",
-            "hyprnux-testing"
-        ]
-    );
-    assert_eq!(HEADLESS_PACKAGES[0].repos, HYPRNUX);
+fn the_list_is_the_entries_packages_from_the_hyprnux_repositories_alone() {
+    let (_scratch, root) = system_with(&[("demo", "hyprnux-example"), ("other", "hyprnux-other")]);
+    let list = of_system(&root);
+    let names: Vec<&str> = list.iter().map(|allowed| allowed.name).collect();
+    assert_eq!(names, ["hyprnux-example", "hyprnux-other"]);
+    for allowed in list {
+        assert_eq!(
+            allowed.repos,
+            [
+                "hyprnux-core",
+                "hyprnux-pro",
+                "hyprnux-enterprise",
+                "hyprnux-testing"
+            ]
+        );
+        assert_eq!(allowed.repos, HYPRNUX);
+    }
+}
+
+#[test]
+fn an_entry_that_is_not_valid_adds_nothing_to_the_list() {
+    use std::os::unix::fs::PermissionsExt;
+    let (scratch, root) = system_with(&[("demo", "hyprnux-example")]);
+    let dir = scratch.path().join(entries::DIR.trim_start_matches('/'));
+    // An unknown field, and an id that is not the name of the file.
+    for (name, text) in [
+        (
+            "extra.json",
+            r#"{"v":1,"id":"extra","package":"hyprnux-extra","unit":"a.service","file":"a.json","key":"a","version":1,"more":1}"#,
+        ),
+        (
+            "wrong.json",
+            r#"{"v":1,"id":"other","package":"hyprnux-wrong","unit":"a.service","file":"a.json","key":"a","version":1}"#,
+        ),
+    ] {
+        let path = dir.join(name);
+        fs::write(&path, text).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+    }
+    let names: Vec<&str> = of_system(&root).iter().map(|a| a.name).collect();
+    assert_eq!(names, ["hyprnux-example"]);
+}
+
+#[test]
+fn a_system_without_entries_has_an_empty_list() {
+    use std::os::unix::fs::PermissionsExt;
+    let scratch = Scratch::new("headless-list-none");
+    fs::set_permissions(scratch.path(), fs::Permissions::from_mode(0o755)).unwrap();
+    let root = SystemRoot::sandbox(scratch.path()).unwrap();
+    assert!(of_system(&root).is_empty());
+    let (_scratch, root) = system_with(&[]);
+    assert!(of_system(&root).is_empty());
 }
 
 /// The group is the shipped protected list's `HYPRNUX`.
@@ -60,22 +128,29 @@ fn hyprnux_is_the_protected_list_s_group() {
 
 #[test]
 fn only_a_listed_name_is_found() {
-    let pets: PackageName = "hyprnux-pets".parse().unwrap();
+    let (_scratch, root) = system_with(&[("demo", "hyprnux-example")]);
+    let list = of_system(&root);
+    let example: PackageName = "hyprnux-example".parse().unwrap();
     assert_eq!(
-        find(HEADLESS_PACKAGES, &pets).map(|a| a.name),
-        Some("hyprnux-pets")
+        find(list, &example).map(|a| a.name),
+        Some("hyprnux-example")
     );
-    for other in ["vlc", "hyprnux-pets-extra", "Hyprnux-pets", "hyprnux-pet"] {
+    for other in [
+        "vlc",
+        "hyprnux-example-extra",
+        "Hyprnux-example",
+        "hyprnux-exampl",
+    ] {
         let name: PackageName = other.parse().unwrap();
-        assert!(find(HEADLESS_PACKAGES, &name).is_none(), "{other}");
+        assert!(find(list, &name).is_none(), "{other}");
     }
 }
 
 // ---------------------------------------------------------------------------
 // The rule, a pure function
 
-const PETS: Allowed = Allowed {
-    name: "hyprnux-pets",
+const EXAMPLE: Allowed = Allowed {
+    name: "hyprnux-example",
     repos: HYPRNUX,
 };
 
@@ -89,8 +164,8 @@ fn line(repo: &str, name: &str, action: Action, third: bool) -> PlanPackage {
     }
 }
 
-fn pets() -> PlanPackage {
-    line("hyprnux-core", "hyprnux-pets", Action::Install, false)
+fn example() -> PlanPackage {
+    line("hyprnux-core", "hyprnux-example", Action::Install, false)
 }
 
 fn outcome_of(targets: &[&str], plan: Vec<PlanPackage>) -> Outcome {
@@ -120,119 +195,140 @@ fn facts<'a>(targets: &'a [String], plan: &'a [PlanPackage]) -> Facts<'a> {
 
 #[test]
 fn the_plain_install_of_the_listed_package_passes() {
-    let targets = vec!["hyprnux-pets".to_string()];
-    let plan = [pets(), line("extra", "libpet", Action::Install, false)];
-    assert_eq!(check(&PETS, &facts(&targets, &plan)), Ok(()));
+    let targets = vec!["hyprnux-example".to_string()];
+    let plan = [
+        example(),
+        line("extra", "libexample", Action::Install, false),
+    ];
+    assert_eq!(check(&EXAMPLE, &facts(&targets, &plan)), Ok(()));
     // Pinned to a repository of its entry, too.
-    let pinned = vec!["hyprnux-pro/hyprnux-pets".to_string()];
-    let plan = [line("hyprnux-pro", "hyprnux-pets", Action::Install, false)];
-    assert_eq!(check(&PETS, &facts(&pinned, &plan)), Ok(()));
+    let pinned = vec!["hyprnux-pro/hyprnux-example".to_string()];
+    let plan = [line(
+        "hyprnux-pro",
+        "hyprnux-example",
+        Action::Install,
+        false,
+    )];
+    assert_eq!(check(&EXAMPLE, &facts(&pinned, &plan)), Ok(()));
 }
 
 #[test]
 fn condition_1_a_removal_is_refused() {
-    let targets = vec!["hyprnux-pets".to_string()];
-    let plan = [pets()];
+    let targets = vec!["hyprnux-example".to_string()];
+    let plan = [example()];
     let mut with = facts(&targets, &plan);
     with.removals = true;
-    assert_eq!(check(&PETS, &with), Err(Reason::Removal));
-    let mut outcome = outcome_of(&["hyprnux-pets"], vec![pets()]);
+    assert_eq!(check(&EXAMPLE, &with), Err(Reason::Removal));
+    let mut outcome = outcome_of(&["hyprnux-example"], vec![example()]);
     outcome.removals.push(PlanRemoval {
         name: "man".parse().unwrap(),
         version: "1.0-1".into(),
     });
-    assert_eq!(check_outcome(&PETS, &outcome), Err(Reason::Removal));
+    assert_eq!(check_outcome(&EXAMPLE, &outcome), Err(Reason::Removal));
 }
 
 #[test]
 fn condition_2_a_replacement_is_refused() {
-    let targets = vec!["hyprnux-pets".to_string()];
-    let plan = [pets()];
+    let targets = vec!["hyprnux-example".to_string()];
+    let plan = [example()];
     let mut with = facts(&targets, &plan);
     with.replacements = true;
-    assert_eq!(check(&PETS, &with), Err(Reason::Replacement));
-    let mut outcome = outcome_of(&["hyprnux-pets"], vec![pets()]);
+    assert_eq!(check(&EXAMPLE, &with), Err(Reason::Replacement));
+    let mut outcome = outcome_of(&["hyprnux-example"], vec![example()]);
     outcome.replacements.push(PlanReplacement {
         old: "man".parse().unwrap(),
         new: "core/man-db".parse().unwrap(),
     });
-    assert_eq!(check_outcome(&PETS, &outcome), Err(Reason::Replacement));
+    assert_eq!(check_outcome(&EXAMPLE, &outcome), Err(Reason::Replacement));
 }
 
 #[test]
 fn condition_3_a_third_party_line_is_refused_even_a_dependency() {
-    let targets = vec!["hyprnux-pets".to_string()];
-    let plan = [pets(), line("mine", "libpet", Action::Install, true)];
+    let targets = vec!["hyprnux-example".to_string()];
+    let plan = [example(), line("mine", "libexample", Action::Install, true)];
     assert_eq!(
-        check(&PETS, &facts(&targets, &plan)),
+        check(&EXAMPLE, &facts(&targets, &plan)),
         Err(Reason::ThirdParty)
     );
     let outcome = outcome_of(
-        &["hyprnux-pets"],
-        vec![line("hyprnux-core", "hyprnux-pets", Action::Install, true)],
+        &["hyprnux-example"],
+        vec![line(
+            "hyprnux-core",
+            "hyprnux-example",
+            Action::Install,
+            true,
+        )],
     );
-    assert_eq!(check_outcome(&PETS, &outcome), Err(Reason::ThirdParty));
+    assert_eq!(check_outcome(&EXAMPLE, &outcome), Err(Reason::ThirdParty));
 }
 
 #[test]
 fn condition_4_the_target_must_be_exactly_the_listed_package() {
-    let plan = [pets()];
+    let plan = [example()];
     for targets in [
         vec![],
         vec!["vlc".to_string()],
-        vec!["hyprnux-pets".to_string(), "vlc".to_string()],
-        vec!["extra/hyprnux-pets".to_string()],
-        vec!["hyprnux-pets-x".to_string()],
+        vec!["hyprnux-example".to_string(), "vlc".to_string()],
+        vec!["extra/hyprnux-example".to_string()],
+        vec!["hyprnux-example-x".to_string()],
     ] {
         assert_eq!(
-            check(&PETS, &facts(&targets, &plan)),
+            check(&EXAMPLE, &facts(&targets, &plan)),
             Err(Reason::Target),
             "{targets:?}"
         );
     }
-    let targets = vec!["hyprnux-pets".to_string()];
+    let targets = vec!["hyprnux-example".to_string()];
     // Its line from a repository outside its entry, as an upgrade, or none.
     for plan in [
-        vec![line("extra", "hyprnux-pets", Action::Install, false)],
-        vec![line("hyprnux-core", "hyprnux-pets", Action::Upgrade, false)],
-        vec![line("extra", "libpet", Action::Install, false)],
-        vec![pets(), pets()],
+        vec![line("extra", "hyprnux-example", Action::Install, false)],
+        vec![line(
+            "hyprnux-core",
+            "hyprnux-example",
+            Action::Upgrade,
+            false,
+        )],
+        vec![line("extra", "libexample", Action::Install, false)],
+        vec![example(), example()],
     ] {
         assert_eq!(
-            check(&PETS, &facts(&targets, &plan)),
+            check(&EXAMPLE, &facts(&targets, &plan)),
             Err(Reason::Target),
             "{plan:?}"
         );
     }
     // Not an install.
-    let plan = [pets()];
+    let plan = [example()];
     let mut with = facts(&targets, &plan);
     with.install = false;
-    assert_eq!(check(&PETS, &with), Err(Reason::Target));
-    let mut outcome = outcome_of(&["hyprnux-pets"], vec![pets()]);
+    assert_eq!(check(&EXAMPLE, &with), Err(Reason::Target));
+    let mut outcome = outcome_of(&["hyprnux-example"], vec![example()]);
     outcome.verb = "sysupgrade".into();
-    assert_eq!(check_outcome(&PETS, &outcome), Err(Reason::Target));
+    assert_eq!(check_outcome(&EXAMPLE, &outcome), Err(Reason::Target));
 }
 
 #[test]
 fn condition_6_a_pending_upgrade_riding_along_is_refused() {
-    let targets = vec!["hyprnux-pets".to_string()];
-    let plan = [pets(), line("core", "linux", Action::Upgrade, false)];
+    let targets = vec!["hyprnux-example".to_string()];
+    let plan = [example(), line("core", "linux", Action::Upgrade, false)];
     assert_eq!(
-        check(&PETS, &facts(&targets, &plan)),
+        check(&EXAMPLE, &facts(&targets, &plan)),
         Err(Reason::UpdatesPending)
     );
-    let outcome = outcome_of(&["hyprnux-pets"], plan.to_vec());
-    assert_eq!(check_outcome(&PETS, &outcome), Err(Reason::UpdatesPending));
+    let outcome = outcome_of(&["hyprnux-example"], plan.to_vec());
+    assert_eq!(
+        check_outcome(&EXAMPLE, &outcome),
+        Err(Reason::UpdatesPending)
+    );
 }
 
 #[test]
 fn an_outcome_that_differs_says_what_the_rule_sees_else_plan_differs() {
-    let mut outcome = outcome_of(&["hyprnux-pets"], vec![pets()]);
+    let mut outcome = outcome_of(&["hyprnux-example"], vec![example()]);
     assert_eq!(differs(&outcome), Reason::PlanDiffers);
     outcome
         .plan
-        .push(line("mine", "libpet", Action::Install, true));
+        .push(line("mine", "libexample", Action::Install, true));
     assert_eq!(differs(&outcome), Reason::ThirdParty);
     outcome.replacements.push(PlanReplacement {
         old: "man".parse().unwrap(),
@@ -246,7 +342,7 @@ fn an_outcome_that_differs_says_what_the_rule_sees_else_plan_differs() {
         version: "1.0-1".into(),
     });
     assert_eq!(differs(&outcome), Reason::Replacement);
-    assert_eq!(check_outcome(&PETS, &outcome), Err(Reason::Replacement));
+    assert_eq!(check_outcome(&EXAMPLE, &outcome), Err(Reason::Replacement));
     outcome.removals.push(PlanRemoval {
         name: "nano".parse().unwrap(),
         version: "8.0-1".into(),
@@ -254,8 +350,8 @@ fn an_outcome_that_differs_says_what_the_rule_sees_else_plan_differs() {
     assert_eq!(differs(&outcome), Reason::Removal);
     // A pending upgrade alone is a plan that differs: only 1 to 3 are read.
     let outcome = outcome_of(
-        &["hyprnux-pets"],
-        vec![pets(), line("core", "linux", Action::Upgrade, false)],
+        &["hyprnux-example"],
+        vec![example(), line("core", "linux", Action::Upgrade, false)],
     );
     assert_eq!(differs(&outcome), Reason::PlanDiffers);
 }
@@ -461,12 +557,12 @@ fn each_line_is_its_golden_line() {
     assert_eq!(
         text(&Line::Result {
             problems: false,
-            changed: &["hyprnux-pets".parse().unwrap()],
+            changed: &["hyprnux-example".parse().unwrap()],
             pacnew: &[],
             hook_failures: &[],
             store_updated: false,
         }),
-        "{\"t\":\"result\",\"status\":\"done\",\"changed\":[\"hyprnux-pets\"],\
+        "{\"t\":\"result\",\"status\":\"done\",\"changed\":[\"hyprnux-example\"],\
          \"pacnew\":[],\"hook_failures\":[],\"store_updated\":false}\n"
     );
     assert_eq!(
@@ -484,7 +580,7 @@ fn each_line_is_its_golden_line() {
 
 #[test]
 fn the_outcome_line_is_the_helper_s_own_shape() {
-    let outcome = outcome_of(&["hyprnux-pets"], vec![pets()]);
+    let outcome = outcome_of(&["hyprnux-example"], vec![example()]);
     assert_eq!(
         render(&Line::Outcome(&outcome)),
         protocol::to_line(&protocol::HelperMessage::Outcome(outcome.clone()))

@@ -1,0 +1,157 @@
+{
+  "about": "Lines the Store's activation provider answers as shown, in order, against a folder and a state that each case sets first. Request lines are sent on the standard input, one case at a time, to the provider started afresh. Comparison is that of the standard's examples/provider-live/conformance.json: every field a case gives must be in the answer with that value, an object may hold more fields, an array must hold every element the case lists, an empty object or array only asks for the type; a message is never compared. Beyond it, a case may say: entries (the ids of the valid entries there are, exactly), state (the object written as state.json, or null for no file), marker (put or remove the reload marker), takeRequest (remove request.json and cancel.json first, as the service does), absent (dotted paths the answer must not have), folder (the request.json and cancel.json there are after the case, by name, with their content: no other of the two), markerAfter (whether the marker is left).",
+  "watch": "~/.local/state/org.hyprnux.store/activation",
+  "cases": [
+    {
+      "name": "hello names protocol 1, the live@1 capability, and snapshot and invoke",
+      "request": "{\"hyprnuxProvider\":1,\"id\":0,\"op\":\"hello\",\"params\":{\"capabilities\":[\"live@1\"],\"engine\":\"hyprnux-settings/0.9.0\",\"protocols\":[1]}}",
+      "answer": {"id": 0, "result": {"protocol": 1, "ops": ["snapshot", "invoke"], "capabilities": ["live@1"]}}
+    },
+    {
+      "name": "a snapshot with no entry has no key and follows the folder",
+      "entries": [],
+      "state": null,
+      "request": "{\"hyprnuxProvider\":1,\"id\":1,\"op\":\"snapshot\",\"params\":{\"language\":\"en\",\"page\":\"store-activation\"}}",
+      "answer": {"id": 1, "result": {"values": {}, "lists": {}, "watch": ["~/.local/state/org.hyprnux.store/activation"]}},
+      "absent": ["result.effects"]
+    },
+    {
+      "name": "an entry with no state yet is idle, its plan loading",
+      "entries": ["demo"],
+      "request": "{\"hyprnuxProvider\":1,\"id\":2,\"op\":\"snapshot\",\"params\":{\"language\":\"en\",\"page\":\"store-activation\"}}",
+      "answer": {"id": 2, "result": {"values": {
+        "demo.phase": "idle", "demo.busy": false, "demo.cancellable": false, "demo.error": null,
+        "demo.plan.state": "loading", "demo.plan.downloadMegabytes": null
+      }}}
+    },
+    {
+      "name": "a run shows on its own entry and a plan on its own",
+      "entries": ["demo", "other"],
+      "state": {"v": 1, "seq": 4,
+        "run": {"entry": "demo", "phase": "downloading", "busy": true, "cancellable": true, "error": null},
+        "plans": {"demo": {"state": "ready", "downloadMegabytes": 13}, "other": {"state": "failed", "downloadMegabytes": null}}},
+      "request": "{\"hyprnuxProvider\":1,\"id\":3,\"op\":\"snapshot\",\"params\":{\"language\":\"fr\",\"page\":\"store-activation\"}}",
+      "answer": {"id": 3, "result": {"values": {
+        "demo.phase": "downloading", "demo.busy": true, "demo.cancellable": true, "demo.error": null,
+        "demo.plan.state": "ready", "demo.plan.downloadMegabytes": 13,
+        "other.phase": "idle", "other.busy": false, "other.cancellable": false, "other.error": null,
+        "other.plan.state": "failed", "other.plan.downloadMegabytes": null
+      }}}
+    },
+    {
+      "name": "a failed run shows its error word",
+      "state": {"v": 1, "seq": 5,
+        "run": {"entry": "demo", "phase": "failed", "busy": false, "cancellable": false, "error": "updates-pending"},
+        "plans": {"demo": {"state": "ready", "downloadMegabytes": 13}}},
+      "request": "{\"hyprnuxProvider\":1,\"id\":4,\"op\":\"snapshot\",\"params\":{\"language\":\"en\",\"page\":\"store-activation\"}}",
+      "answer": {"id": 4, "result": {"values": {"demo.phase": "failed", "demo.busy": false, "demo.error": "updates-pending"}}}
+    },
+    {
+      "name": "a state that is not the service's is a plan that failed, not an error",
+      "state": {"v": 2},
+      "request": "{\"hyprnuxProvider\":1,\"id\":5,\"op\":\"snapshot\",\"params\":{\"language\":\"en\",\"page\":\"store-activation\"}}",
+      "answer": {"id": 5, "result": {"values": {"demo.phase": "idle", "demo.plan.state": "failed"}}}
+    },
+    {
+      "name": "the reload is asked in the first snapshot after the marker",
+      "marker": true,
+      "state": null,
+      "request": "{\"hyprnuxProvider\":1,\"id\":6,\"op\":\"snapshot\",\"params\":{\"language\":\"en\",\"page\":\"store-activation\"}}",
+      "answer": {"id": 6, "result": {"effects": [{"reload": "pages"}]}},
+      "markerAfter": false
+    },
+    {
+      "name": "and not asked again",
+      "request": "{\"hyprnuxProvider\":1,\"id\":7,\"op\":\"snapshot\",\"params\":{\"language\":\"en\",\"page\":\"store-activation\"}}",
+      "answer": {"id": 7, "result": {"values": {}}},
+      "absent": ["result.effects"],
+      "markerAfter": false
+    },
+    {
+      "name": "an install writes the request and answers ok at once",
+      "state": null,
+      "request": "{\"hyprnuxProvider\":1,\"id\":8,\"op\":\"invoke\",\"params\":{\"action\":\"install\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"demo\"}}}",
+      "answer": {"id": 8, "result": {"ok": true}},
+      "absent": ["result.effects", "result.notice"],
+      "folder": {"request.json": {"v": 1, "op": "install", "entry": "demo"}}
+    },
+    {
+      "name": "a second click is the same request, left as it is",
+      "request": "{\"hyprnuxProvider\":1,\"id\":9,\"op\":\"invoke\",\"params\":{\"action\":\"plan\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"demo\"}}}",
+      "answer": {"id": 9, "result": {"ok": true}},
+      "folder": {"request.json": {"v": 1, "op": "install", "entry": "demo"}}
+    },
+    {
+      "name": "a plan writes its own op",
+      "takeRequest": true,
+      "request": "{\"hyprnuxProvider\":1,\"id\":10,\"op\":\"invoke\",\"params\":{\"action\":\"plan\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"other\"}}}",
+      "answer": {"id": 10, "result": {"ok": true}},
+      "folder": {"request.json": {"v": 1, "op": "plan", "entry": "other"}}
+    },
+    {
+      "name": "nothing is written while a run is going on",
+      "takeRequest": true,
+      "state": {"v": 1, "seq": 6,
+        "run": {"entry": "other", "phase": "syncing", "busy": true, "cancellable": true, "error": null},
+        "plans": {}},
+      "request": "{\"hyprnuxProvider\":1,\"id\":11,\"op\":\"invoke\",\"params\":{\"action\":\"install\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"demo\"}}}",
+      "answer": {"id": 11, "result": {"ok": true}},
+      "folder": {}
+    },
+    {
+      "name": "a cancellation is written only for the run that is the entry's",
+      "request": "{\"hyprnuxProvider\":1,\"id\":12,\"op\":\"invoke\",\"params\":{\"action\":\"cancel\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"demo\"}}}",
+      "answer": {"id": 12, "result": {"ok": true}},
+      "folder": {}
+    },
+    {
+      "name": "and written for its own",
+      "request": "{\"hyprnuxProvider\":1,\"id\":13,\"op\":\"invoke\",\"params\":{\"action\":\"cancel\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"other\"}}}",
+      "answer": {"id": 13, "result": {"ok": true}},
+      "folder": {"cancel.json": {"v": 1, "op": "cancel", "entry": "other"}}
+    },
+    {
+      "name": "an invoke with no with names no entry",
+      "takeRequest": true,
+      "state": null,
+      "request": "{\"hyprnuxProvider\":1,\"id\":14,\"op\":\"invoke\",\"params\":{\"action\":\"install\",\"args\":{},\"language\":\"en\"}}",
+      "answer": {"id": 14, "error": {"code": "action.unknown"}},
+      "folder": {}
+    },
+    {
+      "name": "a with that holds another key is refused",
+      "request": "{\"hyprnuxProvider\":1,\"id\":15,\"op\":\"invoke\",\"params\":{\"action\":\"install\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"demo\",\"package\":\"x\"}}}",
+      "answer": {"id": 15, "error": {"code": "action.unknown"}},
+      "folder": {}
+    },
+    {
+      "name": "an entry that is not an id is refused",
+      "request": "{\"hyprnuxProvider\":1,\"id\":16,\"op\":\"invoke\",\"params\":{\"action\":\"install\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"../demo\"}}}",
+      "answer": {"id": 16, "error": {"code": "action.unknown"}},
+      "folder": {}
+    },
+    {
+      "name": "an entry that is an id but is not there is unavailable",
+      "request": "{\"hyprnuxProvider\":1,\"id\":17,\"op\":\"invoke\",\"params\":{\"action\":\"install\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"missing\"}}}",
+      "answer": {"id": 17, "error": {"code": "unavailable"}},
+      "folder": {}
+    },
+    {
+      "name": "an action that is not declared is unknown",
+      "request": "{\"hyprnuxProvider\":1,\"id\":18,\"op\":\"invoke\",\"params\":{\"action\":\"remove\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":\"demo\"}}}",
+      "answer": {"id": 18, "error": {"code": "action.unknown"}},
+      "folder": {}
+    },
+    {
+      "name": "a with whose value is not a string makes the request invalid",
+      "request": "{\"hyprnuxProvider\":1,\"id\":19,\"op\":\"invoke\",\"params\":{\"action\":\"install\",\"args\":{},\"language\":\"en\",\"with\":{\"entry\":7}}}",
+      "answer": {"id": 19, "error": {"code": "internal"}},
+      "folder": {}
+    },
+    {
+      "name": "an op the provider does not do is unsupported",
+      "request": "{\"hyprnuxProvider\":1,\"id\":20,\"op\":\"get\",\"params\":{}}",
+      "answer": {"id": 20, "error": {"code": "op.unsupported"}}
+    }
+  ]
+}

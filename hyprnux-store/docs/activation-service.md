@@ -18,8 +18,12 @@ someone else, writable by others or too large is refused and removed, never read
 | `request.json` | the page   | one request, at most 512 bytes                                |
 | `cancel.json`  | the page   | a cancellation, same grammar as a `cancel` request            |
 | `state.json`   | the service| the run and the plans, rewritten whole at each change         |
+| `reload.pending` | the service | an empty file, made after a clean install, just before `done`; the page's provider removes it (see "Settings provider") |
 
-A page writes a file whole: to a temporary name in the folder, then a rename onto the final name.
+A page writes a file whole: to a temporary name in the folder, then a hard link of it onto the final
+name, which fails when the name is taken (so nothing is replaced and a click twice is one request),
+and the temporary name is removed again. The Settings provider does it that way. A name that starts
+with a dot is never read by the service.
 
 ### Requests
 
@@ -136,6 +140,101 @@ On success the run is `done` and the entry's plan is computed again.
   service that could not delete it would otherwise loop.
 - The path unit is not ordered `After=graphical-session.target`: that is an ordering cycle with
   `paths.target`.
+
+## Settings provider
+
+`provider/` is a crate of its own (the binary `settings-provider`, no dependency on this crate): the
+`live@1` provider that Settings starts, as the user and in its sandbox, for a page that turns an entry on.
+It is generic like the service: it names no package and no page. `settings.d/hyprnux-store/activation.json`
+declares it as the provider `activation`, as a technical page (`"technical": true`, id `activation`,
+no name, icon, category, order or section, and no text) that exports `provider:activation`; the page of
+an entry's package binds it. The program is shipped as `/usr/lib/hyprnux-store-settings/settings-provider`.
+
+**It starts nothing.** The sandbox has no network and no bus, and a batch lasts 30 seconds. A call writes
+one small file in the activation folder and answers `ok` at once; the path unit starts the service, which
+does the work and writes `state.json`.
+
+### Calls
+
+| Action    | Class      | Writes                                                      |
+|-----------|------------|-------------------------------------------------------------|
+| `install` | `user`     | `request.json` with `"op":"install"`                         |
+| `plan`    | `readOnly` | `request.json` with `"op":"plan"`                            |
+| `cancel`  | `user`     | `cancel.json`, only for the run that is this entry's and cancellable |
+
+The entry arrives in `with`, from the page that uses the provider, which another app wrote: it is
+`{"entry": "<id>"}` and nothing else (no other key, no missing key), and `<id>` must match
+`[a-z][a-z0-9-]{0,31}`. Anything else is refused with `action.unknown`. An id that has the grammar but
+is not a usable entry (see below) is refused with `unavailable`, as is a folder that cannot be used.
+`list`, `row` and `args` are ignored. The file written is the request grammar above, at most 65 bytes (the limit is 512),
+mode 0600, whole, never over a file that is there. A call that the service would drop is not written:
+`install` and `plan` while a run goes on (the state says busy), `cancel` when the run is not this entry's
+or cannot be cancelled. An unreadable `state.json` does not stop a request: the service decides.
+The answer is `ok` with no notice and no effect.
+
+### Snapshot
+
+Six keys for each entry that is in `activation.d/` and valid, sorted by id, at most 42 entries (the
+snapshot holds 256 keys): the words are those of `state.json`.
+
+| Key                           | Value                                                            |
+|-------------------------------|------------------------------------------------------------------|
+| `<id>.phase`                  | the run's phase when the run is this entry's, else `idle`         |
+| `<id>.busy`                   | the run is this entry's and busy                                  |
+| `<id>.cancellable`            | busy and cancellable (never `null`)                               |
+| `<id>.error`                  | the run's error word when the run is this entry's, else `null`    |
+| `<id>.plan.state`             | `loading`, `ready` or `failed`                                    |
+| `<id>.plan.downloadMegabytes` | a whole number, or `null`                                         |
+
+With no `state.json` yet, or no folder yet, every plan is `loading`. A `state.json` that is not exactly
+what the service writes (another format, an unknown word, a link, writable by others, over 64 KiB) is
+not read at all: every plan is `failed`. `watch` is the activation folder (`~/.local/state/org.hyprnux.store/activation`,
+written with `~`, so it is valid before the folder exists), so each write of `state.json` is a new
+snapshot. The page's `access.write` is that same folder, and nothing else: the entries are under `/usr`,
+which is read-only in the sandbox already.
+
+### The reload marker
+
+A clean install may add a page (the package's own). `Snapshot.reload_pages` is `true` once after a
+successful install, never otherwise: the service writes `reload.pending` just before the write of
+`done`, and the first snapshot that finds it removes it and asks Settings to read the pages again. Settings
+honors the request in a snapshot it asked after an event of a followed folder, which is the one that
+the write of `done` brings. A snapshot that Settings asks for another reason and that finds the marker
+first uses it up and is ignored by Settings, which has read every page afresh at that point anyway.
+A failed run, a cancelled one and a plan never write it.
+
+### Where the folder is
+
+The sandbox has no `HOME` and no `XDG_STATE_HOME`, and the folder is bound at its absolute path by
+descriptor. The provider reads `/proc/self/mountinfo` (a bounded read) and takes the one mount point
+whose last four parts are `.local/state/org.hyprnux.store/activation`. No such mount: the folder is not
+there yet (the plans are `loading`, a call is `unavailable`). More than one: refused (`ambiguous`, the plans
+are `failed`), never a pick. The path is then opened one part at a time from `/` with no link followed,
+and must be a folder of the current user, closed to the group and others.
+
+### The entries
+
+The provider reads each entry only to not offer what the service would refuse at once; the service, outside
+the sandbox, reads and validates the whole file and is the barrier that counts. It opens
+`/usr/share/hyprnux/store/activation.d/` one level at a time from `/` with no link followed. Each level and
+the file must not be writable by the group or others and must not belong to the current user (root's files
+show as user 65534 in the sandbox, so the rule is "not the current user", never "root"; the sandbox's own
+`/` is exempt, being a mount of the user's). The file is a regular file of at most 4 KiB, whose JSON object has
+`"v": 1` and an `id` equal to its own name. At most 64 names are read; more, and none is listed.
+
+### What is copied from the service
+
+The provider does not depend on this crate, so a few words and numbers are copied: the entry format, size
+and id grammar, the file names, the phases, errors and plan states, and the marker's name. Tests read the
+service's source (`src/activation/*.rs`) next to the crate and fail when a copy and its original differ.
+
+### Tests
+
+Unit tests of each part (mount search, folder, entries, state), of each call and of the snapshot, in a
+tree of the test's own: `Places::sandbox` stands in for `/` and for the mounts, and refuses to open
+anything when it cannot be applied, never falling back to the real system. A replay of
+`provider/tests/vectors/activation-live.json` (request lines in, answer lines and files left compared; the
+file's `about` gives the rules) and a check of the page.
 
 ## Tests
 

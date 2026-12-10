@@ -514,6 +514,21 @@ impl Elevation {
         }
     }
 
+    /// The sandbox of the stand-in the environment asks for, without a word
+    /// on stderr: `Some` only in a debug build with both variables set and
+    /// accepted ([`Self::from_vars`]), `None` in every other case.
+    #[cfg(all(debug_assertions, not(test)))]
+    pub fn stand_in_sandbox() -> Option<PathBuf> {
+        let (elevation, _) = Self::from_vars(
+            std::env::var_os(COMMAND_VARIABLE),
+            std::env::var_os(SANDBOX_VARIABLE),
+        );
+        match elevation {
+            Self::Helper { sandbox, .. } => Some(sandbox),
+            _ => None,
+        }
+    }
+
     /// The stand-in `program` with `sandbox`, once [`check_stand_in`]
     /// passes.
     #[cfg(any(test, debug_assertions))]

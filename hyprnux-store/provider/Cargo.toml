@@ -1,0 +1,43 @@
+[package]
+name = "hyprnux-store-settings-provider"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Hyprnux Team"]
+description = "The Store's live provider for Settings (live@1): shows the activation service's state and writes its requests, runs nothing"
+publish = false
+
+# Its own workspace root: a program of its own, never a member of another
+# build. It is installed by the Store's package as
+# /usr/lib/hyprnux-store-settings/settings-provider, the program the
+# technical page (settings.d/hyprnux-store/activation.json) names by path
+# and hash. Settings runs it as the person, in its sandbox, with write access
+# to one folder only (~/.local/state/org.hyprnux.store/activation). It needs
+# nothing of the Store's own crate: it stays small, and the package works
+# with no Settings installed.
+[workspace]
+
+[[bin]]
+name = "settings-provider"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "1.0", default-features = false, features = ["std"] }
+# The live@1 server of the settings standard: hello, snapshot, invoke.
+hyprnux-settings-provider = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.4" }
+# Safe fd-relative file calls (openat, linkat, unlinkat, fstat), the
+# effective user id and `getrandom` for a temporary name; the same crate
+# and version the Store itself locks. No `unsafe` here.
+rustix = { version = "1", default-features = false, features = ["std", "fs", "process", "rand"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The page names this binary by its SHA-256, taken in package() from what
+# build() made, so it is stripped here and the package keeps makepkg from
+# stripping it afterwards.
+[profile.release]
+strip = true

@@ -15,6 +15,11 @@ use crate::config::StoreConfig;
 /// config file; the other pages all edit `store.json`.
 const LIVE_ONLY_PAGES: &[&str] = &["repositories.json"];
 
+/// Technical pages: they only declare a provider. They are no page of the
+/// app (`"technical": true`), so they have no name, icon, category, order or
+/// section, no text, and write no config file.
+const TECHNICAL_PAGES: &[&str] = &["activation.json"];
+
 fn pages() -> Vec<(String, Value)> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("settings.d/hyprnux-store");
     let mut pages: Vec<_> = fs::read_dir(&dir)
@@ -134,7 +139,7 @@ fn every_page_asks_for_the_stores_lock_files_and_its_own_file() {
         .map(|path| path.to_str().unwrap().to_owned())
         .collect();
     for (name, page) in pages() {
-        if LIVE_ONLY_PAGES.contains(&name.as_str()) {
+        if LIVE_ONLY_PAGES.contains(&name.as_str()) || TECHNICAL_PAGES.contains(&name.as_str()) {
             for field in ["configFile", "configPath", "policyFile"] {
                 assert!(page.get(field).is_none(), "{name} has a {field}");
             }
@@ -152,6 +157,57 @@ fn every_page_asks_for_the_stores_lock_files_and_its_own_file() {
         assert_eq!(policy, wanted, "{name}");
         assert_eq!(page["configFile"], "~/.config/hyprnux/store.json", "{name}");
     }
+}
+
+/// Every string of `value`.
+fn strings<'a>(value: &'a Value, out: &mut Vec<&'a str>) {
+    match value {
+        Value::String(text) => out.push(text),
+        Value::Array(items) => items.iter().for_each(|item| strings(item, out)),
+        Value::Object(map) => map.values().for_each(|item| strings(item, out)),
+        _ => {}
+    }
+}
+
+#[test]
+fn a_technical_page_declares_a_provider_and_has_no_section_and_no_text() {
+    let mut seen = 0;
+    for (name, page) in pages() {
+        if !TECHNICAL_PAGES.contains(&name.as_str()) {
+            // Only a technical page says so.
+            assert!(page.get("technical").is_none(), "{name} is technical");
+            continue;
+        }
+        seen += 1;
+        assert_eq!(page["technical"], true, "{name}");
+        assert!(page["id"].is_string(), "{name} has no id");
+        for field in [
+            "name",
+            "icon",
+            "category",
+            "order",
+            "sections",
+            "configFile",
+            "configPath",
+            "policyFile",
+            "actions",
+        ] {
+            assert!(page.get(field).is_none(), "{name} has a {field}");
+        }
+        assert!(
+            page["providers"].as_object().is_some_and(|p| !p.is_empty()),
+            "{name} declares no provider"
+        );
+        // Nothing of it is translated: no text key.
+        let mut found = Vec::new();
+        strings(&page, &mut found);
+        let keys: Vec<&&str> = found
+            .iter()
+            .filter(|text| text.starts_with('$') && **text != "$schema")
+            .collect();
+        assert!(keys.is_empty(), "{name}: {keys:?}");
+    }
+    assert_eq!(seen, TECHNICAL_PAGES.len(), "a technical page is missing");
 }
 
 #[test]

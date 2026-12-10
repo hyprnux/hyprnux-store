@@ -1,7 +1,9 @@
 //! The headless modes as Settings starts them: the debug binary, by its
 //! path, with no `PATH` of its own, the stand-in seam set
 //! (`HYPRNUX_STORE_ELEVATE_CMD` and `HYPRNUX_STORE_ROOT` on a sandbox) and
-//! a private `XDG_RUNTIME_DIR` in it.
+//! a private `XDG_RUNTIME_DIR` in it. The closed list of packages is read
+//! from that sandbox's activation entries, as the system's are on the real
+//! one.
 //!
 //! These runs end before anything is planned: a debug build plans with the
 //! system's own `pacman-conf` and `pacman`, which no test runs. Whole runs,
@@ -22,6 +24,10 @@ fn store() -> &'static Path {
     Path::new(env!("CARGO_BIN_EXE_hyprnux-store"))
 }
 
+/// The activation entry the seats ship: its package is the one the runs
+/// below name.
+const ENTRY: &str = r#"{"v":1,"id":"demo","package":"hyprnux-example","unit":"hyprnux-example.service","file":"example/example.json","key":"example.enabled","version":1}"#;
+
 /// A sandbox with a private runtime folder and a home of its own.
 struct Seat {
     sandbox: Sandbox,
@@ -30,7 +36,24 @@ struct Seat {
 }
 
 impl Seat {
+    /// A seat whose system ships the activation entry `demo`, which names
+    /// `hyprnux-example`.
     fn new(label: &str) -> Self {
+        let seat = Self::without_entry(label);
+        let mut folder = seat.sandbox.base();
+        for piece in ["usr", "share", "hyprnux", "store", "activation.d"] {
+            folder.push(piece);
+            fs::create_dir_all(&folder).unwrap();
+            fs::set_permissions(&folder, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let file = folder.join("demo.json");
+        fs::write(&file, ENTRY).unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        seat
+    }
+
+    /// A seat whose system ships no activation entry at all.
+    fn without_entry(label: &str) -> Self {
         let sandbox = Sandbox::new(label);
         let runtime = sandbox.at("run/user-test");
         fs::create_dir_all(&runtime).unwrap();
@@ -107,23 +130,27 @@ fn types(lines: &[Value]) -> Vec<&str> {
 fn a_refused_command_line_prints_nothing_and_exits_2() {
     let seat = Seat::new("headless-cli-usage");
     for line in [
-        &["--install-headless", "hyprnux-pets"][..],
-        &["--install-headless", "hyprnux-pets", "--json"],
-        &["--plan", "hyprnux-pets", "--json-lines"],
+        &["--install-headless", "hyprnux-example"][..],
+        &["--install-headless", "hyprnux-example", "--json"],
+        &["--plan", "hyprnux-example", "--json-lines"],
         &[
             "--plan",
-            "hyprnux-pets",
+            "hyprnux-example",
             "--json",
             "--install-headless",
-            "hyprnux-pets",
+            "hyprnux-example",
         ],
         &[
             "--install-headless",
-            "hyprnux-pets",
+            "hyprnux-example",
             "--json-lines",
             "--help",
         ],
-        &["--install-headless", "extra/hyprnux-pets", "--json-lines"],
+        &[
+            "--install-headless",
+            "extra/hyprnux-example",
+            "--json-lines",
+        ],
         &["--install-headless", "-rf", "--json-lines"],
         &["--plan", "a b", "--json"],
     ] {
@@ -155,11 +182,36 @@ fn a_name_off_the_list_is_request_not_allowed() {
 }
 
 #[test]
+fn a_package_without_an_entry_is_request_not_allowed() {
+    let seat = Seat::without_entry("headless-cli-no-entry");
+    let ran = seat.run(
+        &["--install-headless", "hyprnux-example", "--json-lines"],
+        b"",
+    );
+    let lines = lines(&ran);
+    assert_eq!(types(&lines), ["hello", "refused"], "{ran:?}");
+    assert_eq!(lines[1]["code"], "request");
+    assert_eq!(lines[1]["detail"]["reason"], "not_allowed");
+    assert_eq!(ran.code, Some(2));
+    assert!(!seat.runtime.join("hyprnux-store").exists());
+
+    let ran = seat.run(&["--plan", "hyprnux-example", "--json"], b"");
+    assert_eq!(
+        ran.stdout,
+        "{\"version\":1,\"state\":\"refused\",\"cause\":\"request\",\"reason\":\"not_allowed\"}\n"
+    );
+    assert_eq!(ran.code, Some(2));
+}
+
+#[test]
 fn a_held_root_lane_is_busy_before_any_prompt() {
     let seat = Seat::new("headless-cli-busy");
     let held = seat.hold_the_root_lane();
     // stdin left open would be the same: busy comes before it is read.
-    let ran = seat.run(&["--install-headless", "hyprnux-pets", "--json-lines"], b"");
+    let ran = seat.run(
+        &["--install-headless", "hyprnux-example", "--json-lines"],
+        b"",
+    );
     let lines = lines(&ran);
     assert_eq!(types(&lines), ["hello", "refused"], "{ran:?}");
     assert_eq!(lines[1]["code"], "busy");
@@ -177,7 +229,10 @@ fn a_runtime_folder_that_is_a_link_is_refused_before_any_prompt() {
     fs::create_dir_all(&elsewhere).unwrap();
     fs::set_permissions(&elsewhere, fs::Permissions::from_mode(0o700)).unwrap();
     std::os::unix::fs::symlink(&elsewhere, seat.runtime.join("hyprnux-store")).unwrap();
-    let ran = seat.run(&["--install-headless", "hyprnux-pets", "--json-lines"], b"");
+    let ran = seat.run(
+        &["--install-headless", "hyprnux-example", "--json-lines"],
+        b"",
+    );
     let lines = lines(&ran);
     assert_eq!(types(&lines), ["hello", "refused"], "{ran:?}");
     assert_eq!(lines[1]["code"], "internal");

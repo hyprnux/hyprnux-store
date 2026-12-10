@@ -377,12 +377,14 @@ fn an_install_walks_every_state_in_order_and_ends_done() {
         })
     );
     assert_eq!(installer.log().plan_calls, ["demo", "other"]);
-    // The request is gone, and so is everything of ours but the state.
-    let names: Vec<String> = fs::read_dir(&installer.folder)
+    // The request is gone, and so is everything of ours but the state and the
+    // mark that tells the page to read the pages again.
+    let mut names: Vec<String> = fs::read_dir(&installer.folder)
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
         .collect();
-    assert_eq!(names, ["state.json"]);
+    names.sort();
+    assert_eq!(names, ["reload.pending", "state.json"]);
 }
 
 #[test]
@@ -686,6 +688,8 @@ fn a_key_that_cannot_be_written_is_an_activation_failure_and_calls_nothing() {
     assert_eq!(shown(&home.read_state()), failed_with("activate-failed"));
     assert!(systemd.calls().is_empty());
     assert_eq!(fs::read_to_string(&path).unwrap(), r#"{"version":7}"#);
+    // Nothing was turned on: the page has nothing to read again.
+    assert!(!installer.folder.join("reload.pending").exists());
 }
 
 #[test]

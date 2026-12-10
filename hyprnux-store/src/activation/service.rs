@@ -38,7 +38,9 @@ use rustix::io::Errno;
 
 use super::entries::{Entry, EntryId};
 use super::feed::{End, Feed};
-use super::folder::{ActivationDir, Folder, Taken, CANCEL, REQUEST, REQUEST_BYTES_MAX, STATE};
+use super::folder::{
+    ActivationDir, Folder, Taken, CANCEL, RELOAD, REQUEST, REQUEST_BYTES_MAX, STATE,
+};
 use super::plan;
 use super::request::{self, Op, Request, RequestError};
 use super::state::{Failure, Phase, Plan, Run, State, STATE_BYTES_MAX};
@@ -555,6 +557,12 @@ impl Service<'_> {
         });
         match steps::activate(entry, self.config_home.as_deref(), self.systemd) {
             Ok(()) => {
+                // Before `done`: the page's snapshot that the write of
+                // `done` calls for finds the mark. The page is the one that
+                // removes it; a failure to write it is traced, never fatal.
+                if let Err(why) = live.folder.write(RELOAD, b"") {
+                    trace(&format!("{RELOAD} was not written: {why}"));
+                }
                 live.update(|state| {
                     state.run = Some(Run {
                         entry: Some(id.clone()),
