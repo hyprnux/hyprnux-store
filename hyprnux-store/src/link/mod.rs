@@ -11,6 +11,9 @@
 //! - **`hyprnux-store://app/<id>`, `appstream:<id>`, `appstream://<id>`.**
 //!   The id is an [`AppId`] as `ident.rs` reads it, and nothing follows it:
 //!   a `/`, `%`, `?` or `#` refuses the link.
+//! - **`hyprnux-store://updates`.** The Updates screen, exactly this text
+//!   after the scheme: no trailing `/`, no other case, no query or fragment
+//!   (each is refused like any other unknown `hyprnux-store:` link).
 //! - **`file://` to a `.flatpakref`.** An empty host or `localhost`, an
 //!   absolute path whose percent escapes are decoded strictly (two hex digits;
 //!   this path is the only place a link is decoded), no NUL once decoded, no
@@ -48,6 +51,8 @@ pub const TOKEN_MAX: usize = 256;
 pub const SCHEME: &str = "hyprnux-store";
 /// What follows `hyprnux-store:` for an app's page.
 const APP_PREFIX: &str = "//app/";
+/// What follows `hyprnux-store:` for the Updates screen, and nothing else.
+const UPDATES_REST: &str = "//updates";
 /// The only file a link may name.
 pub const FLATPAKREF_SUFFIX: &str = ".flatpakref";
 
@@ -144,13 +149,17 @@ fn split_scheme(text: &str) -> Option<(String, &str)> {
     valid.then(|| (scheme.to_ascii_lowercase(), rest))
 }
 
-/// A link: `hyprnux-store://app/<id>`, `appstream:<id>`,
-/// `appstream://<id>` or a `file://` URI of a `.flatpakref`.
+/// A link: `hyprnux-store://app/<id>`, `hyprnux-store://updates`,
+/// `appstream:<id>`, `appstream://<id>` or a `file://` URI of a
+/// `.flatpakref`.
 pub fn parse_uri(text: &str) -> Result<OpenRequest, LinkError> {
     check_input(text)?;
     let (scheme, rest) = split_scheme(text).ok_or(LinkError::Scheme)?;
     match scheme.as_str() {
         SCHEME => {
+            if rest == UPDATES_REST {
+                return Ok(OpenRequest::Updates);
+            }
             let id = rest.strip_prefix(APP_PREFIX).ok_or(LinkError::Scheme)?;
             app_id(id).map(OpenRequest::App)
         }

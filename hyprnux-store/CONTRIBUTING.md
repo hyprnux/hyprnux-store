@@ -83,7 +83,7 @@ whatever the tests say.
   A/B variants (`sidebar`, `results`, `pill`, `discover`, `cards`, `pick`, `review`, `recent`, `activity`, `activity_badge`, `sources`; each screen module holds its own value list, first =
   default; `activity=page|sheet|sidebar` is where Activity opens, `activity_badge=ring|label` how the header's indicator looks, both in `ui/activity.rs`; `sources=sidebar|installed`: `installed` has no sidebar Sources entry and shows the same content as a block at the bottom of Installed, the `sources` link then opening Installed unscrolled; `Placement` in `ui/sources.rs`). `--qa-page <route>` opens on a screen (`discover`, `category:<id>`,
   `updates`, `installed`, `system`, `activity`, `sources`, `search:<text>`, `app:<app id>`). `--search <text>`
-  and a link (`hyprnux-store://app/<id>`, `appstream:<id>`, a `.flatpakref` path or `file://` URI)
+  and a link (`hyprnux-store://app/<id>`, `hyprnux-store://updates`, `appstream:<id>`, a `.flatpakref` path or `file://` URI)
   ask for a page; the last one wins, a bad one exits 2.
 - `src/link/`: the one parser for a page asked from outside (command line and bus), pure and
   bounded: `OpenRequest` only names a page (an app, a search, a `.flatpakref` to read), never an

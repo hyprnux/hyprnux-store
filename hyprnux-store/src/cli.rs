@@ -3,8 +3,9 @@
 //! an error (exit code 2), never a window.
 //!
 //! A page may be asked for too: `--search <text>`, and links
-//! (`hyprnux-store://app/<id>`, `appstream:<id>`, a `.flatpakref` as a
-//! `file://` URI or a plain path), read by `link.rs`'s one parser. As with
+//! (`hyprnux-store://app/<id>`, `hyprnux-store://updates`,
+//! `appstream:<id>`, a `.flatpakref` as a `file://` URI or a plain path),
+//! read by `link.rs`'s one parser. As with
 //! another launch's `Open`, the last request on the line is the page shown;
 //! a link that does not parse refuses the whole line.
 
@@ -387,7 +388,8 @@ impl fmt::Display for CliError {
             Self::BadLink(value, why) => write!(
                 f,
                 "'{}' is not a link the store opens ({why}); it takes \
-                 hyprnux-store://app/<id>, appstream:<id> or a .flatpakref",
+                 hyprnux-store://app/<id>, hyprnux-store://updates, appstream:<id> \
+                 or a .flatpakref",
                 link::shown(value)
             ),
             Self::LinkWithCheck => write!(
@@ -884,9 +886,10 @@ pub fn help_text() -> String {
     let mut text = "\
 Usage: hyprnux-store [OPTIONS] [LINK...]
 
-A link opens a page: hyprnux-store://app/<id>, appstream:<id> or a
-.flatpakref (a file:// URI or a path) naming Flathub. In a store already
-running if there is one; the last page asked for on the line is shown.
+A link opens a page: hyprnux-store://app/<id>, hyprnux-store://updates
+(the Updates screen), appstream:<id> or a .flatpakref (a file:// URI or a
+path) naming Flathub. In a store already running if there is one; the last
+page asked for on the line is shown.
 
 Options:
   --theme dark|light      Render in this scheme instead of the desktop's
@@ -1352,6 +1355,10 @@ mod tests {
             Ok(Some(gimp.clone()))
         );
         assert_eq!(open(&["appstream:org.gimp.GIMP"]), Ok(Some(gimp.clone())));
+        assert_eq!(
+            open(&["hyprnux-store://updates"]),
+            Ok(Some(OpenRequest::Updates))
+        );
         // The last request on the line wins.
         assert_eq!(
             open(&["--search", "foo", "appstream:org.gimp.GIMP"]),
@@ -1379,6 +1386,9 @@ mod tests {
                 LinkError::Query,
             ),
             ("hyprnux-store://install/org.gimp.GIMP", LinkError::Scheme),
+            ("hyprnux-store://updates/", LinkError::Scheme),
+            ("hyprnux-store://updates?now", LinkError::Scheme),
+            ("hyprnux-store://Updates", LinkError::Scheme),
             ("https://flathub.org/apps/org.gimp.GIMP", LinkError::Scheme),
             ("file://evil.example/a.flatpakref", LinkError::Host),
             ("../a.flatpakref", LinkError::DotPart),

@@ -1983,7 +1983,7 @@ launch (D-Bus activated, org.hyprnux.Store implements org.freedesktop.Applicatio
 ```
 
 The `.desktop` has `DBusActivatable=true`. The IPC only navigates: `Open` takes
-`hyprnux-store://app/<id>`, `appstream:<id>` or a `.flatpakref` whose `Url` parses to
+`hyprnux-store://app/<id>`, `hyprnux-store://updates` (the Updates screen; exactly that text), `appstream:<id>` or a `.flatpakref` whose `Url` parses to
 `https://dl.flathub.org/repo/` (the app's page; one page per call, the last valid link),
 `ActivateAction` takes `search(<text>)`, `updates` (the Updates screen), `sources` (the Sources screen) or `toolbox` (reserved, no page yet); none
 installs, removes or updates. The command line takes the same links and `--search <text>`. The

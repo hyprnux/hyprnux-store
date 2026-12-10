@@ -26,6 +26,52 @@ fn the_three_app_links_open_the_app_page() {
 }
 
 #[test]
+fn the_updates_link_is_that_text_alone() {
+    assert_eq!(
+        parse_uri("hyprnux-store://updates"),
+        Ok(OpenRequest::Updates)
+    );
+    // The scheme is read without regard to case, as for an app link.
+    assert_eq!(
+        parse_uri("HYPRNUX-STORE://updates"),
+        Ok(OpenRequest::Updates)
+    );
+    // Any other shape is an unknown `hyprnux-store:` link.
+    for link in [
+        "hyprnux-store://Updates",
+        "hyprnux-store://UPDATES",
+        "hyprnux-store://updates/",
+        "hyprnux-store://updates/extra",
+        "hyprnux-store://updates?refresh=1",
+        "hyprnux-store://updates?",
+        "hyprnux-store://updates#top",
+        "hyprnux-store://updates ",
+        " hyprnux-store://updates",
+        "hyprnux-store://updates%2F",
+        "hyprnux-store://update",
+        "hyprnux-store://updates2",
+        "hyprnux-store:updates",
+        "hyprnux-store:///updates",
+        "hyprnux-store://sources",
+    ] {
+        assert_eq!(parse_uri(link), Err(LinkError::Scheme), "{link:?}");
+    }
+    assert_eq!(
+        parse_uri("hyprnux-store://updates\n"),
+        Err(LinkError::Control)
+    );
+    assert_eq!(
+        parse_uri("hyprnux-store://app/updates"),
+        Err(LinkError::BadId)
+    );
+    // The command line reads it through the same parser.
+    assert_eq!(
+        parse_argument("hyprnux-store://updates", || None),
+        Ok(OpenRequest::Updates)
+    );
+}
+
+#[test]
 fn hostile_links_are_refused_with_their_reason() {
     let long_id = format!("hyprnux-store://app/org.{}", "a".repeat(INPUT_MAX));
     let cases: &[(&str, LinkError)] = &[
