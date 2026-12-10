@@ -1,0 +1,37 @@
+# Hyprnux Store: answers the pages of the packages the Store turns on. One cycle per start:
+# the page writes request.json in ~/.local/state/org.hyprnux.store/activation/ (the path unit
+# starts this service), the service installs the package the request names, writes the key that
+# turns it on, reads the user's units again and starts the entry's unit, and tells the page in
+# state.json. Started once at the start of the session too, to compute the plans. As the
+# session's user, never as root (the store refuses root). It names no package: the packages
+# are the entries in /usr/share/hyprnux/store/activation.d/.
+#
+# This unit sets NO NoNewPrivileges, no namespace, no syscall filter and no ProtectSystem: the
+# install starts pkexec, a setuid program, to ask for the password and to run the root helper,
+# and every one of those settings would make it fail. The user's session is the boundary here;
+# what the service itself does is checked in code (the entries, the request grammar, the
+# Hyprnux-only repository rule), not by the unit.
+[Unit]
+Description=Answer the pages of the packages the Store turns on
+PartOf=graphical-session.target
+After=graphical-session.target
+# The default start limit stays (5 starts in 10 s): the path unit starts this service while
+# request.json exists, and a service that could not delete it would otherwise start again at
+# once, forever. A request is a click, never a burst.
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/hyprnux-store --activation-service
+# After a kill, a crash or a timeout: a run that was busy is closed as failed (unsettled), so
+# the page never waits on a service that is gone.
+ExecStopPost=/usr/bin/hyprnux-store --activation-service --settle
+# An install waits for a password and for a download: no bound on it. A stop asks it to end
+# (SIGTERM cancels while that is still possible) and waits 30 s.
+TimeoutStartSec=infinity
+TimeoutStopSec=30
+KillMode=mixed
+UMask=0077
+LimitCORE=0
+
+[Install]
+WantedBy=hyprnux-session.target

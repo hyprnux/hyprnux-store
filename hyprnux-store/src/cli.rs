@@ -265,6 +265,11 @@ pub enum Command {
     InstallHeadless(PackageName),
     /// `--plan <name> --json`.
     Plan(PackageName),
+    /// `--activation-service`: one cycle of the user service that answers
+    /// the pages of the activation entries (`src/activation/service.rs`),
+    /// with no window and never as root. With `--settle` (`settle`) it only
+    /// recovers the state a dead service left, and exits.
+    ActivationService { settle: bool },
 }
 
 /// Why a command line was refused.
@@ -322,6 +327,9 @@ pub enum CliError {
     HeadlessUsage,
     /// A headless name pacman would not take.
     BadPackageName,
+    /// The activation service's line is exactly `--activation-service`,
+    /// with `--settle` after it or not.
+    ActivationUsage,
 }
 
 impl fmt::Display for CliError {
@@ -396,6 +404,11 @@ impl fmt::Display for CliError {
             ),
             // The name is not echoed: it came from another program.
             Self::BadPackageName => write!(f, "the package name is not one pacman takes"),
+            Self::ActivationUsage => write!(
+                f,
+                "the service line is exactly {FLAG_ACTIVATION_SERVICE}, or \
+                 {FLAG_ACTIVATION_SERVICE} {FLAG_SETTLE}, nothing else on the line"
+            ),
         }
     }
 }
@@ -445,6 +458,8 @@ const FLAG_VARIANT: &str = "--variant";
 const FLAG_QA_NO_WINDOW_TAGS: &str = "--qa-no-window-tags";
 const FLAG_INSTALL_HEADLESS: &str = "--install-headless";
 const FLAG_PLAN: &str = "--plan";
+const FLAG_ACTIVATION_SERVICE: &str = "--activation-service";
+const FLAG_SETTLE: &str = "--settle";
 const FLAG_JSON: &str = "--json";
 const FLAG_JSON_LINES: &str = "--json-lines";
 const FLAG_HELP: &str = "--help";
@@ -540,6 +555,23 @@ fn parse_headless(args: &[String]) -> Result<Command, CliError> {
     })
 }
 
+/// `--activation-service` or `--settle`: the line is the service's
+/// ([`parse_activation`]).
+fn is_activation(args: &[String]) -> bool {
+    args.iter()
+        .any(|arg| matches!(flag_of(arg).0, FLAG_ACTIVATION_SERVICE | FLAG_SETTLE))
+}
+
+/// `--activation-service` or `--activation-service --settle`: anything more,
+/// less or else is [`CliError::ActivationUsage`].
+fn parse_activation(args: &[String]) -> Result<Command, CliError> {
+    match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        [FLAG_ACTIVATION_SERVICE] => Ok(Command::ActivationService { settle: false }),
+        [FLAG_ACTIVATION_SERVICE, FLAG_SETTLE] => Ok(Command::ActivationService { settle: true }),
+        _ => Err(CliError::ActivationUsage),
+    }
+}
+
 fn wants_help(args: &[String]) -> bool {
     args.iter()
         .any(|arg| arg == FLAG_HELP || arg == FLAG_HELP_SHORT)
@@ -559,6 +591,10 @@ fn parse_with(
     // `--help` wins over everything else on the line, even a bad flag.
     if wants_help(args) {
         return Ok(Command::Help);
+    }
+    // The service's line is exactly its flags.
+    if is_activation(args) {
+        return parse_activation(args);
     }
     let mut options = Options::default();
     let mut checks = Vec::new();
@@ -882,6 +918,10 @@ Options:
                           then one JSON line per step (never as root)
   --plan <name> --json    Plan the install of one package of that list, print
                           the plan as JSON and exit (no window, no network)
+  --activation-service [--settle]
+                          Answer the pages of the packages the Store turns on
+                          (a service of your session, never as root); with
+                          --settle it only closes a run that was cut short
   --qa-no-window-tags     QA: never dispatch window tags or glass presets to
                           the compositor
 "
@@ -1461,6 +1501,42 @@ mod tests {
         assert_eq!(
             parse(&args(&["--apply-schedule", "appstream:org.gnome.Maps"])),
             Err(CliError::LinkWithCheck)
+        );
+    }
+
+    #[test]
+    fn the_activation_service_line_is_exactly_its_flags() {
+        assert_eq!(
+            parse(&args(&["--activation-service"])),
+            Ok(Command::ActivationService { settle: false })
+        );
+        assert_eq!(
+            parse(&args(&["--activation-service", "--settle"])),
+            Ok(Command::ActivationService { settle: true })
+        );
+        for line in [
+            &["--settle"][..],
+            &["--settle", "--activation-service"],
+            &["--activation-service=1"],
+            &["--activation-service", "--settle", "--settle"],
+            &["--activation-service", "--theme", "dark"],
+            &["--activation-service", "--check-updates"],
+            &["--activation-service", "appstream:org.gnome.Maps"],
+            &["--activation-service", "--install-headless", "demo"],
+        ] {
+            let outcome = parse(&args(line));
+            assert!(
+                matches!(
+                    outcome,
+                    Err(CliError::ActivationUsage) | Err(CliError::HeadlessUsage)
+                ),
+                "{line:?}: {outcome:?}"
+            );
+        }
+        // The help still wins, as for every line but a headless one.
+        assert_eq!(
+            parse(&args(&["--activation-service", "--help"])),
+            Ok(Command::Help)
         );
     }
 
@@ -2053,6 +2129,8 @@ mod tests {
             FLAG_AWAIT_OPEN,
             FLAG_APPLY_SCHEDULE,
             FLAG_AUTO_UPDATE,
+            FLAG_ACTIVATION_SERVICE,
+            FLAG_SETTLE,
             FLAG_QA_NO_WINDOW_TAGS,
             #[cfg(debug_assertions)]
             FLAG_QA_APPSTREAM_DIR,

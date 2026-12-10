@@ -3,6 +3,10 @@
 
 // The actions the window starts: the engine, and what each one shows.
 mod actions;
+// What the Store turns on once it has installed a package: the entries the
+// packages ship (`docs/headless-install.md`, section 11).
+#[cfg_attr(not(test), allow(dead_code))]
+mod activation;
 // Whether the person's account is an administrator's (polkit's `wheel`
 // rule): who may install Flatpak apps for everyone.
 #[cfg(feature = "net")]
@@ -399,6 +403,11 @@ fn main() -> iced::Result {
             // the mask, and the children get theirs back (`src/process.rs`).
             let signals = helper::signals::Signals::block().ok();
             std::process::exit(i32::from(headless_install(&name, signals)));
+        }
+        Ok(cli::Command::ActivationService { settle }) => {
+            // First, while this is the only thread (as for a headless run).
+            let signals = helper::signals::Signals::block().ok();
+            std::process::exit(i32::from(activation::service::run_real(settle, signals)));
         }
         Ok(cli::Command::Plan(name)) => {
             let (line, exit) = headless_plan(&name);

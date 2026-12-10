@@ -1,0 +1,20 @@
+# Hyprnux Store: a page asks, the activation service answers. The page writes request.json in
+# the service's folder (%h/.local/state/org.hyprnux.store/activation/); its existence starts
+# hyprnux-store-activation.service, which deletes it before doing anything. inotify, through
+# systemd: nothing polls. The path is %h's, not $XDG_STATE_HOME's: the service and the
+# Settings side both resolve the folder from the home folder. In a Hyprnux session only
+# (joined through hyprnux-session.target.wants/). When the service is still running as a
+# request comes in, systemd looks at the path again once the service has ended.
+[Unit]
+Description=Start the activation service when a page asks
+PartOf=graphical-session.target
+# Not After=graphical-session.target: with the default dependencies this unit is ordered before
+# paths.target, which basic.target waits for, and that target starts after basic.target: an
+# ordering cycle, and systemd drops the job of paths.target.
+
+[Path]
+PathExists=%h/.local/state/org.hyprnux.store/activation/request.json
+Unit=hyprnux-store-activation.service
+
+[Install]
+WantedBy=hyprnux-session.target

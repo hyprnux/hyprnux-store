@@ -260,6 +260,32 @@ act. Until then the plan has no line from a HYPRNUX repository and the run ends 
 - **Cost of the list:** one constant line and a review per new toggle. A Settings manifest can
   never extend it.
 
+### Activation entries
+
+The Store names no package it turns on. A package that wants the Store to activate it ships one
+entry, a JSON file `/usr/share/hyprnux/store/activation.d/<id>.json`:
+
+```json
+{ "v": 1, "id": "demo", "package": "hyprnux-example", "unit": "hyprnux-example.service",
+  "file": "example/example.json", "key": "example.enabled", "version": 1 }
+```
+
+| Field     | Meaning                                                                                  |
+|-----------|------------------------------------------------------------------------------------------|
+| `v`       | The entry format, `1`.                                                                   |
+| `id`      | A short word, `[a-z][a-z0-9-]{0,31}`, equal to the file name without `.json`.            |
+| `package` | The pacman package to install. It still has to pass the rule of §8: Hyprnux repositories only. |
+| `unit`    | The user unit to start once it is installed: a plain name ending in `.service`, `[a-z0-9][a-z0-9._-]*`, at most 64 characters. |
+| `file`    | The JSON file the key is written in, relative to `~/.config/hyprnux/`: at most 8 parts, no `..`, no hidden part, ends with `.json`. |
+| `key`     | The boolean set to `true` there: a dot path of at most 8 words `[A-Za-z][A-Za-z0-9_-]*`. |
+| `version` | The positive integer `version` the file is pinned at when the key is written.            |
+
+The reader is strict and closed. The folder and each file in it must be root's and writable by
+nobody else, and neither may be a link. A file is at most 4096 bytes, and a folder holds at most 64
+names. An unknown or repeated field, a missing one, or a value outside its grammar leaves the
+entry out, with one line on stderr; nothing is guessed. Two entries with the same id are both left
+out. A folder that is not there is an empty list. The code is `src/activation/entries.rs`.
+
 ## 12. Concurrency
 
 **What exists:** the GUI serializes root work in-process only (`Lane::Root`, `src/planner/action.rs:83-92`);

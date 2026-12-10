@@ -77,7 +77,8 @@ pub(crate) mod fake {
 
     use std::sync::{Arc, Mutex, PoisonError};
 
-    use zbus::zvariant::OwnedObjectPath;
+    use zbus::object_server::SignalEmitter;
+    use zbus::zvariant::{ObjectPath, OwnedObjectPath};
 
     use crate::bus::test_bus::TestBus;
     use crate::bus::Bus;
@@ -102,6 +103,69 @@ pub(crate) mod fake {
                 .push(format!("TryRestartUnit {name} {mode}"));
             OwnedObjectPath::try_from("/org/freedesktop/systemd1/job/1").unwrap()
         }
+
+        fn subscribe(&self) {
+            self.calls
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push("Subscribe".to_string());
+        }
+
+        /// The job's end is told by the unit's name: `failing…` ends with
+        /// `failed`, `hanging…` never ends, `unknown…` is no unit, any
+        /// other ends with `done`. The signal goes out before the reply:
+        /// a caller that listens only after the reply would miss it.
+        async fn start_unit(
+            &self,
+            name: String,
+            mode: String,
+            #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+        ) -> zbus::fdo::Result<OwnedObjectPath> {
+            self.calls
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(format!("StartUnit {name} {mode}"));
+            if name.starts_with("unknown") {
+                return Err(zbus::fdo::Error::Failed("no such unit".to_string()));
+            }
+            let job = OwnedObjectPath::try_from("/org/freedesktop/systemd1/job/2").unwrap();
+            let result = if name.starts_with("failing") {
+                Some("failed")
+            } else if name.starts_with("hanging") {
+                None
+            } else {
+                Some("done")
+            };
+            if let Some(result) = result {
+                // Another job's end first: it is not this one's.
+                Self::job_removed(
+                    &emitter,
+                    1,
+                    ObjectPath::try_from("/org/freedesktop/systemd1/job/1").unwrap(),
+                    "other.service",
+                    "failed",
+                )
+                .await?;
+                Self::job_removed(
+                    &emitter,
+                    2,
+                    ObjectPath::try_from("/org/freedesktop/systemd1/job/2").unwrap(),
+                    &name,
+                    result,
+                )
+                .await?;
+            }
+            Ok(job)
+        }
+
+        #[zbus(signal)]
+        async fn job_removed(
+            emitter: &SignalEmitter<'_>,
+            id: u32,
+            job: ObjectPath<'_>,
+            unit: &str,
+            result: &str,
+        ) -> zbus::Result<()>;
     }
 
     pub struct FakeManager {
