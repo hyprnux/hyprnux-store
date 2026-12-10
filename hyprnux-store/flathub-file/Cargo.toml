@@ -18,3 +18,7 @@ publish = false
 rootfs = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }
 # The refusals' error types; 2.0 is already in the store's lock.
 thiserror = "2"
+
+# Linked into the app, whose release profile strips the result.
+[profile.release]
+strip = true

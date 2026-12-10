@@ -251,3 +251,9 @@ doc = false
 # block to actually build against the patched renderer.
 [patch.crates-io]
 iced_wgpu = { git = "https://github.com/hyprnux/hyprnux-toolkit", tag = "v1.0.0" }
+
+# The packages ship the app and the root helper's programs as built: the
+# release profile strips them, since the recipe keeps makepkg from stripping
+# anything (the Settings provider's hash must not change after it is taken).
+[profile.release]
+strip = true

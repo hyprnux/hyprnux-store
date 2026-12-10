@@ -52,6 +52,8 @@ APP=hyprnux-store
 HELPER=hyprnux-store-helper
 LIB=usr/lib/hyprnux-store
 POLICY=usr/share/polkit-1/actions/org.hyprnux.store.policy
+PROVIDER=usr/lib/hyprnux-store-settings/settings-provider
+EMPTY_DIR=usr/share/hyprnux/store/activation.d
 
 short() {
     case $1 in
@@ -115,6 +117,8 @@ make_stage() { # <dir>: one folder per package, as makepkg's $pkgdir plus metada
                 [[ $path != */hyprnux-store-helper-install-aur ]] || printf 'install_aur is unavailable in this build\n' >>"$s/$path"
                 chmod 755 "$s/$path"
                 ;;
+            provider) printf '/proc/self/mountinfo\n' >"$s/$path"; chmod 755 "$s/$path" ;;
+            dir) mkdir -p "$s/$path" ;;
             policy) gen_policy >"$s/$path"; chmod 644 "$s/$path" ;;
             file) echo "data" >"$s/$path"; chmod 644 "$s/$path" ;;
             link) ln -s "$detail" "$s/$path" ;;
@@ -295,11 +299,19 @@ refuse "no install-aur program fails" "does not ship $LIB/hyprnux-store-helper-i
 refuse "an install-aur that does not refuse install_aur fails" "lacks 'install_aur is unavailable in this build'" \
     "printf 'PKEXEC_UID\n' > helper/$LIB/hyprnux-store-helper-install-aur"
 refuse "no policy fails" "does not ship $POLICY" "rm helper/$POLICY"
+refuse "no Settings provider fails" "does not ship $PROVIDER" "rm app/$PROVIDER"
+refuse "a Settings provider without its control string fails" "control string '/proc/self/mountinfo' is not in the Settings provider" \
+    "printf 'nothing\n' > app/$PROVIDER"
 refuse "app without the pkexec-on words fails" "is not in" 'printf -- "--check-locales\n" > app/usr/bin/hyprnux-store'
 refuse "app with pkexec turned off fails" "contains 'hyprnux-store: release pkexec is off'" 'echo "hyprnux-store: release pkexec is off" >> app/usr/bin/hyprnux-store'
 refuse "app without the control string fails" "control string" 'printf "hyprnux-store: release pkexec is on\n" > app/usr/bin/hyprnux-store'
 for marker in '--qa-sim' 'src/backend/sim.rs' 'Trust::for_tests:' 'HYPRNUX_STORE_ROOT' 'FAKE_PKEXEC' 'hyprnux-store: window gate' '--qa-open' '--variant' '--qa-page'; do
     refuse "app holding '$marker' fails" "contains '$marker'" "echo '$marker' >> app/usr/bin/hyprnux-store"
+done
+# The provider is no simulation, and every sim marker is still refused in it.
+for marker in '--qa-sim' 'src/backend/sim.rs' 'no fixture for ' 'Trust::for_tests:' 'HYPRNUX_STORE_ROOT' 'FAKE_PKEXEC' 'hyprnux-store: window gate' '--qa-open' '--variant' '--qa-page' 'hyprnux-store: simulation'; do
+    refuse "the Settings provider holding '$marker' fails" "the Settings provider $PROVIDER in $APP-0.1.0-1-x86_64.pkg.tar.zst contains '$marker'" \
+        "echo '$marker' >> app/$PROVIDER"
 done
 for row in "${package_files[@]}"; do
     IFS='|' read -r p k path detail <<<"$row"
@@ -388,6 +400,17 @@ refuse "the AUR checker in the helper fails" "not in the allowlist for $HELPER" 
 refuse "the AUR build account in the helper fails" "not in the allowlist for $HELPER" "mkdir -p helper/usr/lib/sysusers.d && echo x > helper/usr/lib/sysusers.d/hyprnux-store-aurbuild.conf && chmod 644 helper/usr/lib/sysusers.d/hyprnux-store-aurbuild.conf"
 refuse "an install script fails" "not in the allowlist for $APP" 'echo "post_install() { :; }" > app/.INSTALL && chmod 644 app/.INSTALL'
 refuse "an extra folder fails" "ships the folder" 'mkdir -p app/usr/share/empty'
+refuse "a file in the activation entries folder fails" "not in the allowlist for $APP" "echo '{}' > app/$EMPTY_DIR/x.json && chmod 644 app/$EMPTY_DIR/x.json"
+refuse "a folder in the activation entries folder fails" "ships the folder" "mkdir -p app/$EMPTY_DIR/sub"
+refuse "the activation entries folder missing fails" "does not ship $EMPTY_DIR" "rmdir app/$EMPTY_DIR"
+refuse "the activation entries folder as a file fails" "not a folder" "rmdir app/$EMPTY_DIR && echo x > app/$EMPTY_DIR && chmod 644 app/$EMPTY_DIR"
+refuse "an activation entries folder that is not 755 fails" "with mode" "chmod 700 app/$EMPTY_DIR"
+refuse "a Settings provider that is not executable fails" "not a plain rwxr-xr-x file" "chmod 644 app/$PROVIDER"
+refuse "a setuid Settings provider fails" "setuid or setgid" "chmod 4755 app/$PROVIDER"
+refuse "a Settings provider replaced by a link fails" "not a plain rwxr-xr-x file" "rm app/$PROVIDER && ln -s /bin/sh app/$PROVIDER"
+refuse "an extra program beside the Settings provider fails" "not in the allowlist for $APP" "cp app/$PROVIDER app/${PROVIDER}-two"
+refuse "a missing activation unit fails" "does not ship usr/lib/systemd/user/hyprnux-store-activation.path" 'rm app/usr/lib/systemd/user/hyprnux-store-activation.path'
+refuse "a missing activation link fails" "does not ship usr/lib/systemd/user/hyprnux-session.target.wants/hyprnux-store-activation.service" 'rm app/usr/lib/systemd/user/hyprnux-session.target.wants/hyprnux-store-activation.service'
 refuse "a setuid program fails" "setuid or setgid" "chmod 4755 helper/$LIB/hyprnux-store-helper-update"
 refuse "a setgid program fails" "setuid or setgid" "chmod 2755 helper/$LIB/hyprnux-store-commit"
 refuse "a setuid app fails" "setuid or setgid" 'chmod 4755 app/usr/bin/hyprnux-store'
@@ -442,7 +465,12 @@ pkgbuild_rows() {
                     *) dest=$arg ;;
                 esac
             done
-            ((dir)) && [[ $* != *-D* ]] && return 0
+            if ((dir)) && [[ $* != *-D* ]]; then
+                # A folder: kept as a row, then dropped below when it is only
+                # the parent of another row (or the row's own folder).
+                printf '%s dir %s -\n' "$current" "$(strip "$dest")" >>"$out"
+                return 0
+            fi
             printf '%s %s %s -\n' "$current" "$mode" "$(strip "$dest")" >>"$out"
         }
         ln() { printf '%s link %s %s\n' "$current" "$(strip "${@: -1}")" "${@: -2:1}" >>"$out"; }
@@ -461,7 +489,25 @@ pkgbuild_rows() {
                 echo "$current missing-package-function - -" >>"$out"
             fi
         done
-        LC_ALL=C sort "$out"
+        # A folder row stays only when it is an empty folder: not the parent
+        # of another row of its package, nor the folder of a tree.
+        local -a all=() kept=()
+        local r rp rc rpath rd
+        mapfile -t all < <(LC_ALL=C sort "$out")
+        for r in "${all[@]}"; do
+            read -r rp rc rpath rd <<<"$r"
+            if [[ $rc == dir ]]; then
+                local used=0 o op oc opath od
+                for o in "${all[@]}"; do
+                    read -r op oc opath od <<<"$o"
+                    [[ $op == "$rp" && $opath == "$rpath"/* ]] && used=1
+                    [[ $op == "$rp" && $oc == tree && $opath == "$rpath" ]] && used=1
+                done
+                ((used)) && continue
+            fi
+            kept+=("$r")
+        done
+        printf '%s\n' "${kept[@]}" | LC_ALL=C sort
     )
 }
 
@@ -474,6 +520,8 @@ table_rows() { # the allowlist as pkgbuild_rows prints it
             file | policy) class=644 ;;
             link) class=link ;;
             tree) class=tree ;;
+            provider) class=755 ;;
+            dir) class=dir ;;
         esac
         [[ $k == link ]] || detail=-
         printf '%s %s %s %s\n' "$p" "$class" "$path" "$detail"

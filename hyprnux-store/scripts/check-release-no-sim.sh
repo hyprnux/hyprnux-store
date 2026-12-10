@@ -107,12 +107,18 @@ binary="$release/hyprnux-store"
 #   package | kind | path | detail
 #
 #   app     the app; checked with check_packaged_app; mode 755
+#   provider  a program of the app's package that is not the app (the
+#           Settings provider): mode 755, checked with check_provider_binary
+#           (its own control string, and none of the app's sim, fixture,
+#           test-seam or QA-flag markers)
 #   root    a root program, checked with check_helper_binary; mode 755;
 #           detail: the polkit action that runs it, or - when none does
 #   policy  the polkit policy file; mode 644
 #   file    a plain file; mode 644
 #   link    a symbolic link; detail: its target
 #   tree    a folder of plain files (644) and folders (755), no link
+#   dir     a folder the package ships empty on purpose (755): nothing under
+#           it is allowed
 #
 # Folders are allowed as the parents of these paths, mode 755.
 #
@@ -127,12 +133,18 @@ package_files=(
     'hyprnux-store|file|usr/lib/systemd/user/hyprnux-store-schedule.service|-'
     'hyprnux-store|file|usr/lib/systemd/user/hyprnux-store-schedule.path|-'
     'hyprnux-store|file|usr/lib/systemd/user/hyprnux-store-autoupdate.service|-'
+    'hyprnux-store|file|usr/lib/systemd/user/hyprnux-store-activation.service|-'
+    'hyprnux-store|file|usr/lib/systemd/user/hyprnux-store-activation.path|-'
     'hyprnux-store|link|usr/lib/systemd/user/hyprnux-session.target.wants/hyprnux-store-updates.timer|../hyprnux-store-updates.timer'
     'hyprnux-store|link|usr/lib/systemd/user/hyprnux-session.target.wants/hyprnux-store-schedule.path|../hyprnux-store-schedule.path'
     'hyprnux-store|link|usr/lib/systemd/user/hyprnux-session.target.wants/hyprnux-store-schedule.service|../hyprnux-store-schedule.service'
+    'hyprnux-store|link|usr/lib/systemd/user/hyprnux-session.target.wants/hyprnux-store-activation.path|../hyprnux-store-activation.path'
+    'hyprnux-store|link|usr/lib/systemd/user/hyprnux-session.target.wants/hyprnux-store-activation.service|../hyprnux-store-activation.service'
     'hyprnux-store|file|usr/share/applications/org.hyprnux.Store.desktop|-'
     'hyprnux-store|file|usr/share/dbus-1/services/org.hyprnux.Store.service|-'
     'hyprnux-store|tree|usr/share/hyprnux/settings.d/hyprnux-store|-'
+    'hyprnux-store|provider|usr/lib/hyprnux-store-settings/settings-provider|-'
+    'hyprnux-store|dir|usr/share/hyprnux/store/activation.d|-'
     'hyprnux-store|file|usr/share/hyprnux-store/flathub.flatpakrepo|-'
     'hyprnux-store|file|usr/share/licenses/hyprnux-store/LICENSE|-'
     'hyprnux-store-helper|file|usr/lib/hyprnux-store/protected-packages.json|-'
@@ -347,6 +359,14 @@ app_markers=(
 helper_markers+=("$crate_dir")
 app_markers+=("$crate_dir")
 
+# The Settings provider is not a simulation: it is a program of its own (a
+# crate of its own) that Settings runs as the person, and it shares none of
+# the app's code. It is held to the same refusals as the app (every marker
+# above: no simulation, no fixture or stand-in runner, no test trust, no
+# debug-only flag, no test bus, no window gate), and must hold a string it
+# always carries, or an empty search would prove nothing.
+provider_control='/proc/self/mountinfo'
+
 # check_packaged_app <path> <source>: the app as the PKGBUILD builds it
 # (--features net,pkexec): the control string, none of the markers, and the
 # switch's words on. <source> names the file in the messages.
@@ -378,6 +398,24 @@ check_packaged_app() {
     fi
 }
 
+# check_provider_binary <path> <source>: the Settings provider as packaged:
+# its control string and none of the app's markers. <source> names the file
+# in the messages.
+check_provider_binary() {
+    local path=$1 source=$2 marker
+    if [[ ! -f "$path" ]] || ! grep -aqF -e "$provider_control" "$path"; then
+        echo "check-release-no-sim: FAIL: the control string '$provider_control' is not in the Settings provider $source;" \
+            "the search itself is broken" >&2
+        exit 1
+    fi
+    for marker in "${app_markers[@]}"; do
+        if grep -aqF -e "$marker" "$path"; then
+            echo "check-release-no-sim: FAIL: the Settings provider $source contains '$marker':" \
+                "a dev-only seam (a simulation, a fixture runner, a test trust, a debug-only QA flag, the test bus or the window gate) reached the packaged build" >&2
+            exit 1
+        fi
+    done
+}
 
 # ---- Package mode: the published bytes ----
 
@@ -470,6 +508,8 @@ package_listing_check() {
         else
             kind[$row_path]=$row_kind
             detail[$row_path]=$row_detail
+            # A folder shipped empty on purpose is a folder of the package.
+            [[ $row_kind != dir ]] || dirs[$row_path]=1
         fi
         parent=$row_path
         while [[ "$parent" == */* ]]; do
@@ -544,13 +584,15 @@ package_listing_check() {
         want=${kind[$path]:-}
         [[ -n "$want" ]] || package_fail "$base ships $path, which is not in the allowlist for $name"
         case $want in
-            app | root)
+            app | root | provider)
                 [[ $type == - && "$mode" == rwxr-xr-x ]] || package_fail "$base has $path as '$type$mode', not a plain rwxr-xr-x file" ;;
             file | policy)
                 [[ $type == - && "$mode" == rw-r--r-- ]] || package_fail "$base has $path as '$type$mode', not a plain rw-r--r-- file" ;;
             link)
                 [[ $type == l && "$target" == "${detail[$path]}" ]] \
                     || package_fail "$base has $path as '$type' to '$target', not a link to '${detail[$path]}'" ;;
+            dir)
+                package_fail "$base has $path as '$type$mode', not a folder" ;;
         esac
     done <<<"$listing"
 
@@ -667,7 +709,7 @@ check_package() {
     for row in "${package_files[@]}"; do
         IFS='|' read -r row_package row_kind row_path row_detail <<<"$row"
         [[ "$row_package" == "$name" ]] || continue
-        case $row_kind in app | root | policy) ;; *) continue ;; esac
+        case $row_kind in app | root | policy | provider) ;; *) continue ;; esac
         member=$row_path
         if ! bsdtar -xf "$copy" -C "$dest" --no-same-owner --no-same-permissions -- "$member" 2>/dev/null \
             || [[ -L "$dest/$member" || ! -f "$dest/$member" ]]; then
@@ -675,6 +717,7 @@ check_package() {
         fi
         case $row_kind in
             app) check_packaged_app "$dest/$member" "$member in $base" ;;
+            provider) check_provider_binary "$dest/$member" "$member in $base" ;;
             root)
                 check_helper_binary "${member##*/}" "$dest/$member" packaged "$member in $base"
                 package_programs["/$member"]=1
@@ -715,6 +758,7 @@ package_mode() {
     done
     echo "check-release-no-sim: ok: the published ${package_names[*]} (above): only the allowlisted files, no setuid, rules file or install script; polkit actions bound to their programs; allow_active kept for the session: ${kept[*]:-none}; asked every time: ${asked[*]:-none}"
     echo "check-release-no-sim: ok: no sim, fixture, test-trust or debug-only flag marker in the app; release pkexec on, no window gate"
+    echo "check-release-no-sim: ok: no sim, fixture, test-trust or debug-only flag marker in the Settings provider"
     echo "check-release-no-sim: ok: no network, UI, bus or windowing code, test seam or test variable in ${helpers[*]}, as packaged"
 }
 
