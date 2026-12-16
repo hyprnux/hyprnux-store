@@ -330,3 +330,99 @@ fn five_apps_and_309_others_are_ready_5_and_309() {
     let json = serde_json::to_string(&split.ready()).unwrap();
     assert_eq!(json, r#"{"apps":5,"system":309}"#);
 }
+
+/// What the catalog asks of the local database: every launcher a package
+/// lists, in the list's order, whole or nothing.
+#[test]
+fn launcher_files_lists_every_launcher_of_the_package_in_order() {
+    let scratch = Scratch::new("ready-launcher-files");
+    let text = files(&[
+        "usr/bin/app",
+        "usr/share/applications/b.desktop",
+        "usr/share/applications/sub/c.desktop",
+        "usr/share/applications/a.desktop",
+        "usr/share/applications/.desktop",
+        "usr/share/applications/notes.txt",
+        "usr/share/applications/",
+    ]);
+    let root = root_with(
+        &scratch,
+        &[("app-1-1", Some(&text)), ("empty-1-1", Some("%FILES%\n"))],
+    );
+    let launchers = LocalLaunchers::for_catalog(&root);
+    let app = "app".parse().unwrap();
+    assert_eq!(
+        launchers.launcher_files(&app, "1-1"),
+        ["b.desktop", "a.desktop"]
+    );
+    assert!(launchers
+        .launcher_files(&"empty".parse().unwrap(), "1-1")
+        .is_empty());
+    // Another version, a package that is not there, a version that walks.
+    assert!(launchers.launcher_files(&app, "2-1").is_empty());
+    assert!(launchers
+        .launcher_files(&"nothere".parse().unwrap(), "1-1")
+        .is_empty());
+    assert!(launchers.launcher_files(&app, "../x").is_empty());
+}
+
+#[test]
+fn launcher_files_lists_nothing_for_a_doubt() {
+    let scratch = Scratch::new("ready-launcher-files-doubt");
+    let many: Vec<String> = (0..=LAUNCHERS_MAX)
+        .map(|n| format!("usr/share/applications/l{n}.desktop"))
+        .collect();
+    let many: Vec<&str> = many.iter().map(String::as_str).collect();
+    let few: Vec<String> = (0..LAUNCHERS_MAX)
+        .map(|n| format!("usr/share/applications/l{n}.desktop"))
+        .collect();
+    let few: Vec<&str> = few.iter().map(String::as_str).collect();
+    let root = root_with(
+        &scratch,
+        &[
+            ("many-1-1", Some(&files(&many))),
+            ("few-1-1", Some(&files(&few))),
+            // No newline at the end: a line cut off is never trusted.
+            ("cut-1-1", Some("%FILES%\nusr/share/applications/a.desktop")),
+            ("nofiles-1-1", None),
+        ],
+    );
+    let launchers = LocalLaunchers::for_catalog(&root);
+    let list = |name: &str| launchers.launcher_files(&name.parse().unwrap(), "1-1");
+    assert_eq!(list("few").len(), LAUNCHERS_MAX);
+    assert!(list("many").is_empty());
+    assert!(list("cut").is_empty());
+    assert!(list("nofiles").is_empty());
+}
+
+#[test]
+fn launcher_files_stops_at_the_bounds_and_refuses_links() {
+    let scratch = Scratch::new("ready-launcher-files-bounds");
+    let text = files(&["usr/share/applications/a.desktop"]);
+    let root = root_with(
+        &scratch,
+        &[("one-1-1", Some(&text)), ("two-1-1", Some(&text))],
+    );
+    // One entry only: the second package is not read.
+    let launchers = LocalLaunchers::bounded(&root, 1, MAX_FILES_BYTES, MAX_TOTAL_BYTES);
+    assert_eq!(
+        launchers.launcher_files(&"one".parse().unwrap(), "1-1"),
+        ["a.desktop"]
+    );
+    assert!(launchers
+        .launcher_files(&"two".parse().unwrap(), "1-1")
+        .is_empty());
+    // A file larger than the room is cut: nothing is listed.
+    let small = LocalLaunchers::bounded(&root, 10, 8, MAX_TOTAL_BYTES);
+    assert!(small
+        .launcher_files(&"one".parse().unwrap(), "1-1")
+        .is_empty());
+    // A `files` that is a link is not followed.
+    let local = scratch.path().join("system/var/lib/pacman/local");
+    fs::remove_file(local.join("two-1-1/files")).unwrap();
+    symlink(local.join("one-1-1/files"), local.join("two-1-1/files")).unwrap();
+    let again = LocalLaunchers::for_catalog(&root);
+    assert!(again
+        .launcher_files(&"two".parse().unwrap(), "1-1")
+        .is_empty());
+}

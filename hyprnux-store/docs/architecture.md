@@ -1716,8 +1716,32 @@ a limit, so it is not the model):
   at once: a thread of its own waits for its end (no timer), and one runs at a time. No regular
   executable at the path refuses it (`SettingsOpenError::Missing`) before anything starts, with no
   fallback; a fixture runner records the start, the refusing runner starts nothing.
-- **Open** (by desktop id through `hyprnux-launcher-helper`, so the store never parses `Exec`) and
-  **Restart** (a logind call, refused while a root job runs) are planned, not built.
+- **Open** (`process_launch.rs`): `Exec::launch` is the one start of an installed app, for a typed
+  `LaunchTarget`. Nothing here is chosen from catalog text without a check: a launcher file is a
+  `DesktopFileName` (`[A-Za-z0-9._+@-]`, no leading `-` or `.`, at most 128 bytes, no `/`, suffix
+  `.desktop`), a Flatpak target takes a typed `app/` ref and the installation it is installed in.
+  The argv is always `/usr/bin/systemd-run --user --collect --quiet --service-type=exec
+  --property=ExitType=cgroup --slice=app-graphical.slice --` followed by one of
+  `/usr/bin/gio launch /usr/share/applications/<name>.desktop`,
+  `/usr/bin/flatpak run --user <ref>` or `/usr/bin/flatpak run --system <ref>`: the person's own
+  service manager starts the app, so it lives in its own scope and not in the store's. The seam
+  reads the target back from the argv's parts and refuses any word more, less or other, and a
+  launcher file that is not an ordinary file (a link, a folder, a missing file) at the time of the
+  start. `systemd-run` is given `PATH=/usr/bin`, `LC_ALL=C`, `XDG_RUNTIME_DIR` (required, an absolute
+  path) and `DBUS_SESSION_BUS_ADDRESS` (optional), each at most 4 KiB; stdin is closed, stdout and
+  stderr are capped at 4 KiB, and the call is waited for 10 s at most (it returns once the program
+  is executed, so a later failure of the app itself is not reported). A missing program, an absent
+  manager or a failure is a typed `LaunchError`, never another way to start the app; a fixture
+  runner records the argv and starts nothing, the refusing runner starts nothing, and `Exec::real`
+  panics in a test build. The window starts it off the UI thread, one call per app at a time, and
+  says a failure in one line over the page (the reason in Advanced only).
+  What an app opens with is chosen once per snapshot, in the builder thread (`catalog/launch.rs`):
+  a Flatpak app by its ref; a pacman app by a launcher file its package itself lists in the local
+  database (`/usr/share/applications/<name>.desktop`), the one its AppStream component declares
+  (`launchable`) or that carries the component's id, else the package's only visible launcher. A
+  terminal app, a hidden launcher, two candidates or none open nothing: the pill then says
+  « Installé » and opens the page. **Restart** (a logind call, refused while a root job runs) is
+  planned, not built.
 
 ### The transaction protocol
 

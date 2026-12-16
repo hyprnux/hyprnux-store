@@ -719,7 +719,7 @@ built from hyprnux-ui pieces.
   plus the existing `spinner_animated` or `circular_progress` for a running job.
 
 **Install pill on a card.** It follows the app's state, with the label « Ouvrir », « Mettre à
-jour » or « Installer ». The Install pill opens the app's review; Open and Update open the app
-page; a community app has no pill, only its « Communauté, non vérifiée par Hyprnux » badge. For hyprnux-ui
+jour » or « Installer ». The Install pill opens the app's review; Open starts the installed app and Update opens the app
+page (an installed app with nothing to start says « Installé » and opens its page); a community app has no pill, only its « Communauté, non vérifiée par Hyprnux » badge. For hyprnux-ui
 this changes nothing beyond the spec above: the compact `install_button` takes its label from the
 caller and only emits a press, so every rule about states, sources and review stays in the store.

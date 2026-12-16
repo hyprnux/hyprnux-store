@@ -751,6 +751,21 @@ keys! {
     LINK_ADVANCED_NAME = "store.link.advanced.name";
     /// `{{flathub}}`: the only repository URL accepted.
     LINK_ADVANCED_OTHER_SOURCE = "store.link.advanced.other_source";
+    /// « Ouvrir » did not start the app (`app/launch_flow.rs`): the line over
+    /// the page, `{{name}}` the app's name.
+    LAUNCH_FAILED = "store.launch.failed";
+    /// Advanced: why, under the line. The launcher file is gone or is not an
+    /// ordinary file.
+    LAUNCH_ADVANCED_NO_LAUNCHER = "store.launch.advanced.no_launcher";
+    /// `{{program}}`: the program that is not there.
+    LAUNCH_ADVANCED_MISSING = "store.launch.advanced.missing";
+    LAUNCH_ADVANCED_NO_SESSION = "store.launch.advanced.no_session";
+    /// The launch was refused before anything started.
+    LAUNCH_ADVANCED_REFUSED = "store.launch.advanced.refused";
+    /// `{{detail}}`: what the user's service manager answered, one line.
+    LAUNCH_ADVANCED_FAILED = "store.launch.advanced.failed";
+    /// `{{detail}}`: why nothing started (a timeout, a refused run).
+    LAUNCH_ADVANCED_NOT_STARTED = "store.launch.advanced.not_started";
     /// A root action waits, before the password is asked, for another
     /// package manager to let go of its lock.
     ACTION_WAITING_FOR_LOCK = "store.action.waiting_for_lock";

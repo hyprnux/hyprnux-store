@@ -48,6 +48,9 @@ use crate::ident::{PackageName, SourceId};
 pub const MAX_FILES_BYTES: u64 = 2 * 1024 * 1024;
 /// The bytes read at most from the `files` entries of one check.
 pub const MAX_TOTAL_BYTES: u64 = 64 * 1024 * 1024;
+/// The `files` entries the catalog's pass reads at most: one per installed
+/// package it looks at.
+pub const CATALOG_FILES_MAX: usize = 8192;
 
 const LAUNCHER_DIR: &str = "usr/share/applications/";
 const LAUNCHER_SUFFIX: &str = ".desktop";
@@ -179,6 +182,35 @@ impl LocalLaunchers {
             bytes_left: Cell::new(total),
             per_file,
         }
+    }
+
+    /// For the catalog's pass over the installed apps: at most
+    /// [`CATALOG_FILES_MAX`] entries, within [`MAX_TOTAL_BYTES`].
+    pub fn for_catalog(root: &SystemRoot) -> Self {
+        Self::bounded(root, CATALOG_FILES_MAX, MAX_FILES_BYTES, MAX_TOTAL_BYTES)
+    }
+
+    /// The launcher files (`firefox.desktop`) `name` installed at `version`
+    /// lists, in its entry's order, read as [`provides_launcher`] reads
+    /// (bounded, no link followed) but to the end of the list. Empty for any
+    /// doubt: a missing or unreadable entry, a bound reached.
+    ///
+    /// [`provides_launcher`]: DesktopEntryLookup::provides_launcher
+    pub fn launcher_files(&self, name: &PackageName, version: &str) -> Vec<String> {
+        if self.files_left.get() == 0 || self.bytes_left.get() == 0 {
+            return Vec::new();
+        }
+        let Some(file) = self.open_files(name, version) else {
+            return Vec::new();
+        };
+        self.files_left.set(self.files_left.get() - 1);
+        let room = self.per_file.min(self.bytes_left.get());
+        let mut read = BufReader::new(file.take(room));
+        let mut used = 0u64;
+        let found = launchers_in(&mut read, &mut used, room);
+        self.bytes_left
+            .set(self.bytes_left.get().saturating_sub(used));
+        found
     }
 
     fn folder(&self) -> Option<&OwnedFd> {
@@ -314,14 +346,73 @@ fn has_launcher(reader: &mut impl BufRead, used: &mut u64) -> bool {
     }
 }
 
+/// Every launcher the `%FILES%` section of a `files` text lists, as the file
+/// names (`firefox.desktop`), adding the bytes read to `used`. The whole
+/// section is read: a read that stops before its end (an error, a line or
+/// the text cut off by `room`, the bytes the reader allows) lists nothing,
+/// since a launcher it did not see could change what the caller picks. At
+/// most [`LAUNCHERS_MAX`] are kept; more than that lists nothing too.
+fn launchers_in(reader: &mut impl BufRead, used: &mut u64, room: u64) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut in_files = false;
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        match reader.read_until(b'\n', &mut line) {
+            Ok(0) => {
+                // The end of the text: whole only when the bound did not
+                // cut it.
+                return if in_files && *used < room {
+                    found
+                } else {
+                    Vec::new()
+                };
+            }
+            Err(_) => return Vec::new(),
+            Ok(read) => *used += read as u64,
+        }
+        let Some(text) = line.strip_suffix(b"\n") else {
+            return Vec::new();
+        };
+        if text.starts_with(b"%") {
+            if in_files {
+                return found;
+            }
+            in_files = text == b"%FILES%";
+        } else if in_files {
+            if text.is_empty() {
+                return found;
+            }
+            if let Some(name) = launcher_name(text) {
+                if found.len() == LAUNCHERS_MAX {
+                    return Vec::new();
+                }
+                found.push(name.to_string());
+            }
+        }
+    }
+}
+
+/// The most launchers one package lists that [`launchers_in`] keeps.
+pub const LAUNCHERS_MAX: usize = 64;
+
 /// `usr/share/applications/<name>.desktop`, the name with no `/`.
 fn is_launcher(path: &[u8]) -> bool {
-    let Some(rest) = path.strip_prefix(LAUNCHER_DIR.as_bytes()) else {
-        return false;
-    };
-    rest.len() > LAUNCHER_SUFFIX.len()
+    launcher_name(path).is_some()
+}
+
+/// The file name of `usr/share/applications/<name>.desktop`: `<name>` with
+/// its suffix, no `/`, valid UTF-8.
+fn launcher_name(path: &[u8]) -> Option<&str> {
+    let rest = path.strip_prefix(LAUNCHER_DIR.as_bytes())?;
+    let plain = rest.len() > LAUNCHER_SUFFIX.len()
         && rest.ends_with(LAUNCHER_SUFFIX.as_bytes())
-        && !rest.contains(&b'/')
+        && !rest.contains(&b'/');
+    if plain {
+        std::str::from_utf8(rest).ok()
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]

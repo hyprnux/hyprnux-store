@@ -59,6 +59,7 @@ use super::editorial::{self, Editorial, EditorialSource, Marks, ShowcaseGap};
 use super::flatpak_link::{self, FlatpakInput};
 #[cfg(feature = "net")]
 use super::flatpak_source::{FlatpakAppStream, FlatpakCatalog};
+use super::launch::{self, SystemLaunchers};
 use super::license::License;
 use super::link::{self, Links};
 use super::listing::{self, ListQuery};
@@ -77,6 +78,7 @@ use crate::backend::flatpak::{SystemApp, UserApp};
 use crate::backend::pacman::backend::{CatalogChanges, PacmanBackend};
 use crate::backend::pacman::index::PackageRow;
 use crate::ident::{PackageName, RepoName, SourceId};
+use crate::process::LaunchTarget;
 use crate::search_text;
 
 /// An item's identity: an app id, or a package no app holds.
@@ -282,6 +284,10 @@ pub struct Item {
     /// What the AUR says of it (of its first variant; each variant's own is
     /// in its [`Entry::Aur`]): only for an item of the [`Community`].
     pub aur: Option<Box<AurFacts>>,
+    /// What « Ouvrir » starts, for an installed app that has something to
+    /// open ([`launch`]); `None` for every other item, and for every item of
+    /// a snapshot [`Snapshot::with_launchers`] was not applied to.
+    pub launch: Option<LaunchTarget>,
     /// The merge's entry: its Offerings, for the pages that act on them.
     pub entry: Entry,
 }
@@ -667,6 +673,20 @@ impl Snapshot {
         }
     }
 
+    /// The same snapshot, with what « Ouvrir » starts chosen for each
+    /// installed app of the catalog ([`launch::resolve`]): reads the
+    /// packages' file lists and launcher files through `files`, so it runs
+    /// where the snapshot is built, never on the UI thread.
+    pub fn with_launchers(mut self, files: &dyn launch::Launchers) -> Self {
+        for item in &mut self.items {
+            if item.card == Card::Open && !item.kind.is_system() {
+                let target = launch::resolve(item.entry.offerings(), files);
+                item.launch = target;
+            }
+        }
+        self
+    }
+
     /// The same snapshot, knowing whether the AUR archive kept was refused
     /// (see [`Self::aur_refused`]).
     pub fn with_aur_refused(mut self, refused: bool) -> Self {
@@ -954,6 +974,7 @@ fn item(entry: Entry, lang: &Lang, sizes: &HashMap<&str, u64>) -> Item {
         },
         endorsement: None,
         aur: None,
+        launch: None,
         id,
         entry,
     }
@@ -1773,7 +1794,8 @@ fn run(sources: &Sources<'_>, shared: &Shared, mut send: impl FnMut(Arc<Snapshot
                 Some(_) => snapshot,
                 None => snapshot.with_community(shown.community.clone()),
             }
-            .with_aur_refused(shown.refused());
+            .with_aur_refused(shown.refused())
+            .with_launchers(&SystemLaunchers::new(backend.root()));
             // Without pacman's packages every entry misses: nothing to say.
             if snapshot.index_error.is_none() {
                 for line in editorial::unmatched_lines(&unmatched, &snapshot.editorial.unmatched) {

@@ -106,8 +106,10 @@ split. "Offline" means NetworkManager reports no connectivity.
   measurements and collects no telemetry, ever.
 - **Primary action:** none of its own: a tile or card opens its page. A card's quiet pill is
   secondary. It follows the app's state (« Ouvrir » / "Open", « Mettre à jour » / "Update",
-  « Installer » / "Install") and never starts anything itself: Install opens the same review as
-  the app page; Open and Update open the app's page.
+  « Installer » / "Install"). Install opens the same review as the app page; Open starts the
+  installed app (and opens no page); Update opens the app's page. An installed app with nothing
+  to start (a terminal app, a tool with no launcher) says « Installé » / "Installed" and opens its
+  page.
 - **Empty (no editorial data):** the category tiles alone. It looks intentional, never like a
   failure.
 - **Offline:** the same page from cache; pictures show the shipped placeholders. Planned, not
@@ -286,7 +288,7 @@ One toolbar on one line, on every list (a category page, a search): no second ba
   « Applications », then « Outils » / "Tools", by name; each row has the icon, name, size,
   « Fourni avec Hyprnux » / "Came with Hyprnux" when true, and « Ouvrir » / "Open". At the
   bottom: « Voir les composants du système (214) » / "See system components (214)".
-  Planned, not built: « Fourni avec Hyprnux » on a row; today « Ouvrir » is shown disabled.
+  Planned, not built: « Fourni avec Hyprnux » on a row; « Ouvrir » starts the app when it has something to start, and says « Installé » when it has not (a terminal app, a tool with no launcher).
 - **Primary action:** none on the page; each row's « Ouvrir » is its one button, the row itself
   opens the app page.
 - **Empty:** « Vous n’avez encore installé aucune app » / "You haven’t installed any apps yet"

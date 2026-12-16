@@ -73,7 +73,7 @@ use super::review;
 use super::review::aur_confirm::AurFlowMsg;
 use super::switch::SwitchMsg;
 use super::variant_picker::{PickerMsg, VariantPicker};
-use crate::app::Message;
+use crate::app::{LaunchMsg, Message};
 use crate::catalog::community::{AurEntry, AurFacts};
 use crate::catalog::merge::Entry;
 use crate::catalog::snapshot::{Card, Item, ItemId, ItemSource, Snapshot};
@@ -943,7 +943,7 @@ fn held_by_system_only(item: &Item) -> bool {
 /// review), or « Changer de version » on an installed app whose other
 /// version is shown.
 fn main_press(ctx: &Ctx<'_>, item: &Item, look: &PageLook) -> (String, Option<Message>) {
-    let catalog_label = ctx.i18n.t(cards::pill_label(item.card));
+    let catalog_label = ctx.i18n.t(cards::pill_label_for(item));
     let shown = selected_offer(item, look.offer).map(|offer| offer.source);
     let installed = installed_source(&item.entry);
     let switchable =
@@ -1016,12 +1016,16 @@ fn main_button<'a>(ctx: &Ctx<'a>, item: &Item, look: &PageLook) -> Element<'a, M
 /// What the main button sends while no action shows on it: its press, else
 /// nothing for an app with an update (pacman updates the whole system,
 /// never one app: the button is drawn off, never a « Mettre à jour » that
-/// does nothing), else [`Message::Inert`]: « Ouvrir » sends it, and opens
-/// nothing.
+/// does nothing), else the start of the app when « Ouvrir » has something to
+/// start (`Item::launch`), else [`Message::Inert`]: an installed app with
+/// nothing to open says « Installé » and sends it, and opens nothing.
 fn idle_press(item: &Item, pressed: Option<Message>) -> Option<Message> {
     match pressed {
         Some(press) => Some(press),
         None if item.card == Card::Update => None,
+        None if item.card == Card::Open && item.launch.is_some() => {
+            Some(Message::Launch(LaunchMsg::Start(item.id.clone())))
+        }
         None => Some(Message::Inert),
     }
 }

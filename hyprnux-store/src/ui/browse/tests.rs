@@ -8,6 +8,7 @@ use super::*;
 use crate::catalog::snapshot::ItemSource;
 use crate::catalog::Block;
 use crate::ident::RepoName;
+use crate::process::LaunchTarget;
 use crate::test_support::Scratch;
 use crate::ui::history::Route;
 use crate::ui::icons::Icons;
@@ -843,8 +844,8 @@ fn an_orphaned_or_flagged_app_of_the_aur_says_so() {
 
 /// The page of an app with an update has no live « Mettre à jour »: pacman
 /// updates the whole system, never one app, so with nothing to send the
-/// button is off rather than one that does nothing; « Ouvrir » sends
-/// `Message::Inert`, and a press of its own is sent as it is.
+/// button is off rather than one that does nothing; « Ouvrir » with nothing
+/// to start sends `Message::Inert`, and a press of its own is sent as it is.
 #[test]
 fn the_page_of_an_app_with_an_update_has_no_live_update_button() {
     let mut snapshot = fixture();
@@ -857,6 +858,20 @@ fn the_page_of_an_app_with_an_update_has_no_live_update_button() {
     ));
     app.card = Card::Open;
     assert!(matches!(idle_press(app, None), Some(Message::Inert)));
+    // With something to start, « Ouvrir » sends the start of that app.
+    app.launch = Some(LaunchTarget::Desktop("demo.desktop".parse().unwrap()));
+    let id = app.id.clone();
+    assert!(matches!(
+        idle_press(app, None),
+        Some(Message::Launch(LaunchMsg::Start(started))) if started == id
+    ));
+    // A press of its own still wins, and an update never starts anything.
+    assert!(matches!(
+        idle_press(app, Some(Message::Done)),
+        Some(Message::Done)
+    ));
+    app.card = Card::Update;
+    assert!(idle_press(app, None).is_none());
 }
 
 #[test]
@@ -1832,4 +1847,123 @@ fn the_ribbon_says_the_license_in_a_word_and_leaves_out_what_is_not_known() {
         .expect("the size cell");
     assert_eq!(size.value, Some(crate::ui::format::size(&i18n, 3_100_000)));
     assert_eq!(size.note, Some(i18n.t(keys::APP_RIBBON_SIZE_NOTE)));
+}
+
+mod open {
+    use super::*;
+
+    const DEMO: &str = "<component type=\"desktop-application\"><id>org.example.demo</id>\
+        <name>Demo</name><summary>A public test app</summary><pkgname>demo</pkgname></component>";
+
+    /// The page of the installed app « Demo », with `launch` to start or not,
+    /// and the messages a click on `text` sends.
+    fn press(launch: Option<LaunchTarget>, tag: &str, text: fn(&I18n) -> String) -> Vec<Message> {
+        let mut snapshot = crate::ui::test_snapshot_of(DEMO, &[("demo".to_string(), true)]);
+        let demo = item_mut(&mut snapshot, "Demo");
+        assert_eq!(demo.card, Card::Open);
+        demo.launch = launch;
+        let id = demo.id.clone();
+        let bench = Bench::new(tag);
+        let route = Route::App(id.clone());
+        let ctx = bench.ctx(&route);
+        let view = app(&ctx, Catalog::Ready(&snapshot), &id, &look(Level::Basic));
+        let mut ui = Simulator::with_size(
+            iced::Settings::default(),
+            iced::Size::new(1100.0, 1600.0),
+            view,
+        );
+        let i18n = I18n::builtin_for(tag);
+        let _ = ui.click(text(&i18n).as_str()).unwrap();
+        ui.into_messages().collect()
+    }
+
+    /// The messages a click on `text` sends from the card (a row) of the
+    /// installed app « Demo ».
+    fn press_card(launch: Option<LaunchTarget>, text: fn(&I18n) -> String) -> Vec<Message> {
+        let mut snapshot = crate::ui::test_snapshot_of(DEMO, &[("demo".to_string(), true)]);
+        let demo = item_mut(&mut snapshot, "Demo");
+        demo.launch = launch;
+        let bench = Bench::new("en");
+        let route = Route::Discover;
+        let ctx = bench.ctx(&route);
+        let style = crate::ui::cards::Style {
+            layout: hyprnux_ui::components::CardLayout::Row,
+            pill: crate::ui::cards::Pill::Page,
+            size: false,
+            anchored: true,
+        };
+        let view = crate::ui::cards::card(&ctx, item(&snapshot, "Demo"), style);
+        let mut ui = Simulator::with_size(
+            iced::Settings::default(),
+            iced::Size::new(1100.0, 400.0),
+            view,
+        );
+        let i18n = I18n::builtin_for("en");
+        let _ = ui.click(text(&i18n).as_str()).unwrap();
+        ui.into_messages().collect()
+    }
+
+    fn open(i18n: &I18n) -> String {
+        i18n.t(keys::CARD_OPEN)
+    }
+
+    fn installed(i18n: &I18n) -> String {
+        i18n.t(keys::ACTION_END_INSTALLED)
+    }
+
+    fn target() -> LaunchTarget {
+        LaunchTarget::Desktop("demo.desktop".parse().unwrap())
+    }
+
+    /// « Ouvrir » on the page starts the app: it sends the start, and no
+    /// message that opens a page.
+    #[test]
+    fn the_page_button_of_an_installed_app_starts_it() {
+        for tag in ["fr", "en"] {
+            let messages = press(Some(target()), tag, open);
+            assert!(
+                matches!(
+                    messages.as_slice(),
+                    [Message::Launch(LaunchMsg::Start(started))]
+                        if matches!(started, crate::catalog::search::DocId::App(id) if id.as_str() == "org.example.demo")
+                ),
+                "{tag}: {messages:?}"
+            );
+        }
+    }
+
+    /// The pill of a card does the same: « Open » starts the app, and the
+    /// rest of the card still opens the page.
+    #[test]
+    fn the_pill_of_a_card_starts_the_app_and_the_card_opens_its_page() {
+        let messages = press_card(Some(target()), open);
+        assert!(
+            matches!(messages.as_slice(), [Message::Launch(LaunchMsg::Start(_))]),
+            "{messages:?}"
+        );
+        // Nothing to start: the label says so, and the press opens the page.
+        let messages = press_card(None, installed);
+        assert!(
+            matches!(
+                messages.as_slice(),
+                [Message::Navigate(Route::App(_), Some(_))]
+            ),
+            "{messages:?}"
+        );
+    }
+
+    /// An installed app with nothing to start does not say « Ouvrir »: the
+    /// button says it is installed, and sends the message that does nothing.
+    #[test]
+    fn an_installed_app_with_nothing_to_start_does_not_promise_to_open() {
+        for tag in ["fr", "en"] {
+            let messages = press(None, tag, installed);
+            assert!(
+                matches!(messages.as_slice(), [Message::Inert]),
+                "{tag}: {messages:?}"
+            );
+        }
+        let i18n = I18n::builtin_for("fr");
+        assert_ne!(open(&i18n), installed(&i18n));
+    }
 }

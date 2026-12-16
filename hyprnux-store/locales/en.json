@@ -661,6 +661,17 @@
         "other_source": "The .flatpakref file’s Url is not Flathub’s ({{flathub}}): only a Flathub app’s page opens from one. No remote is added and nothing is installed."
       }
     },
+    "launch": {
+      "failed": "{{name}} couldn’t be opened.",
+      "advanced": {
+        "no_launcher": "The app’s launcher file is missing or is not an ordinary file.",
+        "missing": "{{program}} is not installed, so the app could not be started.",
+        "no_session": "There is no user session to start the app in.",
+        "refused": "The request to start the app was refused before anything started.",
+        "failed": "Your session’s service manager did not start it ({{detail}}).",
+        "not_started": "Nothing was started ({{detail}})."
+      }
+    },
     "action": {
       "waiting_for_lock": "Waiting for another installation to finish…",
       "retry": "Try again",

@@ -492,6 +492,9 @@ fn app_listing(component: &Component, folded: &[&Component]) -> Listing {
         if listing.screenshots.is_empty() {
             listing.screenshots = other.screenshots;
         }
+        if listing.launchables.is_empty() {
+            listing.launchables = other.launchables;
+        }
     }
     listing
 }

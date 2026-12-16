@@ -35,6 +35,7 @@ fn arch_listing() -> Listing {
                 vec!["Internet".into(), "WWW".into(), "Navigateur".into()],
             ),
         screenshots: Vec::new(),
+        launchables: Vec::new(),
     }
 }
 

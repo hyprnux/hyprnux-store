@@ -153,8 +153,10 @@ whatever the tests say.
   `level.rs`: Basic or Advanced, which `src/settings_level.rs` reads (or `--qa-level` fixes). `browse.rs`: the app page (`browse/hero.rs` draws it: the band, the facts, the screenshots of `shots.rs`). `installed.rs`, `system.rs` (five groups, no remove action), `search.rs` (apps, tools, folded
   rest; `find_with` is the pure split), `format.rs` (sizes with the digits and decimal mark of the formatting region; a `--lang` run formats for its own language). No screen
   starts an action by itself: Install and Retry on a card and the Updates screen's start buttons open a review; only the
-  review's Confirm and the AUR review's build button queue an action; every other pill opens the
-  item's page.
+  review's Confirm and the AUR review's build button queue an action. « Ouvrir » on an installed app that
+  has something to start (`Item::launch`, chosen with the snapshot by `catalog/launch.rs`) starts it
+  (`Message::Launch`, `app/launch_flow.rs`) and opens no page; an installed app with nothing to start says
+  « Installé » and opens its page, like every other pill.
 - `src/i18n/`: the store's side of the shared `hyprnux-i18n` crate (resolution, CLDR chains and
   plurals, number formats, the shared catalog rules): which files a run may read (`language.rs`:
   root reads system files only, a config folder must be the user's own), which catalogs it loads
@@ -218,6 +220,10 @@ whatever the tests say.
   Settings (`Exec::open_settings_sources`): `/usr/bin/hyprnux-settings --page store-sources`,
   fixed, as the person, detached (own session, null stdio, a thread reaps it), one at a time;
   absent, it refuses and the Sources screen has no button.
+  `src/process_launch.rs`: the one start of an installed app (`Exec::launch`): `systemd-run --user`
+  (the person's own manager, `app-graphical.slice`) over `/usr/bin/gio launch /usr/share/applications/<file>`
+  or `/usr/bin/flatpak run --user|--system <ref>`; typed targets only, the argv read back from its
+  parts at the seam, no shell and no `PATH`, a launcher file that is not an ordinary file refuses.
 - `src/net/` (`net` feature, on by default): the one way the store makes an HTTP request. A
   `Request` is built from a typed URL per call kind (images need an `ImageConsent`, the AUR
   archive an `AurBrowse`, other AUR calls an `AurEnabled`, each read again at send time); `Net` is `Real` (every build but a test,

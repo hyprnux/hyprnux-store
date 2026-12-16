@@ -371,6 +371,7 @@ fn item(group: Vec<(VariantKind, AurPackage)>) -> Item {
         }],
         size_bytes: None,
         endorsement: None,
+        launch: None,
         aur: Some(Box::new(lead.facts.clone())),
         entry: Entry::Aur(entry),
     }

@@ -132,6 +132,10 @@ impl Bench {
             sources_screen: super::sources_flow::SourcesScreen::new(
                 crate::process::FixtureExec::new().into_exec(),
             ),
+            // No test starts an app: a fixture records the start.
+            launches: super::launch_flow::Launches::new(
+                crate::process::FixtureExec::new().into_exec(),
+            ),
             #[cfg(feature = "net")]
             flatpak: super::flatpak_catalog::FlatpakState::for_tests(),
             closing: Closing::default(),
@@ -297,6 +301,10 @@ fn variant(message: &Message) -> &'static str {
         Message::Refine(_) => "Refine",
         Message::Offer(..) => "Offer",
         Message::Inert => "Inert",
+        Message::Launch(launch) => match launch {
+            LaunchMsg::Start(_) => "Launch::Start",
+            LaunchMsg::Ended(..) => "Launch::Ended",
+        },
         Message::Action(action) => match action {
             ActionMsg::Review(..) => "Action::Review",
             ActionMsg::Planned(..) => "Action::Planned",
@@ -435,6 +443,13 @@ fn every_message_but_the_live_confirm(bench: &Bench, stale: ReviewId) -> Vec<Mes
         Message::Refine(crate::ui::refine::Refine::FreeOnly(true)),
         Message::Offer(item.clone(), SourceId::Pacman),
         Message::Inert,
+        // « Ouvrir » starts an app at most, never queues an action.
+        Message::Launch(LaunchMsg::Start(item.clone())),
+        Message::Launch(LaunchMsg::Ended(
+            item.clone(),
+            "Demo".into(),
+            Err(crate::process::LaunchError::NoSession),
+        )),
         // The Sources screen: « Activer Flatpak » opens a review at most,
         // « Gérer les sources » starts Settings (a fixture here).
         Message::Sources(crate::ui::sources::SourcesMsg::AddFlatpak),
@@ -583,7 +598,7 @@ fn every_message_but_the_live_confirm(bench: &Bench, stale: ReviewId) -> Vec<Mes
 /// refresh, « Tout mettre à jour » with the Flatpak apps, their plan beside
 /// the system's, the read of their updates and the Sources screen's
 /// detection) and the end of a refresh of pacman's lists come with `net`.
-const VARIANTS: usize = if cfg!(feature = "net") { 86 } else { 76 };
+const VARIANTS: usize = if cfg!(feature = "net") { 88 } else { 78 };
 
 /// Nothing that reaches the window queues an action but the Confirm of
 /// the review on screen, with its plan made: not a link, not another

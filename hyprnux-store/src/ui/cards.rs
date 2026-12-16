@@ -12,11 +12,19 @@
 //! The pill is labelled by the card's state (Installer, Ouvrir, Mettre à
 //! jour) and is never a Tab stop: the card is. The Install pill (and Retry,
 //! after a failed action) opens the review of its packages when the app
-//! installs them by name, and the item's page otherwise; every other pill
-//! (Open, Update, the progress and done states) opens the item's page. The
-//! Updates screen's own buttons, which are not pills, open a review too. Only
-//! the review's Confirm and the AUR review's build button queue an action.
-//! The `pill` variant decides whether the pill acts so or is disabled.
+//! installs them by name, and the item's page otherwise. The Open pill
+//! STARTS the app (`Message::Launch`, `app/launch_flow.rs`) when the item has
+//! something to open (`Item::launch`, chosen with the snapshot): that is
+//! the only pill that does, and it never opens the page. An installed app with
+//! nothing to open (a terminal app, a tool with no launcher, an ambiguous
+//! package) says « Installé » instead of « Ouvrir » and opens its page. Every
+//! other pill (Update, the progress and done states) opens the item's
+//! page; the done state of an install lasts only until the catalog shows
+//! the app installed, and the pill is then Open. The Updates screen's own
+//! buttons, which are not pills, open a review too. Only the review's Confirm
+//! and the AUR review's build button queue an action, and only the Open pill
+//! starts an app. The `pill` variant decides whether the pill acts so or is
+//! disabled.
 //!
 //! What Hyprnux says of an item (« Choix de Hyprnux », an
 //! [`Endorsement`], set only by the editorial file's picks) is its card's
@@ -43,7 +51,7 @@ use super::format;
 use super::package_id;
 use super::page::{item_id, Ctx};
 use super::refine::Meta;
-use crate::app::Message;
+use crate::app::{LaunchMsg, Message};
 use crate::catalog::snapshot::{Card, Endorsement, Item};
 use crate::i18n::{keys, Key};
 
@@ -51,7 +59,8 @@ use crate::i18n::{keys, Key};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Pill {
     /// A press opens the review (Install, Retry; the item's page when it has
-    /// none) or the item's page (every other pill).
+    /// none), starts the app (Open, when it has something to start) or opens
+    /// the item's page (every other pill).
     #[default]
     Page,
     /// The pill is there and does nothing.
@@ -165,6 +174,25 @@ pub fn pill_label(card: Card) -> Key {
     }
 }
 
+/// The catalog key of the pill's label for `item`: its card state's, except
+/// that an installed app with nothing to open says it is installed rather than
+/// promising to open.
+pub fn pill_label_for(item: &Item) -> Key {
+    match item.card {
+        Card::Open if item.launch.is_none() => keys::ACTION_END_INSTALLED,
+        card => pill_label(card),
+    }
+}
+
+/// What an idle pill sends when the item has no review to open: Open starts
+/// the app when there is something to start, every other pill `open`.
+pub(super) fn idle_press(item: &Item, open: &Message) -> Message {
+    match (item.card, &item.launch) {
+        (Card::Open, Some(_)) => Message::Launch(LaunchMsg::Start(item.id.clone())),
+        _ => open.clone(),
+    }
+}
+
 /// The pill a screen shows for `item`: none on a system component or an
 /// app of the AUR's (nothing installs from it), and no Install where the
 /// app cannot install (`can_install`).
@@ -182,7 +210,8 @@ pub fn pill_for(item: &Item, wanted: Pill, can_install: bool) -> Pill {
 pub const FEATURE_ICON: f32 = 80.0;
 
 /// The install pill of `item`'s card: Install opens the review of its
-/// packages when it has any, and every other pill (and an Install on an
+/// packages when it has any, Open starts the app when it has something to
+/// start ([`idle_press`]), and every other pill (and an Install on an
 /// app that is not pacman's) pressing `open`; `None` where the card has
 /// none. The app's last action shows on it: a ring while it runs and a
 /// check once installed, both opening the page where the action is, and
@@ -195,7 +224,7 @@ pub(super) fn pill_button<'a>(
 ) -> Option<Element<'a, Message>> {
     let pill = pill_for(item, wanted, ctx.can_install);
     let review = super::review::press(item, None, ctx.can_install);
-    let catalog_label = ctx.i18n.t(pill_label(item.card));
+    let catalog_label = ctx.i18n.t(pill_label_for(item));
     let (label, state, pressed) = match super::action_panel::overlay(ctx.actions, item, ctx.i18n) {
         Some(Overlay::Working { progress, .. }) => (
             catalog_label,
@@ -216,7 +245,7 @@ pub(super) fn pill_button<'a>(
         None => (
             catalog_label,
             InstallState::Idle,
-            review.unwrap_or_else(|| open.clone()),
+            review.unwrap_or_else(|| idle_press(item, open)),
         ),
     };
     (pill != Pill::Hidden).then(|| {
@@ -404,6 +433,54 @@ mod tests {
         assert_eq!(label(&en, Card::Install), "Install");
         assert_eq!(label(&en, Card::Open), "Open");
         assert_eq!(label(&en, Card::Update), "Update");
+    }
+
+    /// An installed app with something to start says « Ouvrir »; one with
+    /// nothing to start says it is installed, never that it opens.
+    #[test]
+    fn the_label_of_an_open_pill_follows_whether_the_app_starts() {
+        let mut snapshot = crate::ui::test_snapshot("en");
+        let item = snapshot.items.first_mut().unwrap();
+        item.card = Card::Open;
+        item.launch = None;
+        let en = I18n::builtin_for("en");
+        let fr = I18n::builtin_for("fr");
+        assert_eq!(en.t(pill_label_for(item)), "Installed");
+        assert_eq!(fr.t(pill_label_for(item)), "Installé");
+        item.launch = Some(crate::process::LaunchTarget::Desktop(
+            "demo.desktop".parse().unwrap(),
+        ));
+        assert_eq!(en.t(pill_label_for(item)), "Open");
+        assert_eq!(fr.t(pill_label_for(item)), "Ouvrir");
+        // The other states keep their own label, whatever launch says.
+        for (card, label) in [(Card::Install, "Install"), (Card::Update, "Update")] {
+            item.card = card;
+            assert_eq!(en.t(pill_label_for(item)), label);
+        }
+    }
+
+    /// What an idle pill sends: the start for Open with something to start,
+    /// the page for everything else.
+    #[test]
+    fn an_idle_open_pill_starts_the_app_and_every_other_opens_the_page() {
+        let mut snapshot = crate::ui::test_snapshot("en");
+        let item = snapshot.items.first_mut().unwrap();
+        let page = Message::Navigate(super::super::history::Route::App(item.id.clone()), None);
+        let target = crate::process::LaunchTarget::Desktop("demo.desktop".parse().unwrap());
+        for card in [Card::Install, Card::Open, Card::Update] {
+            for launch in [None, Some(target.clone())] {
+                item.card = card;
+                item.launch = launch.clone();
+                let sent = idle_press(item, &page);
+                match (card, launch) {
+                    (Card::Open, Some(_)) => assert!(
+                        matches!(&sent, Message::Launch(LaunchMsg::Start(id)) if *id == item.id),
+                        "{sent:?}"
+                    ),
+                    _ => assert!(matches!(sent, Message::Navigate(..)), "{sent:?}"),
+                }
+            }
+        }
     }
 
     #[test]

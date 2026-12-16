@@ -31,6 +31,19 @@
 //!   store-sources` as the person, from the store's Sources screen; one
 //!   at a time, in a session of its own, its output to `/dev/null`, never
 //!   waited for by the window (a thread reaps it). No elevation, no network.
+//! - **An installed app, opened** ([`Exec::launch`], `process_launch.rs`):
+//!   from a [`LaunchTarget`] (a launcher file of `/usr/share/applications`
+//!   or a Flatpak app and its installation), by the person's own service
+//!   manager: `/usr/bin/systemd-run --user --collect --quiet
+//!   --service-type=exec --property=ExitType=cgroup
+//!   --slice=app-graphical.slice -- /usr/bin/gio launch <file>` or
+//!   `-- /usr/bin/flatpak run --user|--system <ref>`. The argv is read
+//!   back and held to those shapes again here, the launcher file must be an
+//!   ordinary file, and the environment is `PATH`, `LC_ALL=C`,
+//!   `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS` only; waited for
+//!   within a short bound, output capped. No fallback, no elevation, no
+//!   network; `Program::SystemdRun`'s other uses (the root helper's units)
+//!   are unchanged and cannot take this argv.
 //!
 //! Test builds also start their private bus daemon here
 //! (`start_test_dbus_daemon`): it runs until dropped, unlike a call.
@@ -49,7 +62,9 @@
 //!   for a Flatpak run as the user, the person's `HOME` and `XDG_DATA_HOME`
 //!   when given, [`FlatpakEnv`]: never a `FLATPAK_*`, bus, display or
 //!   session variable; for Settings, the session's own variables of a fixed
-//!   list instead of `LC_ALL=C`, `process_settings.rs`); the working directory is `/`; stdin is closed, or, for a mutation that asks
+//!   list instead of `LC_ALL=C`, `process_settings.rs`; for the opening of an
+//!   app, `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS` besides, `process_launch.rs`);
+//!   the working directory is `/`; stdin is closed, or, for a mutation that asks
 //!   for it, a pipe the caller holds, or `gpgv`'s data. No other descriptor
 //!   reaches a child but `gpgv`'s signature at descriptor 3: the store
 //!   opens every descriptor close-on-exec.
@@ -130,6 +145,13 @@ mod settings;
 #[allow(unused_imports)]
 pub use settings::{SettingsOpenError, SETTINGS_SOURCES_ARGS};
 
+// An installed app opened in the person's session, in a file of its own.
+#[path = "process_launch.rs"]
+mod launch;
+// The helper binaries share this file and use none of them.
+#[allow(unused_imports)]
+pub use launch::{LaunchError, LaunchTarget};
+
 // The local build of an AUR recipe, as the user, in a file of its own.
 #[path = "process_makepkg.rs"]
 mod makepkg;
@@ -195,6 +217,9 @@ pub enum Program {
     /// [`Exec::open_settings_sources`], with the fixed argv
     /// [`SETTINGS_SOURCES_ARGS`], detached; never a call.
     HyprnuxSettings,
+    /// An installed app's launcher: only ever `gio launch <file>` under the
+    /// person's own service manager ([`Exec::launch`]), never a call.
+    Gio,
     /// The next four exist to test the real runner, and are none of them a
     /// package manager or a network client.
     #[cfg(test)]
@@ -235,6 +260,7 @@ impl Program {
             Self::Gpg => "/usr/bin/gpg",
             Self::KeyringCheck => "/usr/share/libalpm/scripts/hyprnux-keyring-check",
             Self::HyprnuxSettings => "/usr/bin/hyprnux-settings",
+            Self::Gio => "/usr/bin/gio",
             #[cfg(test)]
             Self::TestEnv => "/usr/bin/env",
             #[cfg(test)]
@@ -267,7 +293,8 @@ impl Program {
             | Self::PacmanKey
             | Self::Gpg
             | Self::KeyringCheck
-            | Self::HyprnuxSettings => false,
+            | Self::HyprnuxSettings
+            | Self::Gio => false,
             #[cfg(feature = "net")]
             Self::Flatpak => false,
             Self::PacmanConf | Self::Gpgv | Self::Getent | Self::Whoami => true,
@@ -1367,6 +1394,12 @@ pub struct FixtureExec {
     /// Every start of Settings it answered as started, program first
     /// ([`Exec::open_settings_sources`]).
     settings_opened: Mutex<Vec<Vec<OsString>>>,
+    /// Every launch of an app it answered as started, `systemd-run` first
+    /// ([`Exec::launch`]).
+    launched: Mutex<Vec<Vec<OsString>>>,
+    /// The folder a launcher file is checked under, when a test gives one
+    /// (`FixtureExec::launching_under`); none: the file is not looked at.
+    launch_root: Option<PathBuf>,
     #[cfg(test)]
     on_query: OnQuery,
     /// How many calls were run (answered or refused), for a test that counts

@@ -1086,6 +1086,45 @@ impl FromStr for FlatpakRef {
 
 name_conversions!(FlatpakRef);
 
+/// Longest [`DesktopFileName`], suffix included.
+pub const DESKTOP_FILE_NAME_MAX: usize = 128;
+
+/// The ending of a [`DesktopFileName`].
+pub const DESKTOP_FILE_SUFFIX: &str = ".desktop";
+
+/// The name of one launcher file of the applications folder
+/// (`firefox.desktop`): one plain file name, ASCII `[A-Za-z0-9._+@-]`, not
+/// starting with `-` (an option lookalike) or `.` (hidden, `..`), ending in
+/// [`DESKTOP_FILE_SUFFIX`] after at least one character, at most
+/// [`DESKTOP_FILE_NAME_MAX`] bytes. It never holds a `/`, so it can only name
+/// a file directly in `/usr/share/applications`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct DesktopFileName(String);
+
+impl DesktopFileName {
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl FromStr for DesktopFileName {
+    type Err = IdentError;
+
+    fn from_str(text: &str) -> Result<Self, IdentError> {
+        plain_file_name(text, DESKTOP_FILE_NAME_MAX, &[], false)?;
+        match text.strip_suffix(DESKTOP_FILE_SUFFIX) {
+            Some(stem) if !stem.is_empty() => Ok(Self(text.to_string())),
+            _ => Err(IdentError::Unknown),
+        }
+    }
+}
+
+impl fmt::Display for DesktopFileName {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
 /// A snap name (`firefox`), as snapd validates it: lowercase ASCII letters,
 /// digits and `-`, at least one letter, no `-` at either end or twice in a
 /// row, [`SNAP_NAME_MIN`] to [`SNAP_NAME_MAX`] bytes.
@@ -2249,6 +2288,48 @@ mod tests {
             r#""app/org.mozilla.firefox/x86_64/stable""#
         );
         assert!(serde_json::from_str::<FlatpakRef>(r#""app/x/x86_64/stable""#).is_err());
+    }
+
+    #[test]
+    fn desktop_file_names_are_plain_files_of_the_applications_folder() {
+        for good in [
+            "firefox.desktop",
+            "org.mozilla.firefox.desktop",
+            "a.desktop",
+            "libreoffice-writer.desktop",
+            "my_app+beta@2.desktop",
+            "x.y.desktop",
+            &format!("{}.desktop", "a".repeat(DESKTOP_FILE_NAME_MAX - 8)),
+        ] {
+            assert_eq!(good.parse::<DesktopFileName>().unwrap().as_str(), good);
+        }
+        for (bad, why) in [
+            ("", IdentError::Empty),
+            ("-rf.desktop", IdentError::BadStart('-')),
+            (".hidden.desktop", IdentError::BadStart('.')),
+            ("a/b.desktop", IdentError::BadChar('/')),
+            ("../x.desktop", IdentError::BadStart('.')),
+            ("sub/../x.desktop", IdentError::BadChar('/')),
+            ("a b.desktop", IdentError::BadChar(' ')),
+            ("a;b.desktop", IdentError::BadChar(';')),
+            ("caf\u{e9}.desktop", IdentError::BadChar('\u{e9}')),
+            ("a\nb.desktop", IdentError::BadChar('\n')),
+            ("a\0b.desktop", IdentError::BadChar('\0')),
+            ("firefox", IdentError::Unknown),
+            ("firefox.desktop.bak", IdentError::Unknown),
+            (".desktop", IdentError::BadStart('.')),
+            (
+                &format!("{}.desktop", "a".repeat(DESKTOP_FILE_NAME_MAX - 7)),
+                IdentError::TooLong {
+                    max: DESKTOP_FILE_NAME_MAX,
+                },
+            ),
+        ] {
+            assert_eq!(bad.parse::<DesktopFileName>(), Err(why), "{bad:?}");
+        }
+        for bad in HOSTILE {
+            assert!(bad.parse::<DesktopFileName>().is_err(), "{bad:?}");
+        }
     }
 
     #[test]

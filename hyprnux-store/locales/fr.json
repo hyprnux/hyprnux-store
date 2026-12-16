@@ -680,6 +680,17 @@
         "other_source": "L’adresse Url du fichier .flatpakref n’est pas celle de Flathub ({{flathub}}) : seule la page d’une app de Flathub s’ouvre ainsi. Aucun dépôt distant n’est ajouté et rien n’est installé."
       }
     },
+    "launch": {
+      "failed": "{{name}} n’a pas pu s’ouvrir.",
+      "advanced": {
+        "no_launcher": "Le fichier de lancement de l’app est absent ou n’est pas un fichier ordinaire.",
+        "missing": "{{program}} n’est pas installé, l’app n’a donc pas pu être démarrée.",
+        "no_session": "Il n’y a pas de session utilisateur où démarrer l’app.",
+        "refused": "La demande de démarrage de l’app a été refusée avant tout démarrage.",
+        "failed": "Le gestionnaire de votre session ne l’a pas démarrée ({{detail}}).",
+        "not_started": "Rien n’a été démarré ({{detail}})."
+      }
+    },
     "action": {
       "waiting_for_lock": "En attente de la fin d’une autre installation…",
       "retry": "Réessayer",

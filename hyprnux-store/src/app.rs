@@ -24,6 +24,7 @@ use crate::i18n::language::Scope;
 use crate::i18n::{keys, I18n};
 use aur_catalogue::Catalogue;
 pub(crate) use aur_catalogue::CatalogueMsg;
+pub(crate) use launch_flow::LaunchMsg;
 pub(crate) use shots_flow::ShotsMsg;
 use std::sync::Arc;
 use std::time::Instant;
@@ -111,8 +112,8 @@ pub enum Message {
     /// The app is the one whose page drew the choice, never "the page shown
     /// now": a link may change the page before the click is handled.
     Offer(ItemId, SourceId),
-    /// The main button of an app page that has nothing to start: an app
-    /// to open (that comes later), or a source with no install. An app
+    /// The main button of an app page that has nothing to start: an installed
+    /// app with nothing to open, or a source with no install. An app
     /// with an update has its button off instead: the system updates.
     Inert,
     /// What a review, or a button that opens one, asks for.
@@ -189,6 +190,8 @@ pub enum Message {
     /// A link's `.flatpakref` was read, for the link numbered so (see
     /// [`LinkReads`]).
     FlatpakRefRead(u64, Result<AppId, Refusal>),
+    /// « Ouvrir » on an installed app, and the end of its start.
+    Launch(LaunchMsg),
     /// The line that says a link could not be opened was closed.
     NoticeClosed,
     /// Settings' Advanced switch was read again after a change of its file
@@ -520,6 +523,9 @@ pub struct StoreApp {
     /// The Sources screen: what starts Settings, whether it is there, and
     /// what its last press said.
     sources_screen: sources_flow::SourcesScreen,
+    /// The starts of installed apps (« Ouvrir »): the runner, the calls
+    /// running and the line a failure leaves.
+    launches: launch_flow::Launches,
     /// The Flatpak part of the catalog: its AppStream data, the apps
     /// installed and the backend detected again after an add.
     #[cfg(feature = "net")]
@@ -863,6 +869,7 @@ impl StoreApp {
                 // run by the person, as the package (a test never builds
                 // this window: `Exec::real` panics there).
                 sources_screen: sources_flow::SourcesScreen::new(crate::process::Exec::real()),
+                launches: launch_flow::Launches::new(crate::process::Exec::real()),
                 #[cfg(feature = "net")]
                 flatpak,
                 closing: Closing::default(),
@@ -962,6 +969,7 @@ impl StoreApp {
                 self.open = Open::default();
                 self.activity.sheet = false;
                 self.notice = None;
+                self.launches.close_notice();
                 // Another screen: its review goes (a link or the sidebar
                 // moved the page under it), and a change's question.
                 self.close_review();
@@ -1080,6 +1088,7 @@ impl StoreApp {
                 Task::none()
             }
             Message::Inert => Task::none(),
+            Message::Launch(msg) => self.launch(msg),
             Message::Action(action) => self.action(action),
             Message::Activity(message) => self.activity(message),
             Message::Aur(message) => self.aur(message),
@@ -1311,6 +1320,7 @@ impl StoreApp {
             }
             Message::NoticeClosed => {
                 self.notice = None;
+                self.launches.close_notice();
                 // The Flatpak flows' line over the page closes the same way.
                 #[cfg(feature = "net")]
                 self.flathub_ui.close_alert();
@@ -2344,6 +2354,15 @@ impl StoreApp {
                 ctx.theme,
             )));
         }
+        if let Some(notice) = self.launches.notice() {
+            content = content.push(over_page(components::alert(
+                hyprnux_ui::icons::IconName::Warning,
+                &launch_flow::notice_text(&self.i18n, self.level, notice),
+                components::AlertVariant::Warning,
+                Some(Message::NoticeClosed),
+                ctx.theme,
+            )));
+        }
         // What the Flatpak flows say: the Flathub card, and why a source
         // was not used.
         #[cfg(feature = "net")]
@@ -2824,6 +2843,9 @@ mod flatpak_catalog;
 mod flatpak_flow;
 #[cfg(feature = "net")]
 mod flatpak_updates;
+mod launch_flow;
+#[cfg(test)]
+mod launch_tests;
 #[cfg(test)]
 mod level_tests;
 #[cfg(all(test, debug_assertions))]

@@ -124,6 +124,12 @@ impl SystemRoot {
         self.0 == Path::new("/")
     }
 
+    /// `/usr/share/applications` under this root: the launcher files of the
+    /// installed packages.
+    pub fn applications_dir(&self) -> PathBuf {
+        self.join("usr/share/applications")
+    }
+
     /// The distribution's AppStream catalogs (`<repo>.xml.gz`, from
     /// `archlinux-appstream-data`).
     pub fn swcatalog_xml_dir(&self) -> PathBuf {

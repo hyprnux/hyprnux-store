@@ -5,8 +5,10 @@ audience: contributor
 
 # Hyprnux Store
 
-The Hyprnux app store: find, install, update and remove apps from one
-window that follows your desktop's theme and accent color.
+The Hyprnux app store: find, install, update, remove and open apps from one
+window that follows your desktop's theme and accent color. "Open" starts an
+installed app in your own session; an app with nothing to start (a terminal
+app, a tool with no launcher) says "Installed" and opens its page.
 
 ## Build and run
 

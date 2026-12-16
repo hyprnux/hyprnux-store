@@ -1,5 +1,6 @@
 //! The catalog layer: what the store shows, above the backends. Free of
-//! iced, of the network and of processes (design: `docs/architecture.md`
+//! iced and of the network, and it starts no process (it only holds the
+//! typed `LaunchTarget` of the process seam; design: `docs/architecture.md`
 //! section 2b, model: `docs/catalog-model.md`), so a `core` crate can be
 //! split out later.
 //!
@@ -20,6 +21,8 @@
 //!   the person's Flatpak remotes, read from their installation, and its apps
 //!   joined to the catalog's.
 //! - [`key`]: [`PackageKey`], what one package is in its source.
+//! - [`launch`]: what « Ouvrir » starts for an installed app: its launcher
+//!   file or Flatpak ref, chosen once per snapshot ([`snapshot::Snapshot::with_launchers`]).
 //! - [`license`]: the classifier of a package's license entries (SPDX
 //!   expressions and legacy names) into a short text and a free / non free /
 //!   unknown verdict, never guessing free.
@@ -60,6 +63,7 @@ pub mod flatpak_link;
 #[cfg(feature = "net")]
 pub mod flatpak_source;
 pub mod key;
+pub mod launch;
 pub mod license;
 pub mod link;
 pub mod listing;

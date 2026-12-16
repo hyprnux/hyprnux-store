@@ -65,6 +65,12 @@ pub struct Listing {
     /// [`SHOTS_MAX`]: what a page may ask for, never fetched from here.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub screenshots: Vec<Shot>,
+    /// The launcher files the component declares (`<launchable
+    /// type="desktop-id">`), as written and in order: untrusted text, judged
+    /// again as a [`DesktopFileName`](crate::ident::DesktopFileName) before
+    /// it names a file.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub launchables: Vec<String>,
 }
 
 /// The most screenshots a [`Listing`] keeps.

@@ -14,7 +14,8 @@
 //! the newest alone (`last`), and « Voir plus » for the others, up to
 //! twelve, with « Voir moins » to fold them back. Then Applications and Outils,
 //! each by name, as rows with the icon, the name, the size and the pill
-//! (« Ouvrir », disabled for now). At the bottom, the link to the system
+//! (« Ouvrir », which starts the app when it has something to start,
+//! « Installé » otherwise). At the bottom, the link to the system
 //! components with their count. The row itself opens the app's page.
 
 use hyprnux_ui::components::{self, CardLayout};

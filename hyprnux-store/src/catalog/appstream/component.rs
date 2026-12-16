@@ -249,6 +249,11 @@ impl Component {
                 .filter_map(Screenshot::shot)
                 .take(SHOTS_MAX)
                 .collect(),
+            launchables: self
+                .launchables
+                .iter()
+                .map(|desktop| desktop.as_str().to_string())
+                .collect(),
         }
     }
 }
