@@ -165,18 +165,54 @@ mod fetching {
         let (_scratch, cache) = sandbox("aur-fetch-off");
         let body = archive(&[entry("aurpaint", "x")]);
         let (fixture, net) = net(Reply::ok(&body));
-        // Off, and the builder's own setting on: neither gives the proof.
-        for cells in [cells(false, false), cells(false, true)] {
-            assert_eq!(
-                fetch(&cache, cells.aur_browse().as_ref(), Some(&net), NOW),
-                Outcome::Off
-            );
-        }
+        // Neither setting on: no proof.
+        let cells = cells(false, false);
+        assert_eq!(
+            fetch(&cache, cells.aur_browse().as_ref(), Some(&net), NOW),
+            Outcome::Off
+        );
         assert_eq!(fixture.calls(), 0);
         assert!(
             !cache.path().unwrap().exists(),
             "not even the cache folder is made"
         );
+    }
+
+    /// The AUR turned on is shown, so its archive is fetched with `browse`
+    /// off; an administrator's locked-off `browse` keeps it unread.
+    #[test]
+    fn turning_the_aur_on_fetches_its_archive_unless_browse_is_locked_off() {
+        let (_scratch, cache) = sandbox("aur-fetch-enabled");
+        let body = archive(&[entry("aurpaint", "x")]);
+        let (fixture, seam) = net(Reply::ok(&body));
+        let on = cells(false, true);
+        assert_eq!(
+            fetch(&cache, on.aur_browse().as_ref(), Some(&seam), NOW),
+            Outcome::Replaced
+        );
+        assert_eq!(fixture.calls(), 1);
+
+        let (_scratch, cache) = sandbox("aur-fetch-locked");
+        let (fixture, seam) = net(Reply::ok(&body));
+        let mut config = StoreConfig::default();
+        config.sources.aur.enabled = true;
+        let locked = ConsentCells::new();
+        locked.update(
+            &EffectiveConfig {
+                config,
+                locks: LockState::Applied {
+                    source: std::path::PathBuf::from("/etc/hyprnux/store-locks.json"),
+                    keys: ["sources.aur.browse".to_string()].into(),
+                },
+                problems: Problems::default(),
+            },
+            None,
+        );
+        assert_eq!(
+            fetch(&cache, locked.aur_browse().as_ref(), Some(&seam), NOW),
+            Outcome::Off
+        );
+        assert_eq!(fixture.calls(), 0);
     }
 
     #[test]

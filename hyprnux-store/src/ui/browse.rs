@@ -20,9 +20,12 @@
 //! The description and the summary are untrusted catalog text: they are
 //! drawn as plain text, whatever markup they hold.
 //!
-//! **An app of the AUR's** (shown read only, `sources.aur.browse`) has no
-//! main button: under its source line it says « Communauté, non vérifiée par
-//! Hyprnux » and, in Advanced, « Installation depuis l’AUR : bientôt ». Its
+//! **An app of the AUR's** (shown by `sources.aur.enabled` or
+//! `sources.aur.browse`) says under its source line « Communauté, non
+//! vérifiée par Hyprnux ». Its main button is Install only with
+//! `sources.aur.enabled` on (it opens the review of its recipe); shown by
+//! `browse` alone it has none. While `base-devel` is known to be missing, a
+//! line says before any press that the build first offers to add some tools. Its
 //! Information adds what the AUR says of it in Advanced (votes, popularity,
 //! maintainer or orphaned, flagged out of date, first submitted, the
 //! project's address as text, never a link). The AUR's metadata is a
@@ -868,6 +871,12 @@ pub(super) fn actions<'a>(
         (None, Some(remove)) => out.push(remove),
         (None, None) => {}
     }
+    // Before any press: the build starts by offering the tools it needs
+    // (the install's own question, in the same gesture), when pacman says
+    // they are not there.
+    if aur_install && !item.installed && snapshot.build_tools_installed == Some(false) {
+        out.push(aur_build_tools(inks, theme, ctx.i18n));
+    }
     if (item.is_community() || facts.aur) && ctx.aur_install == AurInstall::Missing {
         out.push(aur_missing(look.level, inks, theme, ctx.i18n));
     }
@@ -877,6 +886,19 @@ pub(super) fn actions<'a>(
         out.push(action_panel::view(&panel, ctx.sweep, theme));
     }
     out
+}
+
+/// The sentence under an AUR app's Install while the build tools
+/// (`base-devel`) are not installed: said before the press, the install's
+/// own question then offers to add them.
+fn aur_build_tools<'a>(inks: &BandInk, theme: &HyprnuxTheme, i18n: &I18n) -> Element<'a, Message> {
+    line(
+        i18n.t(keys::AUR_BUILD_TOOLS),
+        theme.typography().body,
+        theme.fonts().text,
+        inks.primary,
+        theme,
+    )
 }
 
 /// Where Install would be on an AUR app's page while the AUR install's

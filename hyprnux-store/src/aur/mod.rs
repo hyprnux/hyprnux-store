@@ -1,8 +1,9 @@
-//! The AUR: its apps shown read only (`sources.aur.browse`, off by
-//! default) among the Advanced search results and on their pages, with what
-//! the AUR says of them (votes, popularity, maintainer, dates), and, with
-//! the AUR switch on (`sources.aur.enabled`), the review an install starts
-//! from. No request is made while the person types. The app runs no recipe
+//! The AUR: its apps shown among the search results and on their pages,
+//! with what the AUR says of them (votes, popularity, maintainer, dates).
+//! They show with `sources.aur.enabled` (Basic and Advanced) or read only
+//! with `sources.aur.browse` (Advanced; both off by default), and the AUR
+//! switch (`sources.aur.enabled`) alone installs: it starts the review an
+//! install begins with. No request is made while the person types. The app runs no recipe
 //! code in its own process: the recipe the person read is built by
 //! `makepkg`, as that person ([`local`]), and what it made is installed by
 //! the root helper (`docs/privileged-helper.md` section 9).

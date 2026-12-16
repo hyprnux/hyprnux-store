@@ -15,9 +15,10 @@ mod app;
 // Automatic updates: the schedule's timer drop-in (`--apply-schedule`) and,
 // with `net`, the person's own Flatpak apps updated (`--auto-update`).
 mod autoupdate;
-// The AUR shown read only (`sources.aur.browse`): its archive's reader, its
-// cache and, with `net`, the update check's fetch of it; and the review an
-// AUR install starts from (its snapshots, kept recipes and build request).
+// The AUR shown (`sources.aur.browse` read only, or `sources.aur.enabled`):
+// its archive's reader, its cache and, with `net`, the update check's fetch
+// of it; and the review an AUR install starts from (its snapshots, kept
+// recipes and build request).
 mod aur;
 // The single instance on the session bus; with `net`, NetworkManager's
 // connectivity on the system bus and the update check's notification.

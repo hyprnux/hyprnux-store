@@ -15,7 +15,8 @@
 //! that updates a part on its own (Flatpak) gets the two group buttons
 //! back, each planning its group only.
 //!
-//! **Community apps on their own.** With both AUR settings on, the
+//! **Community apps on their own.** With the AUR shown and
+//! `sources.aur.enabled` on, the
 //! installed packages no repository offers are compared with the kept AUR
 //! archive ([`community::find`]): each newer one is a line of its own,
 //! updated through its own AUR flow, never with the system. Their buttons
@@ -287,7 +288,7 @@ impl Pending {
 /// What the community lines are read from: pacman's index (the installed
 /// packages no repository offers), the catalog's community (the kept
 /// archive) and the state folder (what the store installed). The window
-/// gives it only while both AUR settings are on.
+/// gives it only while the AUR is shown and `sources.aur.enabled` is on.
 #[derive(Clone)]
 pub struct CommunityInput {
     pub foreign: Foreign,

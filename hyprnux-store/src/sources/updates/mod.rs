@@ -29,14 +29,15 @@
 //! AppStream data into the user's cache when its repository has a newer
 //! one (`appstream_fetch`); without the network it only says why not.
 //!
-//! Then, with `sources.aur.browse` on (and only then), the AUR's metadata
+//! Then, with the AUR shown (`sources.aur.browse`, or `sources.aur.enabled`
+//! unless `browse` is locked off; and only then), the AUR's metadata
 //! archive is fetched into the cache when the one kept is a day old
 //! (`aur::fetch`), over the same route; whether pacman is there or not.
 //! NetworkManager is read once for both. That stage
 //! ([`aur_archive_stage`]) is the one the window runs when the setting
 //! turns on or no archive is kept (`aur::check`).
 //!
-//! Last, with `sources.aur.browse` and `sources.aur.enabled` both on, the
+//! Last, with the AUR shown and `sources.aur.enabled` on, the
 //! community apps' stage (`community_stage`): the installed packages no
 //! repository offers, from the index the pacman check built, compared with
 //! the archive just kept, read locally ([`community`]). Their updates join
@@ -437,7 +438,7 @@ pub fn run(
 }
 
 /// The AUR archive's stage of the check, which the window's own check
-/// (`aur::check`) runs too: with no `browse` proof NetworkManager is not
+/// (`aur::check`) runs too: with no `browse` proof (the AUR not shown) NetworkManager is not
 /// even read (`read`), the network is used only on the route the pacman
 /// check takes ([`route`]), then the one fetch, its clock read once the
 /// archive's lock is taken. Gives the fetch's outcome and, when a seam was
@@ -697,7 +698,7 @@ struct Report {
 
 #[derive(Serialize)]
 struct CommunityJson {
-    /// `off` (`sources.aur.browse` or `sources.aur.enabled`), `no-archive`,
+    /// `off` (the AUR not shown, or `sources.aur.enabled` off), `no-archive`,
     /// `unknown` (the installed packages could not be told apart) or
     /// `listed`.
     outcome: &'static str,
@@ -709,7 +710,7 @@ struct CommunityJson {
 
 #[derive(Serialize)]
 struct AurJson {
-    /// `off` (`sources.aur.browse`), `recent`, `replaced`, `not-modified`,
+    /// `off` (the AUR not shown), `recent`, `replaced`, `not-modified`,
     /// `no-network`, `refuse` or `failed`.
     outcome: &'static str,
     /// For `failed`: the fetch error's word (`status`, `policy`...), the

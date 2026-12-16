@@ -226,9 +226,7 @@
         "text": "Check the spelling, or try another word.",
         "browse": "Browse categories"
       },
-      "advanced": {
-        "community": "AUR apps"
-      }
+      "community": "Community apps (AUR)"
     },
     "card": {
       "install": "Install",
@@ -906,6 +904,7 @@
         "basic": "Installing community apps isn’t available.",
         "detail": "Installing a community app needs /usr/lib/hyprnux-store/hyprnux-store-helper-install-aur, which is missing. The Store never installs it by itself."
       },
+      "build_tools": "Before the first install, the Store will offer to add some tools.",
       "review": {
         "title": "Check before building",
         "summary": "From the AUR: written by volunteers, not checked by Hyprnux, built here.",

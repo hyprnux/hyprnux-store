@@ -262,23 +262,33 @@ fn with_community() -> Snapshot {
 }
 
 #[test]
-fn basic_never_shows_the_aur_and_advanced_shows_it_last() {
+fn basic_shows_the_aur_only_with_it_on_and_advanced_shows_it_last() {
     let snapshot = with_community();
     let list = ListQuery::new(Context::Search);
-    let basic = find_at(&snapshot, "aurpaint", &list, Level::Basic);
+    // Basic, the AUR only seen (`browse`): nothing of it.
+    let basic = find_at(&snapshot, "aurpaint", &list, Level::Basic, false);
     assert!(basic.community.is_empty());
     assert!(basic.is_none());
     // The plain search of the tests is Basic too.
     assert!(find(&snapshot, "drawing").community.is_empty());
 
-    let advanced = find_at(&snapshot, "aurpaint", &list, Level::Advanced);
+    // Basic with the AUR on (`enabled`) finds what Advanced finds.
     let community = snapshot.community.as_ref().unwrap();
-    let names: Vec<&str> = advanced
-        .community
-        .iter()
-        .map(|at| community.items[*at].name.as_str())
-        .collect();
-    assert_eq!(names, ["aurpaint"]);
+    let aur_names = |found: &Found| -> Vec<String> {
+        found
+            .community
+            .iter()
+            .map(|at| community.items[*at].name.clone())
+            .collect()
+    };
+    let basic_on = find_at(&snapshot, "aurpaint", &list, Level::Basic, true);
+    assert_eq!(aur_names(&basic_on), ["aurpaint"]);
+    for aur_on in [false, true] {
+        let advanced = find_at(&snapshot, "aurpaint", &list, Level::Advanced, aur_on);
+        assert_eq!(aur_names(&advanced), ["aurpaint"], "advanced, on {aur_on}");
+        assert_eq!(advanced, basic_on);
+    }
+    let advanced = find_at(&snapshot, "aurpaint", &list, Level::Advanced, false);
     assert!(
         advanced.is_empty(),
         "none of the catalog's own lists holds it"
@@ -290,16 +300,41 @@ fn basic_never_shows_the_aur_and_advanced_shows_it_last() {
         "Enter reaches the catalog's own first"
     );
 
-    // The catalog's own results come first and are the same as in Basic.
-    let fire_basic = find_at(&snapshot, "fire", &list, Level::Basic);
-    let fire_advanced = find_at(&snapshot, "fire", &list, Level::Advanced);
-    assert_eq!(fire_advanced.apps, fire_basic.apps);
-    assert!(fire_advanced.community.is_empty());
+    // The catalog's own results come first and are the same at every
+    // level: the AUR's are a list of their own, kept for the end.
+    let fire_basic = find_at(&snapshot, "fire", &list, Level::Basic, false);
+    for (level, aur_on) in [
+        (Level::Basic, true),
+        (Level::Advanced, false),
+        (Level::Advanced, true),
+    ] {
+        let fire = find_at(&snapshot, "fire", &list, level, aur_on);
+        assert_eq!(fire.apps, fire_basic.apps);
+        assert!(fire.community.is_empty());
+    }
 }
 
 #[test]
 fn without_the_aur_shown_advanced_finds_none_of_it() {
     let snapshot = fire_snapshot(2);
     let list = ListQuery::new(Context::Search);
-    assert!(find_at(&snapshot, "aurpaint", &list, Level::Advanced).is_none());
+    for aur_on in [false, true] {
+        assert!(find_at(&snapshot, "aurpaint", &list, Level::Advanced, aur_on).is_none());
+        assert!(find_at(&snapshot, "aurpaint", &list, Level::Basic, aur_on).is_none());
+    }
+}
+
+#[test]
+fn the_snapshot_knows_from_pacmans_rows_whether_the_build_tools_are_there() {
+    let build = |rows: &[(&str, bool)]| {
+        let rows: Vec<(String, bool)> = rows
+            .iter()
+            .map(|(name, installed)| (name.to_string(), *installed))
+            .collect();
+        test_snapshot_of("", &rows).build_tools_installed
+    };
+    assert_eq!(build(&[("base-devel", true), ("vlc", false)]), Some(true));
+    assert_eq!(build(&[("base-devel", false), ("vlc", true)]), Some(false));
+    // No row names it: nothing is claimed.
+    assert_eq!(build(&[("vlc", true)]), None);
 }

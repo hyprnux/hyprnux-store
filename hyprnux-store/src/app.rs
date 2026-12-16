@@ -228,11 +228,13 @@ pub enum SourcesState {
 }
 
 impl SourcesState {
-    /// `sources.aur.browse` as the last detection's settings say; off until
-    /// one answered.
-    fn aur_browse(&self) -> bool {
+    /// Whether the AUR's apps are shown, as the last detection's settings
+    /// say (`EffectiveConfig::aur_shown`: `sources.aur.browse`, or
+    /// `sources.aur.enabled` unless an administrator locked `browse` off);
+    /// off until one answered.
+    fn aur_shown(&self) -> bool {
         match self {
-            Self::Detected(update) => update.config.config.sources.aur.browse,
+            Self::Detected(update) => update.config.aur_shown(),
             Self::Detecting | Self::CannotStart(_) => false,
         }
     }
@@ -418,7 +420,7 @@ pub struct StoreApp {
     /// or `--qa-editorial-dir`'s (checked before the window opened).
     editorial: Arc<EditorialSource>,
     /// The AUR's archive in the user's cache, which the catalog shows while
-    /// `sources.aur.browse` is on.
+    /// the AUR is shown (`sources.aur.browse` or `sources.aur.enabled`).
     aur: Arc<AurSource>,
     /// Basic or Advanced: Settings' `showAdvanced`, followed, or
     /// `--qa-level`'s, fixed (`settings_level`).
@@ -1212,15 +1214,16 @@ impl StoreApp {
                 #[cfg(feature = "net")]
                 self.consent.update(&update.config, self.shots.answer());
                 let before = match &self.sources {
-                    SourcesState::Detected(_) => Some(self.sources.aur_browse()),
+                    SourcesState::Detected(_) => Some(self.sources.aur_shown()),
                     SourcesState::Detecting | SourcesState::CannotStart(_) => None,
                 };
                 self.sources = SourcesState::Detected(update);
+                self.follow_aur_in_basic();
                 // The AUR install entry point may have been installed or
                 // removed since.
                 self.install_aur = self.runners.install_aur_installed();
                 if let Some(builder) = &self.catalog_builder {
-                    builder.handle.set_browse(self.sources.aur_browse());
+                    builder.handle.set_browse(self.sources.aur_shown());
                     builder.handle.set_link(self.aur_enabled());
                 }
                 let checking = self.catalogue_follow(before);
@@ -1333,9 +1336,18 @@ impl StoreApp {
         }
     }
 
+    /// The search follows `sources.aur.enabled`: with it on the AUR's apps
+    /// show in Basic too, so the search runs again when it changed.
+    fn follow_aur_in_basic(&mut self) {
+        if self.browsing.set_community_in_basic(self.aur_enabled()) {
+            self.browsing.refresh_found(self.catalog.view());
+        }
+    }
+
     /// Draws at `level` from now on: the search runs again at it, so the
-    /// AUR's section comes or goes with Advanced. The same level again
-    /// changes nothing (each save of Settings is read, changed or not).
+    /// AUR's section comes or goes with Advanced (it stays in Basic while
+    /// `sources.aur.enabled` is on). The same level again changes nothing
+    /// (each save of Settings is read, changed or not).
     fn set_level(&mut self, level: Level) {
         if self.level == level {
             return;
@@ -1890,10 +1902,11 @@ impl StoreApp {
         system
     }
 
-    /// What the community lines are read from, while both AUR settings are
-    /// on and this build may fetch the archive; `None` otherwise.
+    /// What the community lines are read from, while the AUR is shown and
+    /// `sources.aur.enabled` is on, and this build may fetch the archive;
+    /// `None` otherwise.
     fn community_input(&self) -> Option<updates::model::CommunityInput> {
-        if !cfg!(feature = "net") || !self.sources.aur_browse() || !self.aur_enabled() {
+        if !cfg!(feature = "net") || !self.sources.aur_shown() || !self.aur_enabled() {
             return None;
         }
         #[cfg(debug_assertions)]
@@ -2040,7 +2053,7 @@ impl StoreApp {
             move |snapshot| sender.unbounded_send(snapshot).is_ok(),
         ) {
             Ok(handle) => {
-                handle.set_browse(self.sources.aur_browse());
+                handle.set_browse(self.sources.aur_shown());
                 handle.set_link(self.aur_enabled());
                 self.planner = Some(self.runners.planner_for(&backend));
                 self.catalog_builder = Some(CatalogBuilder {
@@ -2111,7 +2124,7 @@ impl StoreApp {
             aur_pick: self.aur_pick.as_ref(),
             aur_preferred: self.aur_preferred(),
             source_order: self.source_order(),
-            aur_catalogue: self.catalogue.shown(),
+            aur_catalogue: self.community_state_shown(),
             actions: &self.actions,
             sweep: self.action_sweep,
         };

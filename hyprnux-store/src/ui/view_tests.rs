@@ -2609,13 +2609,14 @@ fn escape_taken_by_the_open_filters_window_does_not_clear_the_search_on_a_search
     );
 }
 
-/// While the window's check of the AUR's catalogue runs, an Advanced
-/// search says so under the header where its apps would be, after the
-/// results (or after « nothing found »); Basic, which never shows them,
-/// says nothing. A failed check says so calmly with « Réessayer », whose
-/// press asks for a new check, and Advanced adds why.
+/// While the window's check of the AUR's catalogue runs, a search says so
+/// under the header where its apps would be, after the results (or after
+/// « nothing found »), at either level: which levels are given a state at
+/// all is the window's (`community_state_shown`). A failed check says so
+/// calmly with « Réessayer », whose press asks for a new check, and
+/// Advanced adds why.
 #[test]
-fn an_advanced_search_says_while_the_community_catalogue_loads_or_failed() {
+fn a_search_says_while_the_community_catalogue_loads_or_failed() {
     use crate::app::CatalogueMsg;
     use crate::aur::check::Shown as Check;
     let snapshot = test_fire_snapshot(3);
@@ -2624,7 +2625,7 @@ fn an_advanced_search_says_while_the_community_catalogue_loads_or_failed() {
     for tag in ["en", "fr"] {
         let bench = Bench::new(tag);
         let loading = bench.t(keys::CATALOG_COMMUNITY_LOADING);
-        let header = bench.t(keys::SEARCH_ADVANCED_COMMUNITY);
+        let header = bench.t(keys::SEARCH_COMMUNITY);
         let retry = bench.t(keys::CATALOG_COMMUNITY_RETRY);
         let offline = bench.t(keys::CATALOG_COMMUNITY_OFFLINE);
         let why = bench.i18n.t_with(
@@ -2653,34 +2654,80 @@ fn an_advanced_search_says_while_the_community_catalogue_loads_or_failed() {
                 };
                 let advanced = level.is_advanced();
                 let mut ui = draw(Check::Loading);
-                assert_eq!(
-                    shows(&mut ui, &loading),
-                    advanced,
-                    "{tag} {query} {level:?}"
-                );
-                assert_eq!(shows_header(&mut ui, &header), advanced, "{tag} {level:?}");
+                assert!(shows(&mut ui, &loading), "{tag} {query} {level:?}");
+                assert!(shows_header(&mut ui, &header), "{tag} {level:?}");
 
                 let mut ui = draw(Check::Failed {
                     offline: true,
                     cause: "offline",
                 });
-                assert_eq!(shows(&mut ui, &offline), advanced, "{tag} {level:?}");
+                assert!(shows(&mut ui, &offline), "{tag} {level:?}");
+                // The technical cause stays in Advanced.
                 assert_eq!(shows(&mut ui, &why), advanced, "{tag} {level:?}");
-                if advanced {
-                    let _ = ui.click(retry.as_str()).unwrap();
-                    let messages: Vec<Message> = ui.into_messages().collect();
-                    assert!(
-                        matches!(
-                            messages.as_slice(),
-                            [Message::Catalogue(CatalogueMsg::Retry)]
-                        ),
-                        "{tag}: {messages:?}"
-                    );
-                }
+                let _ = ui.click(retry.as_str()).unwrap();
+                let messages: Vec<Message> = ui.into_messages().collect();
+                assert!(
+                    matches!(
+                        messages.as_slice(),
+                        [Message::Catalogue(CatalogueMsg::Retry)]
+                    ),
+                    "{tag}: {messages:?}"
+                );
 
                 let mut ui = draw(Check::Quiet);
                 assert!(!shows(&mut ui, &loading), "{tag} {level:?}");
                 assert!(!shows(&mut ui, &retry), "{tag} {level:?}");
+            }
+        }
+    }
+}
+
+/// With the AUR on, a Basic search lists its apps after every other result,
+/// under their header and each with the community badge; with it only seen
+/// (`browse`), Basic lists none of them.
+#[test]
+fn a_basic_search_lists_the_aur_last_with_the_badge_when_it_is_on() {
+    use crate::aur::fixture::{archive, entry};
+    let community = crate::catalog::community::Community::build(
+        crate::aur::archive::read(&archive(&[entry("firepaint", "Paint with fire")])).unwrap(),
+        &"en".parse().unwrap(),
+    );
+    let snapshot = test_fire_snapshot(3).with_community(Some(std::sync::Arc::new(community)));
+    let route = Route::Search;
+    let list = ListQuery::new(Context::Search);
+    for tag in ["en", "fr"] {
+        let bench = Bench::new(tag);
+        let header = bench.t(keys::SEARCH_COMMUNITY);
+        let badge = bench.t(keys::CARD_COMMUNITY);
+        for aur_on in [false, true] {
+            let mut searched = Searched::of(
+                &bench,
+                &snapshot,
+                "fire",
+                &list,
+                Level::Basic,
+                Open::default(),
+            );
+            searched.found = search::find_at(&snapshot, "fire", &list, Level::Basic, aur_on);
+            let mut ui = Simulator::with_size(
+                iced::Settings::default(),
+                iced::Size::new(1100.0, 1600.0),
+                searched.screen(&bench, &route, &snapshot, "fire"),
+            );
+            assert_eq!(shows(&mut ui, "firepaint"), aur_on, "{tag} on {aur_on}");
+            assert_eq!(shows_header(&mut ui, &header), aur_on, "{tag} on {aur_on}");
+            assert_eq!(shows(&mut ui, &badge), aur_on, "{tag} on {aur_on}");
+            if aur_on {
+                let top =
+                    |ui: &mut Simulator<'_, Message>, text: &str| ui.find(text).unwrap().bounds().y;
+                let community = top(&mut ui, "firepaint");
+                for before in ["Fire 000", "Fire 002", "Fire tool"] {
+                    assert!(top(&mut ui, before) < community, "{tag}: {before}");
+                }
+                assert!(
+                    top(&mut ui, &header.to_uppercase()) < community,
+                    "{tag}: under its header"
+                );
             }
         }
     }

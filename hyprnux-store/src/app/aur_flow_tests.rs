@@ -111,8 +111,14 @@ fn sources(aur: bool) -> SourcesState {
 }
 
 pub(super) fn sources_asking(aur: bool, confirm_each_install: bool) -> SourcesState {
+    sources_with(aur, false, confirm_each_install)
+}
+
+/// The settings with `enabled` and `browse` as given.
+fn sources_with(aur: bool, browse: bool, confirm_each_install: bool) -> SourcesState {
     let mut config = StoreConfig::default();
     config.sources.aur.enabled = aur;
+    config.sources.aur.browse = browse;
     config.sources.aur.confirm_each_install = confirm_each_install;
     SourcesState::Detected(Arc::new(SourcesUpdate {
         config: Arc::new(EffectiveConfig {
@@ -310,6 +316,69 @@ fn with_the_aur_off_install_opens_nothing() {
     assert!(!bench.app.aur_installable());
     bench.send(aur(AurFlowMsg::Picker(item, PickerMsg::Install)));
     assert!(bench.app.aur_flow.is_none());
+}
+
+/// `browse` alone shows the AUR's apps and nothing more: the page has no
+/// Install, and an Install sent anyway prepares no review and queues
+/// nothing. Basic's page of an AUR app, with `enabled` on, is complete: its
+/// Install and the community badge.
+#[test]
+fn browse_alone_never_installs_and_enabled_gives_basic_a_usable_page() {
+    let (mut bench, _script, item) = window(None, false);
+    bench.app.sources = sources_with(false, true, false);
+    assert!(bench.app.sources.aur_shown());
+    assert!(!bench.app.aur_enabled());
+    assert_eq!(bench.app.aur_install(), AurInstall::Off);
+    assert!(!bench.app.aur_installable());
+    bench.app.browsing = Browsing::new(History::new(Route::App(item.clone())));
+    let i18n = en();
+    assert!(!window_shows(&bench, &i18n.t(keys::CARD_INSTALL)));
+    bench.send(install(&item));
+    assert!(bench.app.aur_flow.is_none());
+    assert_eq!(bench.count(), 0);
+
+    // The AUR on, in Basic: the same page installs.
+    assert_eq!(bench.app.level, Level::Basic);
+    bench.app.sources = sources_with(true, false, false);
+    assert!(bench.app.sources.aur_shown());
+    assert_eq!(bench.app.aur_install(), AurInstall::On);
+    assert!(window_shows(&bench, &i18n.t(keys::CARD_INSTALL)));
+    assert!(window_shows(&bench, &i18n.t(keys::CARD_COMMUNITY)));
+    bench.send(install(&item));
+    assert!(matches!(stage(&bench), Stage::Preparing { .. }));
+}
+
+/// Before any press, the page of an AUR app says the build offers to add
+/// its tools when `base-devel` is known to be missing, and says nothing
+/// when it is there or unknown. The install's own question adds them in
+/// the same gesture.
+#[test]
+fn the_page_warns_before_a_click_when_the_build_tools_are_missing() {
+    let sentence = en().t(keys::AUR_BUILD_TOOLS);
+    for (installed, said) in [(Some(false), true), (Some(true), false), (None, false)] {
+        let (mut bench, _script, item) = window(None, true);
+        let community = crate::aur::fixture::community();
+        let snapshot = crate::ui::test_snapshot("en")
+            .with_community(Some(Arc::new(community)))
+            .with_build_tools(installed);
+        bench.app.catalog = CatalogState::Ready(Arc::new(snapshot));
+        bench.app.browsing = Browsing::new(History::new(Route::App(item)));
+        assert_eq!(
+            window_shows(&bench, &sentence),
+            said,
+            "base-devel installed: {installed:?}"
+        );
+        // Either way Install is the one gesture.
+        assert!(window_shows(&bench, &en().t(keys::CARD_INSTALL)));
+    }
+    // With the AUR off there is no Install and no sentence.
+    let (mut bench, _script, item) = window(None, false);
+    let snapshot = crate::ui::test_snapshot("en")
+        .with_community(Some(Arc::new(crate::aur::fixture::community())))
+        .with_build_tools(Some(false));
+    bench.app.catalog = CatalogState::Ready(Arc::new(snapshot));
+    bench.app.browsing = Browsing::new(History::new(Route::App(item)));
+    assert!(!window_shows(&bench, &sentence));
 }
 
 /// With the AUR on but its install entry point not installed, an AUR app's

@@ -97,6 +97,9 @@ pub struct Browsing {
     offer: Option<(ItemId, SourceId)>,
     /// The level searches run at: Advanced also finds the AUR's apps.
     level: Level,
+    /// Whether installing from the AUR is on (`sources.aur.enabled`): Basic
+    /// then finds the AUR's apps too.
+    community_in_basic: bool,
 }
 
 impl Browsing {
@@ -114,12 +117,19 @@ impl Browsing {
             shown: Shown::default(),
             offer: None,
             level: Level::Basic,
+            community_in_basic: false,
         }
     }
 
     /// Searches run at `level` from the next refresh on.
     pub fn set_level(&mut self, level: Level) {
         self.level = level;
+    }
+
+    /// Basic searches find the AUR's apps (`on`) or not, from the next
+    /// refresh on. Whether it changed.
+    pub fn set_community_in_basic(&mut self, on: bool) -> bool {
+        std::mem::replace(&mut self.community_in_basic, on) != on
     }
 
     /// « Une autre source » was used on the page of `on`: that app shows
@@ -313,6 +323,7 @@ impl Browsing {
                 self.query(),
                 &self.history.current().list,
                 self.level,
+                self.community_in_basic,
             ),
             _ => Found::default(),
         };

@@ -1,8 +1,9 @@
 //! The proofs a request of a gated kind needs. A screenshot or Hyprnux
 //! picture request is built only with an [`ImageConsent`], the AUR's
-//! metadata archive only with an [`AurBrowse`] (`sources.aur.browse`: the
-//! AUR shown in search, read only), any other AUR request only with an
-//! [`AurEnabled`]; all are made here, from the settings, and hold a live
+//! metadata archive only with an [`AurBrowse`] (the AUR shown: `browse`, or
+//! `enabled`, see [`EffectiveConfig::aur_shown`]), any other AUR request
+//! only with an [`AurEnabled`] (`enabled` alone); all are made here, from
+//! the settings, and hold a live
 //! cell that the fetch reads again when the request runs, so a request
 //! queued before the person switched it off is refused.
 //!
@@ -43,9 +44,10 @@ pub struct ImageConsent(Arc<AtomicBool>);
 #[derive(Debug, Clone)]
 pub struct AurEnabled(Arc<AtomicBool>);
 
-/// Proof that the AUR's apps may be shown in search (off by default),
-/// rechecked at fetch. It allows the metadata archive alone: nothing that
-/// builds, installs or updates.
+/// Proof that the AUR's apps may be shown (off by default), rechecked at
+/// fetch: `browse` or `enabled`, less a locked `browse`
+/// ([`EffectiveConfig::aur_shown`]). It allows the metadata archive alone:
+/// nothing that builds, installs or updates.
 #[derive(Debug, Clone)]
 pub struct AurBrowse(Arc<AtomicBool>);
 
@@ -91,8 +93,7 @@ impl ConsentCells {
         );
         self.aur
             .store(config.config.sources.aur.enabled, Ordering::Release);
-        self.aur_browse
-            .store(config.config.sources.aur.browse, Ordering::Release);
+        self.aur_browse.store(config.aur_shown(), Ordering::Release);
     }
 
     pub fn image_consent(&self) -> Option<ImageConsent> {
@@ -165,11 +166,46 @@ mod tests {
         cells.update(&browse, None);
         let proof = cells.aur_browse().expect("on gives a proof");
         assert!(proof.holds());
-        // Showing the AUR never stands for building from it.
+        // Showing the AUR with `browse` never stands for building from it.
         assert!(cells.aur_enabled().is_none());
-        cells.update(&config(RemoteImages::Off, true), None);
+        cells.update(&config(RemoteImages::Off, false), None);
         assert!(!proof.holds(), "switched off, the proof no longer holds");
         assert!(cells.aur_browse().is_none());
+    }
+
+    #[test]
+    fn turning_the_aur_on_gives_the_archive_proof_too() {
+        let cells = ConsentCells::new();
+        cells.update(&config(RemoteImages::Off, true), None);
+        let proof = cells.aur_browse().expect("enabled shows the AUR");
+        assert!(proof.holds());
+        assert!(cells.aur_enabled().is_some());
+        // Turned off with `browse` off: the proof held before no longer does.
+        cells.update(&config(RemoteImages::Off, false), None);
+        assert!(!proof.holds());
+        assert!(cells.aur_browse().is_none() && cells.aur_enabled().is_none());
+        // And on again, hot.
+        cells.update(&config(RemoteImages::Off, true), None);
+        assert!(cells.aur_browse().is_some());
+    }
+
+    #[test]
+    fn a_locked_off_browse_keeps_the_archive_closed_whatever_enabled_says() {
+        let cells = ConsentCells::new();
+        let mut locked = config(RemoteImages::Off, true);
+        locked.locks = locked_browse();
+        cells.update(&locked, None);
+        assert!(cells.aur_browse().is_none(), "hidden: no archive");
+        // Building from it is a separate gate, and stays open.
+        assert!(cells.aur_enabled().is_some());
+    }
+
+    /// `sources.aur.browse` locked by an administrator.
+    fn locked_browse() -> LockState {
+        LockState::Applied {
+            source: std::path::PathBuf::from("/etc/hyprnux/store-locks.json"),
+            keys: ["sources.aur.browse".to_string()].into(),
+        }
     }
 
     #[test]

@@ -17,7 +17,7 @@
 //!   listed, the package's one visible launcher; two or none give nothing,
 //!   never a guess.
 //! - **Anything else** (a terminal app, a tool with no launcher, an app of
-//!   the AUR shown read only, an AppImage or a snap) has nothing to open: its
+//!   the AUR, an AppImage or a snap) has nothing to open: its
 //!   pill says it is installed and still opens its page.
 //!
 //! A launcher file counts only when it is read as an ordinary file (no link

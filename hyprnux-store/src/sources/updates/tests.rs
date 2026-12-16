@@ -1201,7 +1201,7 @@ fn community_bench(label: &str, browse: bool, enabled: bool) -> Bench {
     bench
 }
 
-/// With both AUR settings on, the check compares the installed community
+/// With the AUR on, the check compares the installed community
 /// apps with the archive it keeps, read locally: offline, nothing is
 /// asked of anyone, and the list holds the newer one as an app, never the
 /// development version nor a name a repository offers.
@@ -1243,13 +1243,40 @@ fn the_check_lists_community_updates_from_the_kept_archive_with_no_network() {
     assert_eq!(file.ready, ready::Ready { apps: 1, system: 1 });
 }
 
-/// The stage says what it did in fixed words: off with either setting
-/// off (nothing listed), no archive kept, and the installed packages that
+/// The AUR turned on (`enabled`) shows it with `browse` off, so the check
+/// lists the community updates; an administrator's locked-off `browse`
+/// keeps the stage off, whatever `enabled` says.
+#[cfg(feature = "net")]
+#[test]
+fn turning_the_aur_on_lists_community_updates_unless_browse_is_locked_off() {
+    let bench = community_bench("check-community-enabled", false, true);
+    let json = bench.run(&offline(&bench));
+    assert_eq!(
+        json["community"],
+        serde_json::json!({ "outcome": "listed", "count": 1, "unverifiable": 1 }),
+        "{json}"
+    );
+
+    let bench = community_bench("check-community-locked", false, true);
+    bench.settings.write_lock(
+        crate::config::fixture::Lock::Etc,
+        r#"{ "sources": { "aur": { "browse": false } } }"#,
+    );
+    let json = bench.run(&offline(&bench));
+    assert_eq!(
+        json["community"],
+        serde_json::json!({ "outcome": "off", "count": 0, "unverifiable": 0 }),
+        "{json}"
+    );
+}
+
+/// The stage says what it did in fixed words: off with the AUR not shown
+/// or `enabled` off (nothing listed), no archive kept, and the installed packages that
 /// cannot be told apart.
 #[cfg(feature = "net")]
 #[test]
 fn the_report_says_the_community_outcome_in_fixed_words() {
-    for (browse, enabled) in [(false, true), (true, false), (false, false)] {
+    for (browse, enabled) in [(true, false), (false, false)] {
         let bench = community_bench("check-community-off", browse, enabled);
         let json = bench.run(&offline(&bench));
         assert_eq!(

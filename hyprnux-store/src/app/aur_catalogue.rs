@@ -1,7 +1,9 @@
 //! The window's side of the AUR archive's check (`aur::check`): started
-//! after a detection that turned `sources.aur.browse` on, or at the first
-//! one when it is on and no archive is kept; « Réessayer » starts it again.
-//! What the search and the app page show meanwhile is [`Shown`].
+//! after a detection that turned the AUR's apps on to be shown
+//! (`sources.aur.browse`, or `sources.aur.enabled`: `EffectiveConfig::aur_shown`),
+//! or at the first one when they are shown and no archive is kept;
+//! « Réessayer » starts it again. What the search and the app page show
+//! meanwhile is [`Shown`].
 
 #[cfg(feature = "net")]
 use std::sync::Arc;
@@ -71,14 +73,32 @@ impl Catalogue {
     pub fn shown(&self) -> Shown {
         self.shown
     }
+
+    /// What the check shows, as a test sets it.
+    #[cfg(test)]
+    pub fn set_shown(&mut self, shown: Shown) {
+        self.shown = shown;
+    }
 }
 
 impl StoreApp {
-    /// After a detection: the setting was `before` at the last one (`None`:
-    /// this is the first). Off, nothing shows; turned on, or on at startup
-    /// with no archive kept, a check starts unless one runs.
+    /// What the check says where the AUR's apps would be, at the level on
+    /// screen: Basic says it only while installing from the AUR is on, the
+    /// only case where its search shows the apps.
+    pub(super) fn community_state_shown(&self) -> Shown {
+        if self.level.sees_community(self.aur_enabled()) {
+            self.catalogue.shown()
+        } else {
+            Shown::Quiet
+        }
+    }
+
+    /// After a detection: whether the AUR's apps were shown (`before`) at
+    /// the last one (`None`: this is the first). Not shown, nothing shows;
+    /// turned on, or on at startup with no archive kept, a check starts
+    /// unless one runs.
     pub(super) fn catalogue_follow(&mut self, before: Option<bool>) -> Task<Message> {
-        let browse = self.sources.aur_browse();
+        let browse = self.sources.aur_shown();
         if !browse {
             self.catalogue.shown = Shown::Quiet;
             return Task::none();
@@ -95,7 +115,7 @@ impl StoreApp {
         match message {
             CatalogueMsg::Checked(end) => {
                 self.catalogue.running = false;
-                self.catalogue.shown = if self.sources.aur_browse() {
+                self.catalogue.shown = if self.sources.aur_shown() {
                     match check::after(end, self.community_listed()) {
                         // Kept, but nothing will read it: the failure, and
                         // « Réessayer ».
@@ -108,7 +128,7 @@ impl StoreApp {
                 Task::none()
             }
             CatalogueMsg::Retry => {
-                if self.sources.aur_browse() && !self.catalogue.running {
+                if self.sources.aur_shown() && !self.catalogue.running {
                     self.catalogue_start()
                 } else {
                     Task::none()

@@ -242,11 +242,11 @@ whatever the tests say.
   NetworkManager's connectivity, followed by signals. `test_bus.rs` (tests only): a private
   `dbus-daemon` with no service folder and a fake notification server. The root helper builds
   without `net`.
-- `src/aur/`: the AUR shown read only (`sources.aur.browse`): `archive.rs` reads the metadata
+- `src/aur/`: the AUR shown (`sources.aur.enabled`, or read only with `sources.aur.browse`; one value: `EffectiveConfig::aur_shown`): `archive.rs` reads the metadata
   archive with typed serde visitors under compressed, decompressed, entry and field caps (never a
   `Value` tree); `cache.rs` keeps it in `~/.cache/hyprnux-store/aur/`; `fetch.rs` (`net`) is the
   one daily conditional GET (one at a time, an `flock` on `aur/`), run by the update check and by
-  `check.rs` (the window's run of the same stage on a thread, when the setting turns on or no
+  `check.rs` (the window's run of the same stage on a thread, when the AUR turns on to be shown or no
   archive is kept; `FakeChecker` in tests, `app/aur_catalogue.rs` keeps what it shows). `catalog/community.rs` turns it into items apart from
   the catalog's own, which only an Advanced search lists. One item per software:
   `community/variant.rs` groups `foo`, `foo-bin` and `foo-git` (same stem AND same normalized

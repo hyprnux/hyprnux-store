@@ -220,6 +220,102 @@ fn a_lock_file_that_cannot_be_trusted_fails_closed_too() {
     assert!(matches!(&loaded.locks, LockState::Unusable(e) if e.code() == "writable"));
 }
 
+/// The settings with `enabled` and `browse` as given and `locks` over them.
+fn aur_config(enabled: bool, browse: bool, locks: LockState) -> EffectiveConfig {
+    let mut config = StoreConfig::default();
+    config.sources.aur.enabled = enabled;
+    config.sources.aur.browse = browse;
+    EffectiveConfig {
+        config,
+        locks,
+        problems: Problems::default(),
+    }
+}
+
+/// An applied lock file that fixes `keys`.
+fn locking(keys: &[&str]) -> LockState {
+    LockState::Applied {
+        source: std::path::PathBuf::from("/etc/hyprnux/store-locks.json"),
+        keys: keys.iter().map(|key| key.to_string()).collect(),
+    }
+}
+
+#[test]
+fn the_aur_is_shown_when_it_is_turned_on_or_browsed() {
+    const ENABLED: &str = "sources.aur.enabled";
+    const BROWSE: &str = "sources.aur.browse";
+    // (enabled, browse) as the effective settings hold them: a lock fixes
+    // the value, so the table reads the same with or without one.
+    for (enabled, browse, free) in [
+        (false, false, false),
+        (false, true, true),
+        (true, false, true),
+        (true, true, true),
+    ] {
+        let at = |locks| aur_config(enabled, browse, locks).aur_shown();
+        assert_eq!(at(LockState::Free), free, "free {enabled} {browse}");
+        // Any lock but `browse` off leaves the same answer.
+        assert_eq!(at(locking(&[ENABLED])), free, "enabled locked");
+        assert_eq!(at(locking(&[])), free, "an empty lock file");
+        assert_eq!(at(locking(&["updates.mode"])), free, "another key locked");
+        // `browse` locked: on shows it; off hides it, even with `enabled`
+        // on (the administrator's word), and `enabled` off changes nothing.
+        let browse_locked = at(locking(&[BROWSE]));
+        assert_eq!(
+            browse_locked, browse,
+            "browse locked at {browse}, enabled {enabled}"
+        );
+        assert_eq!(at(locking(&[BROWSE, ENABLED])), browse);
+    }
+}
+
+#[test]
+fn an_unusable_lock_file_never_shows_the_aur() {
+    let fixture = Fixture::new("config-shown-unusable");
+    fixture.write_user(r#"{ "sources": { "aur": { "enabled": true, "browse": true } } }"#);
+    fixture.write_lock(
+        Lock::Etc,
+        r#"{ "sources": { "aur": { "autoBuild": true } } }"#,
+    );
+    let loaded = fixture.source().load();
+    assert!(matches!(loaded.locks, LockState::Unusable(_)));
+    assert!(!loaded.aur_shown(), "every key is its default: off");
+}
+
+#[test]
+fn the_aur_shown_follows_the_files_the_store_reads() {
+    // Turned on in the person's file: shown, with `browse` left off.
+    let fixture = Fixture::new("config-shown-on");
+    fixture.write_user(r#"{ "sources": { "aur": { "enabled": true } } }"#);
+    let loaded = fixture.source().load();
+    assert!(!loaded.config.sources.aur.browse);
+    assert!(loaded.aur_shown());
+
+    // An administrator who locked `browse` off hides it, `enabled` on or
+    // not; `enabled` still turns installing on.
+    let fixture = Fixture::new("config-shown-locked");
+    fixture.write_user(r#"{ "sources": { "aur": { "enabled": true, "browse": true } } }"#);
+    fixture.write_lock(
+        Lock::Etc,
+        r#"{ "sources": { "aur": { "browse": false } } }"#,
+    );
+    let loaded = fixture.source().load();
+    assert!(loaded.config.sources.aur.enabled);
+    assert!(!loaded.config.sources.aur.browse, "the lock imposes false");
+    assert!(!loaded.aur_shown());
+
+    // Locking `enabled` off leaves `browse` alone.
+    let fixture = Fixture::new("config-shown-enabled-locked");
+    fixture.write_user(r#"{ "sources": { "aur": { "enabled": true, "browse": true } } }"#);
+    fixture.write_lock(
+        Lock::Etc,
+        r#"{ "sources": { "aur": { "enabled": false } } }"#,
+    );
+    let loaded = fixture.source().load();
+    assert!(!loaded.config.sources.aur.enabled);
+    assert!(loaded.aur_shown(), "browse still shows it");
+}
+
 #[test]
 fn the_users_file_is_read_in_the_config_folder_and_skipped_without_one() {
     let fixture = Fixture::new("config-home");
@@ -728,6 +824,79 @@ fn the_aur_switch_is_named_and_its_warning_shows_whenever_it_does() {
         assert_eq!(settings_text(tag, &switch["label"]), name, "{tag}");
         let info = settings_text(tag, &switch["info"]);
         assert!(info.chars().count() <= 220, "{tag}: {info}");
+    }
+}
+
+/// The page says what each AUR switch does: `enabled` shows the apps and
+/// lets the person install them; `browse` is to see without installing, and
+/// is greyed, with a short reason, while `enabled` is on. Keys and defaults
+/// are the store's own, and no information box is added.
+#[test]
+fn the_page_says_the_aur_switch_shows_and_installs_and_browse_only_shows() {
+    let page = sources_page();
+    let controls: Vec<&serde_json::Value> = page["sections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|section| section["controls"].as_array().unwrap())
+        .collect();
+    let at = |key: &str| {
+        controls
+            .iter()
+            .position(|control| control["key"] == key)
+            .unwrap_or_else(|| panic!("no {key} control"))
+    };
+    let (enabled, browse) = (at("sources.aur.enabled"), at("sources.aur.browse"));
+    assert!(
+        enabled < browse,
+        "the switch that shows and installs comes first"
+    );
+    // Only the switch's warning sits between them: no box was added.
+    let between: Vec<_> = controls[enabled + 1..browse]
+        .iter()
+        .map(|control| control["type"].as_str().unwrap())
+        .collect();
+    assert_eq!(between, ["info"], "the warning alone");
+    let infos = controls.iter().filter(|c| c["type"] == "info").count();
+    assert_eq!(infos, 2, "the Flatpak offer and the AUR warning");
+
+    let browse = controls[browse];
+    let defaults = StoreConfig::default().sources.aur;
+    assert_eq!(browse["default"], serde_json::json!(defaults.browse));
+    assert_eq!(
+        controls[enabled]["default"],
+        serde_json::json!(defaults.enabled)
+    );
+    assert_eq!(
+        browse["enabledWhen"],
+        serde_json::json!({ "key": "sources.aur.enabled", "ne": true }),
+        "greyed while the AUR is on"
+    );
+    for (tag, label, reason, info) in [
+        (
+            "fr",
+            "Voir les applications de l’AUR sans pouvoir les installer",
+            "Déjà affichées : les applications de la communauté sont activées.",
+            "Affiche ces applications et permet de les installer, après relecture de chacune.",
+        ),
+        (
+            "en",
+            "See AUR apps without installing them",
+            "Already shown: community apps are turned on.",
+            "Shows these apps, and lets you install them after you review each.",
+        ),
+    ] {
+        assert_eq!(settings_text(tag, &browse["label"]), label, "{tag}");
+        assert_eq!(
+            settings_text(tag, &browse["disabledReason"]),
+            reason,
+            "{tag}"
+        );
+        assert_eq!(
+            settings_text(tag, &controls[enabled]["info"]),
+            info,
+            "{tag}"
+        );
     }
 }
 

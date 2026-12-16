@@ -292,9 +292,9 @@ keys! {
     SEARCH_COUNT = "store.search.count";
     SEARCH_TOOLS = "store.search.tools";
     SEARCH_MORE = "store.search.more";
-    /// The header of the AUR's apps among the results (Advanced, while
-    /// they are shown).
-    SEARCH_ADVANCED_COMMUNITY = "store.search.advanced.community";
+    /// The header of the AUR's apps among the results, while they are shown
+    /// (Basic with the AUR on, Advanced always).
+    SEARCH_COMMUNITY = "store.search.community";
     SEARCH_NONE_TITLE = "store.search.none.title";
     SEARCH_NONE_TEXT = "store.search.none.text";
     SEARCH_NONE_BROWSE = "store.search.none.browse";
@@ -969,6 +969,10 @@ keys! {
     /// installed: where Install would be. Advanced names the package.
     AUR_MISSING_BASIC = "store.aur.missing.basic";
     AUR_MISSING_DETAIL = "store.aur.missing.detail";
+    /// An AUR app's page while `base-devel` is not installed: the build
+    /// begins by offering to add the tools (the install's own question,
+    /// `AUR_CONFIRM_DEPS_*`), said before any press.
+    AUR_BUILD_TOOLS = "store.aur.build_tools";
     /// The AUR review (`ui/review/aur`): what a person reads before an
     /// AUR package is built. Plural bases carry their forms in the catalogs.
     AUR_REVIEW_TITLE = "store.aur.review.title";

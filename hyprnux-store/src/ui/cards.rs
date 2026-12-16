@@ -32,7 +32,7 @@
 //! line: one place, which a seal would take too. The `pick` variant
 //! ([`Mark`]) decides how it looks.
 //!
-//! An app of the AUR's (shown read only, `sources.aur.browse`) has no pill
+//! An app of the AUR's (shown from `sources.aur.browse` or `sources.aur.enabled`) has no pill
 //! and, as its first badge, « Communauté, non vérifiée par Hyprnux »
 //! ([`community_badge`]).
 

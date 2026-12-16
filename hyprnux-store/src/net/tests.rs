@@ -793,10 +793,14 @@ fn the_aur_is_off_by_default_and_its_proof_is_read_again() {
 }
 
 #[test]
-fn the_aur_archive_needs_the_browse_setting_and_rereads_it() {
+fn the_aur_archive_needs_the_aur_shown_and_rereads_it() {
     let cells = ConsentCells::new();
-    // Building from the AUR on gives no proof to fetch its archive.
+    // The AUR turned on is shown: it gives the proof to fetch its archive,
+    // and the proof is read again when the request runs.
     cells.update(&config(RemoteImages::Off, true), None);
+    let enabled = cells.aur_browse().expect("enabled shows the AUR");
+    cells.update(&config(RemoteImages::Off, false), None);
+    assert!(!enabled.holds());
     assert!(cells.aur_browse().is_none());
     let mut on = config(RemoteImages::Off, false);
     on.config.sources.aur.browse = true;

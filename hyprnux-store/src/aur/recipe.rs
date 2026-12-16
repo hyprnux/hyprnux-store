@@ -405,8 +405,12 @@ impl PreparedReview {
 /// install it, and a recipe does not list the compiler and the tools it
 /// takes for granted.
 fn base_devel() -> PackageName {
-    "base-devel".parse().expect("base-devel is a package name")
+    BASE_DEVEL.parse().expect("base-devel is a package name")
 }
+
+/// The name of that package, for the screens that tell whether it is there
+/// before any build.
+pub const BASE_DEVEL: &str = "base-devel";
 
 /// Fetches and prepares the review of `base` (see the module docs).
 /// Blocking: a job thread only.

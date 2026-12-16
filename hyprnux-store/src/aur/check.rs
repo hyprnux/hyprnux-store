@@ -1,5 +1,6 @@
-//! The window's own run of the archive's check: when `sources.aur.browse`
-//! turns on, and at startup when it is on and no archive is kept
+//! The window's own run of the archive's check: when the AUR's apps turn on
+//! to be shown (`sources.aur.browse` or `sources.aur.enabled`), and at
+//! startup when they are shown and no archive is kept
 //! ([`wanted`]), the window runs the update check's AUR stage
 //! (`sources::updates::aur_archive_stage`: the same proof read again at
 //! send time, the same NetworkManager route, the same one conditional GET,

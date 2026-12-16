@@ -92,10 +92,14 @@ pub struct FlatpakConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AurConfig {
+    /// Shows the AUR's apps and lets the person install them (the review,
+    /// then the build under the person's own account). It also shows the
+    /// AUR's apps in search, whatever `browse` says: see
+    /// [`EffectiveConfig::aur_shown`].
     pub enabled: bool,
     /// Shows the AUR's apps in Advanced search results and app pages, read
-    /// only: it never installs, builds or updates anything, and it is not
-    /// `enabled` (reserved for the sandboxed builder).
+    /// only: it never installs, builds or updates anything. `enabled`
+    /// shows them too, so this only matters with `enabled` off.
     pub browse: bool,
     /// The build script is always reviewed before a build: on, the review
     /// shows the whole script rather than its summary.
@@ -243,6 +247,9 @@ pub enum LockState {
     Unusable(hyprnux_policy::Error),
 }
 
+/// The key of [`AurConfig::browse`], whose lock decides [`EffectiveConfig::aur_shown`].
+const BROWSE_KEY: &str = "sources.aur.browse";
+
 /// Why `store.json` as a whole was not used (its keys are then the
 /// defaults).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -274,6 +281,26 @@ pub struct EffectiveConfig {
 }
 
 impl EffectiveConfig {
+    /// Whether the AUR's apps are shown: the one value every reader of the
+    /// AUR's archive and of its apps asks (the window's search, the archive's
+    /// fetch and its consent, the community versions, the community updates).
+    ///
+    /// `browse`, or `enabled`: turning the AUR on shows it. The exception is
+    /// an administrator who locked `browse` off: the AUR then stays hidden
+    /// even with `enabled` on. A lock file that cannot be used locks every
+    /// key to its default, which shows nothing, so it keeps `browse` alone.
+    /// A locked `enabled` that is off leaves `browse` as it was. Installing
+    /// never reads this: it depends on `enabled` alone.
+    pub fn aur_shown(&self) -> bool {
+        let aur = &self.config.sources.aur;
+        if aur.browse {
+            return true;
+        }
+        aur.enabled
+            && !matches!(self.locks, LockState::Unusable(_))
+            && self.locked_by(BROWSE_KEY).is_none()
+    }
+
     /// The lock file that fixes `key` (one of [`KEYS`]), for "Set by your
     /// administrator". When the lock file is unusable it is that file, for
     /// every key.

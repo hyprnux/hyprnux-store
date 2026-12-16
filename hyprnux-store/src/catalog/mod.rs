@@ -11,8 +11,10 @@
 //! - [`check`]: `--check-catalog`, the catalog's counts as JSON.
 //! - [`classify`]: the [`Kind`] of a package (application, tool or system
 //!   component) and the rule that decided, from [`classify::Signals`].
-//! - [`community`]: the AUR's apps, shown read only in an Advanced search
-//!   while `sources.aur.browse` is on, apart from the catalog's own items.
+//! - [`community`]: the AUR's apps, shown in a search (Advanced, or Basic
+//!   with `sources.aur.enabled` on) while the AUR is shown
+//!   (`sources.aur.browse` or `sources.aur.enabled`), apart from the
+//!   catalog's own items.
 //! - [`desktop`]: the bounded reader of one desktop file's text, into the
 //!   facts the classifier needs.
 //! - [`editorial`]: the bounded reader of the Hyprnux team's editorial file

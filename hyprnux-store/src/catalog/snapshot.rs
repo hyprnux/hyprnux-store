@@ -23,7 +23,8 @@
 //! each pass, and read again when its `fstat` stamp or state changed; a
 //! pass where it is the same file builds nothing for it.
 //!
-//! While `sources.aur.browse` is on ([`SnapshotHandle::set_browse`]), the
+//! While the AUR is shown (`sources.aur.browse` or `sources.aur.enabled`,
+//! as `EffectiveConfig::aur_shown` says: [`SnapshotHandle::set_browse`]), the
 //! AUR's archive ([`AurSource`]) is read the same way: followed by a
 //! [`NameWatch`] on its name, read again when its `fstat` stamp or the
 //! language changed, and built into the snapshot's [`Community`], shared by
@@ -293,7 +294,8 @@ pub struct Item {
 }
 
 impl Item {
-    /// An app of the AUR's, shown read only: nothing installs from it.
+    /// An app of the AUR's: its card has no pill, and it installs through
+    /// the AUR flow only, with `sources.aur.enabled` on.
     pub fn is_community(&self) -> bool {
         self.aur.is_some()
     }
@@ -390,7 +392,7 @@ pub struct Snapshot {
     /// ([`Self::with_lists_missing`]).
     pub showcase_gap: Option<ShowcaseGap>,
     pub counts: Counts,
-    /// The AUR's apps, while `sources.aur.browse` is on and an archive is
+    /// The AUR's apps, while the AUR is shown and an archive is
     /// kept: apart from [`items`](Self::items), found by an Advanced search
     /// and by [`item`](Self::item) only.
     pub community: Option<Arc<Community>>,
@@ -401,6 +403,9 @@ pub struct Snapshot {
     /// whole, or one it would not open (a link, not the user's, open to
     /// others). No AUR app shows until another archive is kept.
     pub aur_refused: bool,
+    /// Whether `base-devel`, which every AUR build needs, is installed, as
+    /// pacman's rows say; `None` when no row names it (nothing is claimed).
+    pub build_tools_installed: Option<bool>,
     /// The apps that may be one app with another by name and upstream:
     /// Advanced's line on their pages, never merged.
     #[cfg(feature = "net")]
@@ -668,6 +673,7 @@ impl Snapshot {
             community: aur.cloned(),
             links,
             aur_refused: false,
+            build_tools_installed: build_tools_installed(rows),
             #[cfg(feature = "net")]
             suggestions,
         }
@@ -691,6 +697,14 @@ impl Snapshot {
     /// (see [`Self::aur_refused`]).
     pub fn with_aur_refused(mut self, refused: bool) -> Self {
         self.aur_refused = refused;
+        self
+    }
+
+    /// The same snapshot, knowing whether `base-devel` is installed (see
+    /// [`Self::build_tools_installed`]).
+    #[cfg(test)]
+    pub fn with_build_tools(mut self, installed: Option<bool>) -> Self {
+        self.build_tools_installed = installed;
         self
     }
 
@@ -756,6 +770,14 @@ impl Snapshot {
             _ => self.links.by_item.get(&item.id),
         }
     }
+}
+
+/// Whether `base-devel` is installed among pacman's `rows`; `None` when no
+/// row names it.
+fn build_tools_installed(rows: &[PackageRow]) -> Option<bool> {
+    rows.iter()
+        .find(|row| row.name.as_str() == crate::aur::recipe::BASE_DEVEL)
+        .map(|row| row.installed.is_some())
 }
 
 /// What a Flatpak join did, for [`Counts`].
@@ -1109,7 +1131,8 @@ struct Control {
     trees: u64,
     /// Bumped by each wake of the editorial file's watch.
     editorial: u64,
-    /// `sources.aur.browse`: the AUR's apps are read and shown.
+    /// The AUR is shown (`sources.aur.browse` or `sources.aur.enabled`):
+    /// its apps are read and shown.
     browse: bool,
     /// `sources.aur.enabled`: the AUR's apps shown are joined to the
     /// catalog's.
@@ -1191,7 +1214,8 @@ impl SnapshotHandle {
         self.shared.changes.wake();
     }
 
-    /// Shows the AUR's apps (`sources.aur.browse`), or drops them.
+    /// Shows the AUR's apps (the AUR is shown: `browse`, or `enabled`), or
+    /// drops them.
     pub fn set_browse(&self, browse: bool) {
         {
             let mut control = self.shared.control();

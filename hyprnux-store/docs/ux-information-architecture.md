@@ -222,8 +222,10 @@ One toolbar on one line, on every list (a category page, a search): no second ba
 - **Loading:** while the catalog is first built, skeleton rows and « Préparation de la
   boutique… » / "Getting the store ready…"; later searches are instant.
 - **Basic:** apps and tools; system components only on an exact name. **Advanced adds:** each
-  result's source; the Advanced filters; « Apps de l’AUR » /
-  "AUR apps" under their own heading when that source is on.
+  result's source; the Advanced filters. « Applications de la communauté (AUR) » /
+  "Community apps (AUR)" come last under their own heading, with the community badge, when
+  the AUR is on (Basic and Advanced); Advanced also shows them when they are only seen
+  (`sources.aur.browse`).
 
 ### Fiche d'application / App page
 

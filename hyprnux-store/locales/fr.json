@@ -236,9 +236,7 @@
         "text": "Vérifiez l’orthographe ou essayez un autre mot.",
         "browse": "Parcourir les catégories"
       },
-      "advanced": {
-        "community": "Apps de l’AUR"
-      }
+      "community": "Applications de la communauté (AUR)"
     },
     "card": {
       "install": "Installer",
@@ -935,6 +933,7 @@
         "basic": "L’installation des apps de la communauté est indisponible.",
         "detail": "L’installation d’une app de la communauté a besoin de /usr/lib/hyprnux-store/hyprnux-store-helper-install-aur, qui manque. La Boutique ne l’installe jamais d’elle-même."
       },
+      "build_tools": "Avant la première installation, la Boutique proposera d’ajouter quelques outils.",
       "review": {
         "title": "Vérifier avant de construire",
         "summary": "De l’AUR : écrit par des bénévoles, non vérifié par Hyprnux, construit ici.",

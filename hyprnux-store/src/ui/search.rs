@@ -8,11 +8,13 @@
 //! draws them, as one row per app with its license as a badge (and in
 //! Advanced its source).
 //!
-//! In Advanced, while `sources.aur.browse` is on, the AUR's apps that match
-//! come last, under their own header and each with the « Communauté, non
-//! vérifiée par Hyprnux » badge ([`find_at`]); Basic never shows them. While
-//! their catalogue loads, or when its check failed, that header shows what
-//! the check says instead ([`page::community_state`]).
+//! While the AUR is shown (`sources.aur.browse`, or `sources.aur.enabled`),
+//! the AUR's apps that match come last, under their own header and each with
+//! the « Communauté, non vérifiée par Hyprnux » badge ([`find_at`]): in
+//! Advanced always, in Basic only while `sources.aur.enabled` is on
+//! ([`Level::sees_community`]). While their catalogue loads, or when its
+//! check failed, that header shows what the check says instead
+//! ([`page::community_state`]), at the same levels.
 //!
 //! With filters on and nothing kept, the screen says so, offers to take each
 //! filter off with what that gives, and shows the first few apps the widest
@@ -103,8 +105,8 @@ pub struct Found {
     pub widen: Vec<Widen>,
     /// Only when the filters leave nothing of what matched.
     pub suggested: Option<Suggested>,
-    /// The AUR's apps found (Advanced only), as indexes into the snapshot's
-    /// community items, at most [`MAIN_LIMIT`].
+    /// The AUR's apps found (when the level sees them), as indexes into the
+    /// snapshot's community items, at most [`MAIN_LIMIT`].
     pub community: Vec<usize>,
 }
 
@@ -184,12 +186,19 @@ pub fn find_with(snapshot: &Snapshot, query: &str, list: &ListQuery) -> Found {
     found
 }
 
-/// [`find_with`] at `level`: in Advanced, with the AUR's apps the snapshot
-/// carries (`sources.aur.browse` on), those that match too, under the same
-/// sort and filters, after everything else. Basic never searches them.
-pub fn find_at(snapshot: &Snapshot, query: &str, list: &ListQuery, level: Level) -> Found {
+/// [`find_with`] at `level`: with the AUR's apps the snapshot carries (the
+/// AUR shown), those that match too, under the same sort and filters, after
+/// everything else. Advanced searches them; Basic only with `aur_on`
+/// (`sources.aur.enabled`: [`Level::sees_community`]).
+pub fn find_at(
+    snapshot: &Snapshot,
+    query: &str,
+    list: &ListQuery,
+    level: Level,
+    aur_on: bool,
+) -> Found {
     let mut found = find_with(snapshot, query, list);
-    if let (Level::Advanced, Some(community)) = (level, snapshot.community.as_deref()) {
+    if let (true, Some(community)) = (level.sees_community(aur_on), snapshot.community.as_deref()) {
         // An AUR app joined to a catalog app is found as that app's card.
         found.community = community.find(query, list, MAIN_LIMIT, &snapshot.links.joined);
     }
@@ -279,19 +288,16 @@ pub fn view<'a>(
         page::cards_layout(ctx, cards, style.layout)
     };
 
-    // In Advanced, while the AUR's catalogue is not there yet (or failed),
-    // its header and what its check says, last.
-    let waiting = level
-        .is_advanced()
-        .then(|| page::community_state(ctx, level))
-        .flatten()
-        .map(|state| {
-            column![
-                components::group_header(&ctx.i18n.t(keys::SEARCH_ADVANCED_COMMUNITY), theme),
-                state,
-            ]
-            .spacing(theme.spacing().xs)
-        });
+    // While the AUR's catalogue is not there yet (or failed), at the levels
+    // that see it, its header and what its check says, last. The window
+    // gives no state (`Shown::Quiet`) to a level that does not see it.
+    let waiting = page::community_state(ctx, level).map(|state| {
+        column![
+            components::group_header(&ctx.i18n.t(keys::SEARCH_COMMUNITY), theme),
+            state,
+        ]
+        .spacing(theme.spacing().xs)
+    });
     let mut screen = column![].spacing(theme.spacing().md);
     if !snapshot.has_app_details() {
         screen = screen.push(page::details_missing(ctx));
@@ -354,7 +360,7 @@ pub fn view<'a>(
             .collect();
         screen = screen
             .push(components::group_header(
-                &ctx.i18n.t(keys::SEARCH_ADVANCED_COMMUNITY),
+                &ctx.i18n.t(keys::SEARCH_COMMUNITY),
                 theme,
             ))
             .push(page::cards_layout(ctx, cards, style.layout));

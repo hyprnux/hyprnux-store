@@ -110,7 +110,9 @@
           "label": "$store.sources.aurBrowse.label",
           "description": "$store.sources.aurBrowse.description",
           "advanced": true,
-          "default": false
+          "default": false,
+          "enabledWhen": { "key": "sources.aur.enabled", "ne": true },
+          "disabledReason": "$store.sources.aurBrowse.disabledReason"
         },
         {
           "type": "toggle",

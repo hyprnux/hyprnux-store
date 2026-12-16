@@ -1,10 +1,11 @@
 //! The archive's fetch (`net` feature), from the scheduled update check
-//! (`--check-updates`) and from the window when `sources.aur.browse` turns
-//! on or no archive is kept (`aur::check`), both through the same stage
+//! (`--check-updates`) and from the window when the AUR's apps turn on to
+//! be shown or no archive is kept (`aur::check`), both through the same stage
 //! (`sources::updates::aur_archive_stage`); never per keystroke.
 //!
 //! 1. **Only while shown**: with no [`AurBrowse`] proof
-//!    (`sources.aur.browse` off, or locked off) nothing is read, fetched or
+//!    (`sources.aur.browse` and `sources.aur.enabled` off, or `browse`
+//!    locked off while `enabled` is the only one on) nothing is read, fetched or
 //!    written (`off`), and the proof is read again when the request runs.
 //! 2. **At most once a day**: an archive fetched less than
 //!    [`REFRESH_AFTER`] ago is kept (`recent`); the timer's random delay
@@ -43,7 +44,8 @@ pub const REFRESH_AFTER: u64 = 22 * 3600;
 /// What the fetch came to, for the report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
-    /// `sources.aur.browse` is off: nothing done.
+    /// The AUR is not shown (`sources.aur.browse` and `sources.aur.enabled`
+    /// off): nothing done.
     Off,
     /// The archive kept was fetched less than [`REFRESH_AFTER`] ago.
     Recent,

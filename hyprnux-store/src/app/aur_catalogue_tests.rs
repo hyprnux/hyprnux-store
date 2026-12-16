@@ -24,16 +24,21 @@ use crate::ui::browsing::Move;
 
 const GUARD: Duration = Duration::from_secs(20);
 
-/// A detection whose settings show the AUR's apps (`browse`) and install
-/// them (`enabled`).
+/// A detection whose settings show the AUR's apps read only (`browse`) and
+/// turn the AUR on (`enabled`, which shows them and installs from them).
 fn detected(browse: bool, enabled: bool) -> Message {
+    detected_under(browse, enabled, LockState::Free)
+}
+
+/// The same, under `locks`.
+fn detected_under(browse: bool, enabled: bool, locks: LockState) -> Message {
     let mut config = StoreConfig::default();
     config.sources.aur.browse = browse;
     config.sources.aur.enabled = enabled;
     Message::SourcesUpdated(Arc::new(SourcesUpdate {
         config: Arc::new(EffectiveConfig {
             config,
-            locks: LockState::Free,
+            locks,
             problems: Problems::default(),
         }),
         config_followed: true,
@@ -170,7 +175,7 @@ fn turning_the_aur_on_starts_exactly_one_check() {
     // while it runs: still that one.
     bench.send(detected(true, true));
     bench.send(Message::Catalogue(CatalogueMsg::Retry));
-    bench.send(detected(false, true));
+    bench.send(detected(false, false));
     bench.send(detected(true, true));
     assert_eq!(checker.count(), 1);
 
@@ -205,8 +210,81 @@ fn startup_checks_only_with_the_aur_on_and_no_archive_kept() {
     // Off: none, and the cache is not even looked at.
     let checker = Arc::new(FakeChecker::holding());
     let mut bench = window(&CacheDir::Refuse, &checker);
-    bench.send(detected(false, true));
+    bench.send(detected(false, false));
     assert_eq!(checker.count(), 0);
+}
+
+/// Turning the AUR on (`enabled`) starts the check as `browse` does, with
+/// `browse` off the whole time; turning it off, `browse` still off, shows
+/// nothing and starts none; on again, a new one. No timer, no polling: each
+/// is a detection.
+#[test]
+fn enabled_alone_starts_the_check_and_turning_it_off_takes_the_state_away() {
+    let (_scratch, cache) = sandbox("catalogue-enabled");
+    let checker = Arc::new(FakeChecker::holding());
+    let mut bench = window(&cache, &checker);
+    bench.send(detected(false, false));
+    assert_eq!(checker.count(), 0);
+    assert_eq!(shown(&bench), Shown::Quiet);
+    assert!(bench.app.consent.aur_browse().is_none());
+
+    bench.send(detected(false, true));
+    assert_eq!(checker.count(), 1);
+    assert_eq!(shown(&bench), Shown::Loading);
+    assert!(
+        bench.app.consent.aur_browse().is_some(),
+        "the archive's proof follows"
+    );
+    // The check ends; nothing reads it here, so it ends in the failure.
+    checker.finish(End::Kept);
+    bench.send(Message::Catalogue(CatalogueMsg::Checked(End::Kept)));
+    assert_ne!(shown(&bench), Shown::Quiet);
+
+    // Off, `browse` off: nothing shows, the proof is gone, no new check.
+    bench.send(detected(false, false));
+    assert_eq!(shown(&bench), Shown::Quiet);
+    assert!(bench.app.consent.aur_browse().is_none());
+    assert_eq!(checker.count(), 1);
+    // On again: a check starts again.
+    bench.send(detected(false, true));
+    assert_eq!(checker.count(), 2);
+    assert_eq!(shown(&bench), Shown::Loading);
+}
+
+/// With `browse` on, turning `enabled` on or off changes nothing of the
+/// check: the AUR was shown and stays shown.
+#[test]
+fn enabled_changing_with_browse_on_starts_no_other_check() {
+    let (_scratch, cache) = sandbox("catalogue-browse-on");
+    let checker = Arc::new(FakeChecker::holding());
+    let mut bench = window(&cache, &checker);
+    bench.send(detected(true, false));
+    assert_eq!(checker.count(), 1);
+    bench.send(detected(true, true));
+    bench.send(detected(true, false));
+    assert_eq!(checker.count(), 1);
+    assert_eq!(shown(&bench), Shown::Loading);
+}
+
+/// An administrator who locked `browse` off keeps the AUR hidden even
+/// with `enabled` on: no check, no proof for the archive; installing
+/// still follows `enabled`.
+#[test]
+fn a_locked_off_browse_starts_no_check_with_enabled_on() {
+    let locks = LockState::Applied {
+        source: std::path::PathBuf::from("/etc/hyprnux/store-locks.json"),
+        keys: ["sources.aur.browse".to_string()].into(),
+    };
+    let (_scratch, cache) = sandbox("catalogue-locked");
+    let checker = Arc::new(FakeChecker::holding());
+    let mut bench = window(&cache, &checker);
+    bench.send(detected_under(false, true, locks));
+    assert_eq!(checker.count(), 0);
+    assert_eq!(shown(&bench), Shown::Quiet);
+    assert!(bench.app.consent.aur_browse().is_none());
+    assert!(bench.app.consent.aur_enabled().is_some());
+    assert!(bench.app.aur_enabled());
+    assert!(!bench.app.sources.aur_shown());
 }
 
 #[test]

@@ -17,4 +17,11 @@ impl Level {
     pub fn is_advanced(self) -> bool {
         self == Self::Advanced
     }
+
+    /// Whether the AUR's apps, once shown, appear in a search at this
+    /// level: Advanced always, Basic only while installing from the AUR is
+    /// on (`aur_on`: `sources.aur.enabled`).
+    pub fn sees_community(self, aur_on: bool) -> bool {
+        self.is_advanced() || aur_on
+    }
 }

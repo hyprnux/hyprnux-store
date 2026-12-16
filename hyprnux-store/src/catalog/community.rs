@@ -1,8 +1,9 @@
 //! The AUR's apps as catalog items: the [`Community`] list a snapshot
-//! carries while `sources.aur.browse` is on, apart from its own items and
-//! search index. Nothing in it is installed from: its items offer no
-//! action (no pill, no main button), never reach the category or
-//! installed lists, and only an Advanced search shows them, after the
+//! carries while the AUR is shown (`sources.aur.browse`, or
+//! `sources.aur.enabled`), apart from its own items and search index.
+//! Nothing in it is installed from here: its items offer no action on a card
+//! (no pill), never reach the category or installed lists, and only a search
+//! shows them (Advanced, or Basic with `sources.aur.enabled` on), after the
 //! system's own results.
 //!
 //! Each item is one software: the packages of the archive that are its

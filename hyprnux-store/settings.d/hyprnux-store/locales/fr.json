@@ -35,7 +35,7 @@
       },
       "aurEnabled": {
         "label": "Applications de la communauté (AUR)",
-        "info": "Applications de bénévoles (AUR), construites ici. Vous relisez chacune avant.",
+        "info": "Affiche ces applications et permet de les installer, après relecture de chacune.",
         "disabledReason": "L’installation depuis l’AUR n’est pas disponible ici."
       },
       "aurWarning": "Construit sur votre ordinateur des logiciels non relus par Hyprnux.",
@@ -49,8 +49,9 @@
         "description": "La confirmation finale reste toujours affichée"
       },
       "aurBrowse": {
-        "label": "Afficher les apps de l’AUR dans la recherche",
-        "description": "Apps de la communauté, non vérifiées par Hyprnux"
+        "label": "Voir les applications de l’AUR sans pouvoir les installer",
+        "description": "Apps de la communauté, non vérifiées par Hyprnux",
+        "disabledReason": "Déjà affichées : les applications de la communauté sont activées."
       },
       "aurShowBuildScript": {
         "label": "Montrer le script complet, pas seulement le résumé",

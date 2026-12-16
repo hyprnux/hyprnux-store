@@ -294,7 +294,7 @@ impl Request {
     }
 
     /// The AUR metadata archive, with the entity-tag last read: allowed by
-    /// `sources.aur.browse` alone.
+    /// the AUR being shown alone (`browse`, or `enabled`); never a build.
     pub fn aur_meta(previous: Option<EntityTag>, aur: &AurBrowse) -> Self {
         Self {
             target: Target::AurMeta(fixed(AUR_META_URL), aur.clone()),

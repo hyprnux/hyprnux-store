@@ -35,7 +35,7 @@
       },
       "aurEnabled": {
         "label": "Community apps (AUR)",
-        "info": "Volunteer apps (AUR), built here. You review each one first.",
+        "info": "Shows these apps, and lets you install them after you review each.",
         "disabledReason": "Installing from the AUR is not available here."
       },
       "aurWarning": "Builds on your computer software not reviewed by Hyprnux.",
@@ -49,8 +49,9 @@
         "description": "The final confirmation is always shown"
       },
       "aurBrowse": {
-        "label": "Show AUR apps in search",
-        "description": "Community apps, not checked by Hyprnux"
+        "label": "See AUR apps without installing them",
+        "description": "Community apps, not checked by Hyprnux",
+        "disabledReason": "Already shown: community apps are turned on."
       },
       "aurShowBuildScript": {
         "label": "Show the full script, not just the summary",

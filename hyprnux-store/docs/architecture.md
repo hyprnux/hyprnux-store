@@ -514,20 +514,34 @@ time Install is pressed, before the recipe is downloaded.
   signals (votes, popularity, maintainer, out-of-date, submitted, modified), dependencies and
   `Provides` come from it, so no search term or package list is sent. RPC v5 `info` confirms the
   latest version at review time; its `URLPath` gives the snapshot.
-  Search never uses RPC search (it sends every keystroke), and Community apps are absent from
-  Basic: they appear only in Advanced, when AUR is on.
-- **Shown read only (built)**: `sources.aur.browse`, off by default, Advanced only in Settings,
-  lockable, apart from `sources.aur.enabled`. It shows the
-  AUR's apps and nothing more: no install, build, update or automatic action comes from it.
+  Search never uses RPC search (it sends every keystroke). Community apps appear in search in Basic
+  and in Advanced when AUR is on (`sources.aur.enabled`), after every other result, each with the
+  community badge; with `sources.aur.browse` alone they appear in Advanced only.
+- **Shown (built)**: the AUR's apps are shown when `sources.aur.enabled` or `sources.aur.browse` is
+  on, one value computed in one place (`EffectiveConfig::aur_shown`): `enabled` shows them, and
+  `browse` (off by default, Advanced only in Settings, lockable) shows them read only, to see
+  without being able to install. The exception is an administrator who locked `browse` off: the
+  AUR stays hidden even with `enabled` on (an unusable lock file locks every key to its default,
+  which shows nothing; a locked `enabled` leaves `browse` as it is). The one value decides the
+  archive's fetch and its consent proof, the catalog's reading of the archive, what search and
+  the app page show, the community versions (together with `enabled`) and the community updates
+  (together with `enabled`). Installing, the review and every guard depend on
+  `sources.aur.enabled` alone: `browse` shows, nothing more: no install, build, update or
+  automatic action comes from it. Turning `enabled` on or off while the store runs is a detection
+  like any other: the archive's check starts (or the apps go), with no timer. When `base-devel`
+  is known not to be installed (pacman's rows), an AUR app's page says before any press that the
+  build first offers to add some tools; the install's own question (step 1 of the build) adds
+  them in the same gesture, with its password prompt.
   - *Why the archive and not RPC search*: nothing is sent while the person types; one `GET` a day
     at most, of a file every client gets alike; the search runs locally. The AUR learns that the
     archive was fetched, never what was searched or viewed.
-  - *Fetch* (`src/aur/fetch.rs`): only with the setting on (its proof read again when the request
+  - *Fetch* (`src/aur/fetch.rs`): only while the AUR is shown (its proof read again when the request
     runs), from `--check-updates` unless `updates.mode` is `off`, at most once in 22 h. The window
     runs the same stage (`src/aur/check.rs`: same proof, NetworkManager route and cache, on a
-    thread, no process) when the setting turns on, and at startup when it is on and no archive is
-    kept; meanwhile the search and the app page say the catalogue is loading, or, if it failed, a
-    calm line with « Réessayer » (the fixed cause in Advanced). An archive kept that will not show
+    thread, no process) when the AUR turns on to be shown, and at startup when it is shown and no
+    archive is kept; meanwhile the search and the app page say the catalogue is loading, or, if it
+    failed, a calm line with « Réessayer » (the fixed cause in Advanced), at the levels that see the
+    AUR's apps. An archive kept that will not show
     fails the same way: the catalog read it and refused it (`unread`), or the catalog is gone
     (`catalog`). One at a time: the window starts
     none while its own runs, and an `flock` on `aur/` makes a second fetch wait, then find the
@@ -1100,7 +1114,7 @@ variant chosen takes `sources.aur.preferredVariant` (the binary by default) when
 the one variant of a single-variant item, and otherwise asks which, never refusing; the plan is
 always shown, and a binary's says it is not built here and its source is not reviewed.
 
-**Community versions** (`src/catalog/link.rs`): with `sources.aur.browse` and
+**Community versions** (`src/catalog/link.rs`): with the AUR shown and
 `sources.aur.enabled` on, an AUR item joins a catalog app (one card, one page) only when its stem is
 the name of one of the app's pacman packages AND its normalized upstream URL is that same package's
 `%URL%` (never another package's of the app), the component's homepage or its `vcs-browser`. The name alone or the URL alone never joins;
@@ -1388,8 +1402,8 @@ the sort and the filters are specified in `ux-information-architecture.md`.
   the source offers updates: the whole `-Syu` does not depend on the list and its review plans from pacman.
   Installées has no button then.
 
-  **Community apps** (`sources/updates/community.rs`), while `sources.aur.browse` and
-  `sources.aur.enabled` are both on: each installed package no repository lists against the kept
+  **Community apps** (`sources/updates/community.rs`), while the AUR is shown and
+  `sources.aur.enabled` is on: each installed package no repository lists against the kept
   archive's version (libalpm's `vercmp`, no command, no network). `-git` and other development
   builds show in Advanced only, as not checkable, with no button. Each line has « Mettre à jour »,
   greyed with « Mettez d'abord le système à jour » while pacman has updates (`install_local`
@@ -1544,8 +1558,8 @@ the sort and the filters are specified in `ux-information-architecture.md`.
   and update go to the system's Flathub (`dl.flathub.org`), the host the person's own update
   reads reach at the same moment and an install for everyone already reads (table in
   section 5).
-- **Search**: results as you type, one row per app, with sort and filters; Community apps, in
-  Advanced only and when AUR is on, under their own heading; "More results" collapsed at the
+- **Search**: results as you type, one row per app, with sort and filters; Community apps, when
+  AUR is on (Basic and Advanced) or only seen (Advanced), last, under their own heading; "More results" collapsed at the
   bottom; zero results is never a dead end: it offers to widen the filters, or other next steps.
 - **App page**: a banner with the icon, name, developer, tagline and one main button (Install,
   Open, Update, or the job's phase); the source ("Source: …", with "Another source" only when the
@@ -2374,7 +2388,7 @@ kind is the app page's (section 2b, « Screenshots »).
 `pacman-conf` servers are admin configuration: LAN, IP literals, credentials and `http://` are
 allowed for the display-only copy (pacman's own checks apply at the commit); the store's refresh
 passes over a `file://` server. A `.db` and its `.db.sig` are replaced together or not at all. Images need the image
-consent, the AUR archive `sources.aur.browse` and the other AUR calls the AUR switch, each read
+consent, the AUR archive the AUR being shown (`sources.aur.enabled` or `sources.aur.browse`, less a locked `browse`) and the other AUR calls `sources.aur.enabled`, each read
 again when the request runs. Logs never hold a
 URL, a query or a proxy value, and no logger is installed for the libraries' own records.
 
@@ -2402,7 +2416,7 @@ No outbound call exists outside this table:
 | store | AppStream screenshot hosts (`dl.flathub.org/media`, raw.githubusercontent.com, cdn.kde.org…), public https on 443 only | an app page is shown, after image consent; its own listed addresses only, 2 at a time, 6 shown at most, none on a cache hit | one `GET` of the path with the closed header set, never conditional; the host learns which app was viewed | `media/<sha256 of the URL>`, 64 MiB at most |
 | store (specified, not wired yet) | `archlinux.org/feeds/news/` (and `www.`) | before a system update | `If-None-Match`, `If-Modified-Since` | `news.json` |
 | snapd | `api.snapcraft.io` | Snap refresh | snapd's requests, with its device serial | snapd's |
-| store (`sources.aur.browse`) | `aur.archlinux.org/packages-meta-ext-v1.json.gz` | the daily update check, and the window when the setting turns on or no archive is kept; at most once in 22 h | one `GET` with `If-None-Match`; no search term, name or cookie | `aur/` |
+| store (AUR shown: `sources.aur.enabled` or `sources.aur.browse`) | `aur.archlinux.org/packages-meta-ext-v1.json.gz` | the daily update check, and the window when the AUR turns on to be shown or no archive is kept; at most once in 22 h | one `GET` with `If-None-Match`; no search term, name or cookie | `aur/` |
 | store (if AUR) | `aur.archlinux.org` `rpc/v5/info` and the recipe snapshot | AUR on: review, build | the names asked about | `aur/` |
 | AUR build (if AUR) | the declared sources' hosts | `makepkg` fetches the declared sources as the person, after the review | the source URLs | `aur/build/`, removed after the run |
 
@@ -2448,7 +2462,7 @@ writes it, so the store applies these when a key is missing, then the edition po
 | `sources.flatpak.scope` | `"user"` \| `"system"` | `"system"` (an administrator's installs for everyone) |
 | `sources.appimage.enabled` | bool | `true` |
 | `sources.snap.enabled` | bool | `false` |
-| `sources.aur.browse` | bool | `false` |
+| `sources.aur.browse` | bool | `false` (shows the AUR's apps read only; `sources.aur.enabled` shows them too) |
 | `sources.aur.confirmEachInstall` | bool | `true` (the warning before every AUR download and install; the confirmation before the password is never optional) |
 | `sources.aur.enabled` | bool | `false` |
 | `sources.aur.preferredVariant` | `"binary"` \| `"build"` \| `"nightly"` | `"binary"` |
