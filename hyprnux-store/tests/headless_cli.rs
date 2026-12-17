@@ -5,10 +5,16 @@
 //! from that sandbox's activation entries, as the system's are on the real
 //! one.
 //!
+//! The stand-in seam exists only in a debug build. A release build (the
+//! recipe's `check()`) reads the closed list of the machine that builds, so
+//! these tests do not run there.
+//!
 //! These runs end before anything is planned: a debug build plans with the
 //! system's own `pacman-conf` and `pacman`, which no test runs. Whole runs,
 //! cancels and signals in each phase are the runner's tests
 //! (`src/headless/tests.rs`), over the same code.
+
+#![cfg(debug_assertions)]
 
 mod helper_support;
 
